@@ -1,5 +1,7 @@
 # Manuscript structure and argument
 
+For narrative flow, field terminology, equation explanations, consistent figures and permitted image sourcing, load only the relevant sections of [publication craft](publication-craft.en.md).
+
 Read only for the current task phase. The core rules in SKILL.md remain active.
 
 For a scientific audit or substantive research decision, load [research reasoning](research-reasoning.en.md). Reuse the records below. Language-only edits do not require the full review.

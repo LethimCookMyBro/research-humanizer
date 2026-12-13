@@ -69,3 +69,7 @@ Do not create a second pipeline or promote a filled record to scientific approva
 Pass the authorized action, commented/master versions, feedback origin and target, actual-run evidence, measurement denominators and delivery checks in the existing handoff when relevant. ARS remains the sole workflow owner. Load the matching research-safeguards guide sections, not a second pipeline. Language-only edits stay lightweight.
 
 ส่งขอบเขตที่อนุญาต ฉบับที่มีคอมเมนต์และฉบับหลัก ที่มาของความเห็นและเป้าหมาย หลักฐานรอบจริง ตัวหาร และขั้นส่งมอบตามงาน ใช้ handoff เดิมและไม่เริ่มกระบวนการซ้อน ARS
+
+## Publication craft when relevant
+
+Pass the relevant publication-craft guide sections to writers, reviewers and visual/formatting agents through this handoff. Record the intended reader and narrative, internal question mapping, field terms and definitions, equation uses, shared visual encodings, panel/number references, evidence versus illustration sources and rights, and the actual final-render checks in existing records. Preserve the current ARS state and confirmation gates. Apply only to the selected work.

@@ -1,5 +1,7 @@
 # ARS and research-specific humanizing
 
+For narrative flow, field terminology, equation explanations, consistent figures and permitted image sourcing, load only the relevant sections of [publication craft](publication-craft.en.md).
+
 For feedback, observed data or artifact delivery, load only the relevant section of [research safeguards](research-safeguards.en.md). Reuse existing records and preserve the current workflow owner.
 
 This is a prompt-level interoperability contract, not a runtime hook, automatic plugin merger, or measured end-to-end integration. Read the installed dependencies before using them. Their source versions and inspected paths are pinned in [integrations.json](../provenance/integrations.json). ARS is a separate dependency and is not copied into this package.

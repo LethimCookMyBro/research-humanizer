@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.3.5, 2026-12-13
+
+- Add task-loaded bilingual R57–R61 publication craft guidance across disciplines.
+- Connect narrative, natural question phrasing, field terminology and early definitions to existing paper and claim maps.
+- Require meaningful and explained mathematics, consistent visual encodings, checked caption/number/panel references, selective figures and tables, and preferred early/top placement when suitable.
+- Distinguish original research images from rights-checked external illustrative assets, with source and processing records.
+- Retain venue-specific exceptions, material limitations, scientific reporting and existing approval boundaries. No universal VR, hardware, quantitative or numbered-RQ requirement.
+- Add static contracts and authored cross-disciplinary scenarios. Retain existing runtime tools, rule bodies and ARS state ownership. Live model, ARS and native Word evaluation are not claimed.
+
 ## 2.3.4, 2026-11-24
 
 - Merge the prior grounded-opening and information-preserving concision amendment.

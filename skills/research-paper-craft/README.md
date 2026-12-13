@@ -1,4 +1,4 @@
-# Research Paper Craft 2.3.4
+# Research Paper Craft 2.3.5
 
 The skill inside Research Humanizer. Start with SKILL.md. Load one language and only the guidance needed for the current task. The core stays under 1,000 English whitespace-delimited words. Detailed Word, scientific and language rules are task-loaded.
 
@@ -55,3 +55,7 @@ Use [research reasoning](references/research-reasoning.en.md) or [คู่ม�
 ## New in 2.3.4
 
 Merge the reviewed grounded-opening/concision guidance and add scoped research safeguards in English and Thai. All 72 supplied lessons are mapped, without private paths or inherited venue constants. Five runtime auditors and their APIs are unchanged. New safeguards are instructions and authored scenarios, not automatic checks.
+
+## Publication craft in 2.3.5
+
+Use the task-loaded [English guide](references/publication-craft.en.md) or [คู่มือไทย](references/publication-craft.th.md) for R57–R61. These cover narrative progression, natural research questions with internal traceability, field terms and early definitions, actual equation use, coherent figure encodings and caption references, and rights-checked illustrative assets. Observed evidence still requires actual originals. Scope the guidance to the article type; no fixed discipline, visual or method is required. Existing auditors and workflow ownership are unchanged. Model behavior and native Word layout are not established by static tests.

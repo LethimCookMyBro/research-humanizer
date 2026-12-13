@@ -4,7 +4,7 @@
 
 **Clear research writing. Traceable claims. Real evidence.**
 
-[![Version](https://img.shields.io/badge/version-2.3.4-2563eb?style=flat-square)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.3.5-2563eb?style=flat-square)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-0f766e?style=flat-square)](LICENSE)
 [![Languages](https://img.shields.io/badge/guides-English%20%2B%20Thai-475569?style=flat-square)](skills/research-paper-craft/SKILL.md)
 [![Status](https://img.shields.io/badge/status-preview-b45309?style=flat-square)](docs/KNOWN_ISSUES.md)
@@ -14,9 +14,11 @@
 [Install](#install) · [Use](#use) · [Scope](#scope) · [Validation](#validation)
 
 
-**[Project website](https://research-humanizer.vercel.app/)** · [Release v2.3.4](https://github.com/LethimCookMyBro/research-humanizer/releases/tag/v2.3.4)
+**[Project website](https://research-humanizer.vercel.app/)** · [Release v2.3.5](https://github.com/LethimCookMyBro/research-humanizer/releases/tag/v2.3.5)
 
 </div>
+
+**2.3.5 Preview.** Adds cross-disciplinary publication craft: a coherent research story, natural question phrasing, early definitions of author-defined terms, necessary and explained equations, consistent visual encodings, caption and panel cross-references, and provenance-aware use of real images and licensed illustrations. [Guide](skills/research-paper-craft/references/publication-craft.en.md) · [Release notes](docs/releases/v2.3.5.md).
 
 **2.3.4 Preview.** Adds evidence-grounded openings, information-preserving concision, scoped feedback and revision checks, study-version and measurement safeguards, cross-artifact consistency, and verified delivery guidance to the existing skill. All 72 supplied lessons map to scoped instructions. The five runtime auditors remain unchanged. [Upgrade report](docs/UPGRADE-v2.3.4.md) · [Release notes](docs/releases/v2.3.4.md).
 

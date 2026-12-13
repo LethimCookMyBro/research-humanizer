@@ -17,3 +17,5 @@ Apply scientific humanizing during drafting. Load the punctuation review through
 User request follows in `$ARGUMENTS`.
 
 Within existing ARS Research, Planning and Review stages, apply the research-reasoning guide to gap/RQ fit, methods/evidence and findings/contribution/impact. Reuse the existing handoff and records. Preserve researcher confirmations.
+
+For publication craft, pass the relevant R57–R61 sections through the same handoff to the writer, reviewer and visual/formatting agents. Check narrative, definitions, equation use, visual consistency, captions and image provenance as applicable. Do not launch another pipeline or remove material scientific disclosures to improve flow.

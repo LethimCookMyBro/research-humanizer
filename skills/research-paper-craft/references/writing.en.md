@@ -1,5 +1,7 @@
 # Research prose and translation
 
+For narrative flow, field terminology, equation explanations, consistent figures and permitted image sourcing, load only the relevant sections of [publication craft](publication-craft.en.md).
+
 Read only for the current task phase. The core rules in SKILL.md remain active.
 
 Load [punctuation review](punctuation.en.md) before drafting or revising prose and captions.
