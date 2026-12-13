@@ -40,4 +40,22 @@ class PublicationCraftContracts(unittest.TestCase):
         t=(ROOT/'evals/publication-craft-scenarios.md').read_text(encoding='utf-8')
         for term in ('Not Run','synthetic','qualitative','theoretical','clinical','cybersecurity'):
             self.assertIn(term,t)
+    def test_narrative_boundary_check(self):
+        for term in ('paragraph and section boundary','last sentence','first sentence','smallest supported bridge','Reorder paragraphs'):
+            self.assertIn(term,self.guide())
+    def test_continuity_survives_compression(self):
+        for term in ('reverse outline','incoming premise','outgoing implication','reader order','after compression','intermediate reasoning'):
+            self.assertIn(term,self.guide())
+    def test_earned_payoff_not_hype(self):
+        for term in ('earned payoff','negative result','Do not manufacture a wow moment','withhold the main result','conclusion returns to the opening question','Do not introduce new findings'):
+            self.assertIn(term,self.guide())
+    def test_narrative_scope_and_thai(self):
+        for term in ('flexible argument','local language edit','incomplete study','Abstracts'):
+            self.assertIn(term,self.guide())
+        for term in ('ประโยคท้าย','ประโยคแรก','สะพานเชื่อม','เหตุผลขั้นกลาง','ไม่บังคับสร้างจังหวะว้าว','ตอนจบย้อนตอบคำถาม'):
+            self.assertIn(term,self.guide('th'))
+    def test_new_narrative_scenarios(self):
+        t=(ROOT/'evals/publication-craft-scenarios.md').read_text(encoding='utf-8')
+        for case in ('P13','P14','P15','P16','P17'):
+            self.assertIn(case,t)
 if __name__=='__main__': unittest.main()

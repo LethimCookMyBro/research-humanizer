@@ -4,7 +4,7 @@
 
 **Clear research writing. Traceable claims. Real evidence.**
 
-[![Version](https://img.shields.io/badge/version-2.3.5-2563eb?style=flat-square)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.3.6-2563eb?style=flat-square)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-0f766e?style=flat-square)](LICENSE)
 [![Languages](https://img.shields.io/badge/guides-English%20%2B%20Thai-475569?style=flat-square)](skills/research-paper-craft/SKILL.md)
 [![Status](https://img.shields.io/badge/status-preview-b45309?style=flat-square)](docs/KNOWN_ISSUES.md)
@@ -14,9 +14,11 @@
 [Install](#install) · [Use](#use) · [Scope](#scope) · [Validation](#validation)
 
 
-**[เว็บไซต์โครงการ](https://research-humanizer.vercel.app/th/)** · [Release v2.3.5](https://github.com/LethimCookMyBro/research-humanizer/releases/tag/v2.3.5)
+**[เว็บไซต์โครงการ](https://research-humanizer.vercel.app/th/)** · [Release v2.3.6](https://github.com/LethimCookMyBro/research-humanizer/releases/tag/v2.3.6)
 
 </div>
+
+**2.3.6 รุ่น Preview** เพิ่มการตรวจจุดต่อระหว่างย่อหน้าและหัวข้อ การปูเหตุผลก่อนเสนอวิธีหรือผล การรักษาความต่อเนื่องหลังย่อ และตอนจบที่ย้อนตอบคำถามเปิดเรื่องด้วยหลักฐานจริง ไม่สร้างเรื่องเพื่อความว้าว [รายละเอียดรุ่น](docs/releases/v2.3.6.md)
 
 **2.3.5 รุ่น Preview** เพิ่มการเล่าเรื่องวิจัยอย่างต่อเนื่อง คำถามวิจัยแบบประโยคธรรมชาติ ศัพท์ตรงสาขาและนิยามคำใหม่ตั้งแต่ต้น คำอธิบายสมการที่ใช้จริง ธีมภาพเดียวกัน เลขรูปและป้ายย่อยที่ถูกต้อง รวมถึงการแยกภาพหลักฐานจริงจากภาพประกอบที่มีสิทธิใช้ ใช้ได้ตามประเภทงานและสาขา [คู่มือ](skills/research-paper-craft/references/publication-craft.th.md) · [รายละเอียดรุ่น](docs/releases/v2.3.5.md)
 

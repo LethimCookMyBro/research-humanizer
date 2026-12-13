@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.3.6, 2026-12-13
+
+- Extend bilingual R57 with evidence-grounded reader progression, paragraph and section boundary checks, concise logical bridges and continuity after compression.
+- Make the supported insight and return to the opening question the narrative payoff. Preserve early abstract disclosure, negative results, limitations and article-specific structure.
+- Add authored cross-disciplinary scenarios and static contracts. No new pipeline or runtime script changes.
+
 ## 2.3.5, 2026-12-13
 
 - Add task-loaded bilingual R57–R61 publication craft guidance across disciplines.

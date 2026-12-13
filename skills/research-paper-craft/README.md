@@ -1,4 +1,4 @@
-# Research Paper Craft 2.3.5
+# Research Paper Craft 2.3.6
 
 The skill inside Research Humanizer. Start with SKILL.md. Load one language and only the guidance needed for the current task. The core stays under 1,000 English whitespace-delimited words. Detailed Word, scientific and language rules are task-loaded.
 
@@ -59,3 +59,7 @@ Merge the reviewed grounded-opening/concision guidance and add scoped research s
 ## Publication craft in 2.3.5
 
 Use the task-loaded [English guide](references/publication-craft.en.md) or [คู่มือไทย](references/publication-craft.th.md) for R57–R61. These cover narrative progression, natural research questions with internal traceability, field terms and early definitions, actual equation use, coherent figure encodings and caption references, and rights-checked illustrative assets. Observed evidence still requires actual originals. Scope the guidance to the article type; no fixed discipline, visual or method is required. Existing auditors and workflow ownership are unchanged. Model behavior and native Word layout are not established by static tests.
+
+## Narrative continuity in 2.3.6
+
+R57 now checks paragraph and section boundaries, source-supported bridges, reverse-outline continuity after compression, and a supported payoff that answers the opening question. It does not require a dramatic plot or delay results for suspense. See [English guide](references/publication-craft.en.md) and [คู่มือไทย](references/publication-craft.th.md).

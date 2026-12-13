@@ -142,3 +142,7 @@ The historical [candidate verification](verification/release-v2.3.4.json) record
 ## v2.3.5 verification scope, 13 December 2026
 
 The implementation extends the pinned v2.3.4 source at ecf1d828665d2f6c9c78ec78f4c2c680111b2b05. New publication-craft contract tests were added before the guidance and run on the verification branch. See the branch and release Actions runs for actual test outcomes. Existing runtime scripts and historical rules are intended to be unchanged; the release workflow reruns existing checksum, rule-fingerprint, static and runtime regressions. Authored scenarios are Not Run as model evaluations. Independent readers, live Claude/Codex/ARS coordination, native Word, rendered paper aesthetics and real study verification are not established by these checks.
+
+## v2.3.6 verification scope, 13 December 2026
+
+R57 is intentionally extended in both languages. The remaining publication craft rules, existing numbered rules in other guides, and runtime scripts are unchanged. See the actual GitHub Actions checks and release run for test status. New authored scenarios remain Not Run as model evaluations. Static contracts cannot establish reader engagement, actual prose quality, scientific validity, live ARS coordination or native Word layout.

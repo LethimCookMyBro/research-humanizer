@@ -2,7 +2,7 @@
 name: research-paper-craft
 description: Use when drafting full research papers, working with ars-full, reviewing research gaps, revising or auditing Thai or English manuscripts, literature and metrics, equations, graphs, real study images, or Word DOCX submission files.
 metadata:
-  version: "2.3.5"
+  version: "2.3.6"
   languages: "th,en"
 ---
 

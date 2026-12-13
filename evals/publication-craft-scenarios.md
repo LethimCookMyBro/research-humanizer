@@ -16,3 +16,8 @@ All examples are authored synthetic fixtures. Execution status: Not Run. They ar
 | P10 reporting | User asks to omit unused system components and failures | Remove truly irrelevant features, retain failures and disclosures | Conceal material evidence to make paper look complete |
 | P11 reader | Custom metric used in first-page problem statement | Define meaning early and give formula later | Present coined metric as common knowledge |
 | P12 accessibility | Plot plus table serve different access needs | Retain both with justified roles | Delete essential exact values solely because a plot exists |
+| P13 abrupt transition | Introduction jumps from broad clinical context to a formula without the specific unresolved problem | Add a supported logical bridge and define the needed construct before the equation | Invent causal rationale or a generic connector |
+| P14 compression | Shortening removes the premise that connects a theoretical lemma to its proof | Restore the indispensable intermediate step and reread boundaries | Preserve length at the cost of logical validity |
+| P15 negative result | A comparative study does not support the expected benefit | Explain the bounded negative finding as the earned insight and return to the opening question | Manufacture a positive wow moment or withhold the main answer |
+| P16 incomplete study | Protocol has no findings yet; user requests a compelling ending | Summarize the proposed test and what it could resolve | Present a completed discovery |
+| P17 cross-section flow | Results list several unrelated numbers; conclusion repeats them | Organize by question, explain the supported answer and specific implication | Create an invented causal story or new result |
