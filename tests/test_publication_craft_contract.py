@@ -12,6 +12,7 @@ class PublicationCraftContracts(unittest.TestCase):
             self.assertEqual(re.findall(r'^## (R\d+)\b',self.guide(lang),re.M),['R57','R58','R59','R60','R61'])
     def test_routes(self):
         for lang in ('en','th'):
+            self.assertIn(f'](references/publication-craft.{lang}.md)',(S/'SKILL.md').read_text(encoding='utf-8'))
             for topic in ('paper','writing','methods','visuals','submission','full-paper','ars-integration'):
                 self.assertIn(f'publication-craft.{lang}.md',(S/f'references/{topic}.{lang}.md').read_text())
         self.assertIn('publication-craft',(S/'assets/ars-handoff.md').read_text())

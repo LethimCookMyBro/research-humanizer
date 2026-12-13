@@ -92,10 +92,15 @@ class SafeguardContracts(unittest.TestCase):
     def test_every_new_rule_has_pressure_cases(self):
         rules={r for c in self.cases() for r in c['rules']}
         self.assertTrue(set('R51 R52 R53 R54 R55 R56'.split()).issubset(rules))
-    def test_old_auditors_remain_identical(self):
+    def test_versioned_auditor_changes_since_safeguards_snapshot(self):
         p=S/'provenance/safeguards-map.v2.3.4.json';self.assertTrue(p.exists())
-        for name,sha in json.loads(p.read_text())['unchanged_auditor_hashes'].items():
-            self.assertEqual(hashlib.sha256((S/'scripts'/name).read_bytes()).hexdigest(),sha)
+        expected=json.loads(p.read_text())['unchanged_auditor_hashes']
+        self.assertEqual(expected['audit_figures.py'],'17b4723d52f64e45bb02b95abfb3b457f74a5c0b44e7fa44b385210bd31acd7f')
+        expected['audit_figures.py']='45624bb828f2b5347df5c2dc491bb17913fdca4ee17512c3982e039d8166c6d6'
+        self.assertEqual(expected['audit_full_paper.py'],'4f511cf861a8b866a80d0bfa1d786812b6ee0a5a262c6a9476b536b0b2d942f3')
+        expected['audit_full_paper.py']='2317160ec4a6fbd05f82e84e5c0ab983e9a4f750351951fe14dcffcef9382638'
+        actual={path.name:hashlib.sha256(path.read_bytes()).hexdigest() for path in (S/'scripts').glob('*.py')}
+        self.assertEqual(actual,expected)
     def test_new_rule_fingerprints(self):
         rows=self.mapping()['new_rule_fingerprints']
         self.assertEqual(len(rows),12)

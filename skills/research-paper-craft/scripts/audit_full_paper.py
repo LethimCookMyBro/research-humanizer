@@ -8,8 +8,10 @@ from __future__ import annotations
 
 import argparse
 from datetime import date
+import hashlib
 import json
 from pathlib import Path
+import re
 import sys
 from typing import Any
 from urllib.parse import urlsplit
@@ -159,6 +161,8 @@ def audit_reasoning_review(review: Any, owner: Any, add: Any) -> None:
                     or any(not nonempty(item.get(f)) for f in ('method_ref', 'analysis_ref'))):
                 add('REASONING_ALIGNMENT', path, 'Locate suitable method, data or theoretical argument, and analysis for this question.')
         elif kind == 'finding':
+            if 'linkage' in item:
+                audit_linkage(item['linkage'], path + '.linkage', add)
             if item.get('finding_type') not in ('Observed Results', 'Derived Results', 'Interpretation', 'Hypothesis', 'Unsupported Claim'):
                 add('REASONING_FINDING_TYPE', path, 'Separate observation, derivation, interpretation, hypothesis and unsupported claim.')
             if not strings(item.get('result_refs')):
@@ -205,7 +209,21 @@ def audit_reasoning_review(review: Any, owner: Any, add: Any) -> None:
             add('REASONING_RQ_COVERAGE', root, 'No alignment assessment for ' + rq + '.')
 
 
-def audit_record(data: Any) -> dict[str, Any]:
+def audit_linkage(link, path, add):
+    if not isinstance(link, dict):
+        add('REASONING_LINKAGE', path, 'Record how the same units were linked across results.')
+        return
+    counts = [link.get(k) for k in ('eligible', 'matched', 'unmatched')]
+    if (not strings(link.get('unit_key')) or not nonempty(link.get('match_ref'))
+            or type(link.get('claims_outcome')) is not bool
+            or not all(type(x) is int and x >= 0 for x in counts)
+            or link['matched'] == 0 or link['matched'] + link['unmatched'] != link['eligible']):
+        add('REASONING_LINKAGE', path, 'Identify the unit key and matching evidence. Reconcile eligible units with matched and unmatched counts and declare claims_outcome.')
+    if link.get('claims_outcome') is True and not nonempty(link.get('outcome_ref')):
+        add('REASONING_OUTCOME', path, 'Locate the linked endpoint. An initial action alone does not establish an outcome.')
+
+
+def audit_record(data: Any, *, artifact_sha256: str | None = None) -> dict[str, Any]:
     """Return structural findings without upgrading a manuscript's release status."""
     findings: list[dict[str, str]] = []
 
@@ -343,12 +361,40 @@ def audit_record(data: Any) -> dict[str, Any]:
             add('WORD_PENDING', 'checks.word_layout', 'DOCX delivery still requires native Word inspection of the saved artifact.')
     if 'reasoning_review' in data:
         audit_reasoning_review(data['reasoning_review'], workflow, add)
-    return done()
+    if 'reviewed_sha256' not in data and artifact_sha256 is None:
+        return done()
+    expected = data.get('reviewed_sha256')
+    identity = 'not_checked'
+    if not isinstance(expected, str) or not re.fullmatch('[0-9a-fA-F]{64}', expected):
+        add('REVIEW_HASH_REQUIRED', 'reviewed_sha256', 'Provide the SHA-256 from the original review.')
+    elif artifact_sha256 is None:
+        add('ARTIFACT_REQUIRED', '--artifact', 'Select the saved candidate explicitly.')
+    elif artifact_sha256.lower() != expected.lower():
+        identity = 'mismatch'
+        add('ARTIFACT_CHANGED', '--artifact', 'Candidate differs from the reviewed bytes. Recheck the changed version.')
+    else:
+        identity = 'matched'
+    result = done()
+    result['artifact_identity'] = identity
+    result['artifact_sha256'] = artifact_sha256
+    result['scope'] = 'Record consistency and optional byte identity only. No approval, receipt, semantic or layout verification.'
+    return result
+
+
+def candidate_digest(path: Path) -> str:
+    if not path.is_file():
+        raise ValueError('Select an existing regular file as the candidate.')
+    digest = hashlib.sha256()
+    with path.open('rb') as stream:
+        while chunk := stream.read(1024 * 1024):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('record', type=Path)
+    parser.add_argument('--artifact', type=Path, help='Compare this local file with the reviewed_sha256 record.')
     parser.add_argument('--json', action='store_true', dest='json_output')
     args = parser.parse_args()
     try:
@@ -358,7 +404,9 @@ def main() -> int:
             raise ValueError('Record exceeds 2 MiB.')
         def invalid_constant(value: str) -> None:
             raise ValueError(f'Nonstandard JSON constant {value}.')
-        result = audit_record(json.loads(raw.decode('utf-8'), parse_constant=invalid_constant))
+        data = json.loads(raw.decode('utf-8'), parse_constant=invalid_constant)
+        digest = candidate_digest(args.artifact) if args.artifact else None
+        result = audit_record(data, artifact_sha256=digest)
     except (OSError, ValueError, UnicodeError) as error:
         result = {'record_status':'incomplete','findings':[{'code':'INPUT_ERROR','path':'$','message':str(error)}],
                   'scientific_verification':'not_performed_by_this_tool','submission_approved':False}
@@ -366,6 +414,8 @@ def main() -> int:
         print(json.dumps(result, ensure_ascii=False, indent=2))
     else:
         print('Record consistency: ' + result['record_status'])
+        if 'artifact_identity' in result:
+            print('Artifact identity: ' + result['artifact_identity'])
         for item in result['findings']:
             print(f"{item['code']} [{item['path']}] {item['message']}")
         print('No scientific verification or submission approval is provided by this tool.')

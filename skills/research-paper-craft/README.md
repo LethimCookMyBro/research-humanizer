@@ -1,4 +1,4 @@
-# Research Paper Craft 2.3.6
+# Research Paper Craft 2.4.0
 
 The skill inside Research Humanizer. Start with SKILL.md. Load one language and only the guidance needed for the current task. The core stays under 1,000 English whitespace-delimited words. Detailed Word, scientific and language rules are task-loaded.
 
@@ -31,6 +31,41 @@ python scripts/audit_full_paper.py full-paper-run.json --json
 terms.json contains a JSON list of exact terms. The voice-profile is optional and is not automatically loaded by these tools. Figure manifest documentation is in the repository quality guide. Empty templates do not pass an audit.
 
 Text checks flag selected house-style rules and generic wording candidates. Revision checks flag selected lexical differences. Figure checks validate records, local hashes and selected CSV values. DOCX checks inspect XML structure. None proves authorship, truth, statistical validity, visual quality or Word pagination. An incomplete text parse returns exit 2 and cannot be reported as a pass.
+
+## Reviewed export
+
+When reviewing a saved export, record its SHA-256 as the top-level string `reviewed_sha256` in that version's full-paper record. At handoff, point the tool at the actual candidate. Never replace the saved review hash with a new digest just to pass.
+
+```bash
+python scripts/audit_full_paper.py full-paper-run.json --artifact candidate.pdf --json
+```
+
+Use one record per export. A match verifies byte identity only. Missing one side or a mismatch needs review (exit 1). An unreadable file is incomplete (exit 2). Without either input, the original record-only audit runs. File paths in the record are not opened. See also [finding linkage](references/research-reasoning-records.md#finding-linkage).
+
+บันทึก SHA-256 ของไฟล์ที่ตรวจแล้วใน `reviewed_sha256` ระดับบนสุดของบันทึกแต่ละฉบับ แล้วใช้ `--artifact` กับไฟล์ที่จะส่งจริง ถ้าไฟล์เปลี่ยนให้ตรวจใหม่ อย่าเปลี่ยนค่าเดิมเพื่อให้ผ่าน ผลตรงกันยืนยันเฉพาะตัวไฟล์ ไม่ใช่การอนุมัติหรือหลักฐานการส่ง
+
+## Display record
+
+For a paper-wide comparison, add a `display` object to **each** figure in the existing schema-1 manifest. Keep the stable `id` separate. Read the intended number from the figure plan, the caption number from the saved caption, and every mention from the text. Use the same bare identifier format, including any panel suffix. The example is a fragment, not a complete manifest.
+
+```json
+{
+  "display": {
+    "number": "2",
+    "caption_number": "2",
+    "cited_as": ["2", "2"],
+    "labels": ["(1)", "(2)"],
+    "explained": ["(1)", "(2)"],
+    "encodings": {"baseline": "navy circle", "comparison": "orange square"}
+  }
+}
+```
+
+Use unique keys such as `2a` and `2b` for separate panel records. Expand a shared caption or group reference to the panels it actually covers. Use empty lists for no component labels and an empty object for no comparable categories. Keep style names consistent. Exclude native specimen colors and continuous scales. Check those manually. If no record contains `display`, the report lists `display_records` under `not_checked`. The tool compares declarations, not pixels, caption meaning, actual link targets or numbering order.
+
+For a study photo or screenshot the `original_image` source must have origin `researcher_original`. Keep a published illustration separate. Record `origin: published_source`, `role: illustration`, `source_url`, `rights`, `credit` and `edits` on its source, alongside the local path and hash. Record "none" for an unchanged image. Verify permission and model identity separately.
+
+เมื่อตรวจทั้งฉบับ ให้ใส่ `display` ทุกรูป เก็บเลขที่วางแผน เลขจากคำบรรยาย และเลขที่อ้างจริงแยกกัน รูปย่อยใช้รหัสเต็ม เช่น `2a` และ `2b` ถ้าอ้างทั้งรูปให้แจกแจงเฉพาะส่วนที่อ้างถึง ใช้ `[]` เมื่อไม่มีป้ายและ `{}` เมื่อไม่มีชุดสีที่เทียบกันได้ ภาพทดลองต้องมีต้นฉบับจากผู้วิจัย แยกภาพประกอบภายนอกพร้อมแหล่งที่มา สิทธิ์ เครดิต และประวัติการแก้ ตรวจหน้าจริงและสิทธิ์อีกครั้ง เครื่องมือตรวจเฉพาะข้อมูลที่กรอก
 
 ## Records
 

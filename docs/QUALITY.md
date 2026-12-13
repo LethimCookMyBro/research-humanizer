@@ -59,6 +59,8 @@ The text checker keeps the v2 lint_text list API and existing report keys. JSON 
 
 Use schema_version 1 and a nonempty figures array. Every figure has id, kind, purpose, caption, evidence_status, claim_refs, pending_inputs, sources and review. Sources have id, relative path, sha256, role and origin. Paths are confined to the selected project root. The tool does not execute generation scripts or read outside that root. The current per-source limit is 64 MiB.
 
+For cross-figure checks see the [display record and image source fields](../skills/research-paper-craft/README.md#display-record). Adding one display record enables comparison across the manifest. Omitting all of them leaves display checks unperformed. The reviewer still checks final pages, disclosures, permissions, and claim support.
+
 Graph records need plot_data and generation_script sources, x/y labels, units and scales, chart_type, aggregation, independent_unit, missing_values, exclusions, transformations, numeric_columns and uncertainty. Declare none with a reason or name the actual interval method and unit_of_replication. Photo/screenshot records need original_image, capture_context and permissions. Overview nodes and edges map to source_id and locator. Conceptual figures need an explicit illustration_approval. Each mixed panel should be its own record.
 
 Review source_verified_by and final_size_checked_by only after the corresponding review. Empty fields remain pending. A named reviewer is a declaration to inspect, not executable proof. Research outputs made by a generative model are a separate provenance case requiring manual review, not a loophole for replacing absent photographs.
@@ -101,6 +103,10 @@ Runtime auditors are byte-identical to v2.3.3. There is no automatic image-mark 
 ## v2.3.5 publication craft
 
 R57–R61 extend existing task-loaded guides rather than create a second skill. The additional review checks reader progression, natural prose research questions with retained internal IDs, early author-defined terminology, actual equation dependency, paper-wide visual semantics, numbering/captions and panel-level provenance. Venue, accessibility, rights, reporting and scientific evidence override layout and brevity preferences. The guide distinguishes externally licensed illustrative product assets from study evidence. A missing required original still triggers a researcher question. The active English reference set was inspected for explicit VR/XR, device and conference-specific mandates; no named VR-only mandate was found. Existing conditional empirical examples remain examples, not required methods. Added synthetic scenarios cover other disciplines. Tests inspect instructions and packaging; they cannot certify reader engagement, publication acceptance or scientific truth.
+
+## v2.4.0 linked findings and reviewed exports
+
+Use the [optional linkage record](../skills/research-paper-craft/references/research-reasoning-records.md#finding-linkage) when an argument joins units across displays. Confirm that the underlying key and window actually match. Reconciled counts do not prove identity. The [reviewed export check](../skills/research-paper-craft/README.md#reviewed-export) hashes only the file passed on the command line, not paths suggested by a record. Never update the evidence hash to make a different candidate pass.
 
 ## v2.3.6 narrative continuity
 

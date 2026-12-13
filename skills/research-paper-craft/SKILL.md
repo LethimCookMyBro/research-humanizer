@@ -2,7 +2,7 @@
 name: research-paper-craft
 description: Use when drafting full research papers, working with ars-full, reviewing research gaps, revising or auditing Thai or English manuscripts, literature and metrics, equations, graphs, real study images, or Word DOCX submission files.
 metadata:
-  version: "2.3.6"
+  version: "2.4.0"
   languages: "th,en"
 ---
 
@@ -15,10 +15,10 @@ Write source-bound research in an author-appropriate voice from the first draft.
 | Mode | Scope |
 | --- | --- |
 | full-paper | Draft all applicable sections from research materials. Load full-paper, literature and research-reasoning guidance. Apply humanizing from the first draft. |
-| revise | Edit an existing passage or manuscript. Keep good text unchanged and compare changed claims. Do not redesign the study. |
+| revise | Preserve good text, compare changed claims and avoid study redesign. |
 | audit | Inspect and report without changing source files. |
 
-For full-paper or ars-full, draft beyond an outline. Load the ARS integration guide when applicable. One workflow owns state. Never duplicate pipelines or pretend missing ARS ran.
+Draft beyond outlines. For ars-full load ARS integration. Never duplicate workflows or claim missing ARS ran.
 
 ## Always apply
 
@@ -38,7 +38,7 @@ Use short, complete, moderately formal prose and readable paragraphs. Avoid comm
 
 Do not use prose semicolons, colons, em or en dashes, spaced double hyphens, or English contractions. Write `is not`. Allow `Keywords:` and reference punctuation. Preserve code, equations, URLs, identifiers, required citations, and exact quotations. Greek letters and symbols such as `°`, `±`, and `≤` belong only in mathematics, numeric expressions, tables, or numeric plot labels. Apply prose rules to captions and annotations too.
 
-Introduction opens with a supported concrete problem and high-level account. Contributions are short bullets without numerical results. Translation preserves numbers, negation, uncertainty, citations, and scope. Produce parallel manuscripts only when requested.
+Open the Introduction with a supported concrete problem and overview. Default to brief Contributions bullets without numerical results. Write questions as sentences. Keep RQ1/RQ2 labels in working notes unless required (R57). Preserve numbers, negation, uncertainty, citations and scope in translation. Parallel manuscripts only on request.
 
 ## Load guidance by task
 
@@ -53,6 +53,7 @@ Choose one language, not both translations. Manuscript language follows the brie
 | Sources, missing inputs, numbers, citations | [Evidence](references/evidence.en.md) | [หลักฐาน](references/evidence.th.md) |
 | Prose, translation, humanizing | [Writing](references/writing.en.md) | [สำนวน](references/writing.th.md) |
 | Structure, argument and discussion | [Paper](references/paper.en.md) | [บทความ](references/paper.th.md) |
+| Full drafts, substantive edits, audits: story, terms, equations, figures | [Craft](references/publication-craft.en.md) | [การเรียบเรียง](references/publication-craft.th.md) |
 | Methods, equations, proofs | [Methods](references/methods.en.md) | [วิธีและสมการ](references/methods.th.md) |
 | Evaluation and reproducibility | [Evaluation](references/evaluation.en.md) | [การประเมิน](references/evaluation.th.md) |
 | Graphs, diagrams, photographs, tables | [Visuals](references/visuals.en.md) | [ภาพและตาราง](references/visuals.th.md) |
@@ -69,4 +70,4 @@ Draft evidence-bearing sections and necessary assets before summaries. Review ev
 
 Deliver manuscripts separately from audit records. Record passed, failed, not checked, or not applicable with evidence. Missing essential evidence means `Working draft`. Pending mandatory checks mean `Review draft`. Use `Submission candidate` only after applicable checks pass. Authors retain submission responsibility.
 
-Read-only checks appear in [README.md](README.md). Incomplete checks never pass. Scripts do not verify authorship, scientific truth or rendered layout. Tests and provenance are maintenance material.
+[Tools](README.md) cannot verify authorship, truth or rendered layout. Incomplete checks never pass.

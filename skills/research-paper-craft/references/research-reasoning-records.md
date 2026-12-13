@@ -57,6 +57,28 @@ python -B skills/research-paper-craft/scripts/audit_full_paper.py full-paper-run
 
 The API, CLI options and return shape remain compatible. No extension means the previous checks only. An extension with missing or conflicting declarations adds `REASONING_*` findings and gives a nonzero CLI exit. No network, manuscript edit, source execution or approval is performed. A consistent record keeps `scientific_verification` set to `not_performed_by_this_tool` and `submission_approved` false. The script does not render the scientific-audit table; the agent creates that report from actually inspected evidence.
 
+## Finding linkage
+
+For an individual-level link between results, add this optional object to the relevant `finding` assessment. Synthetic fragment:
+
+```json
+{
+  "linkage": {
+    "unit_key": ["site", "visit"],
+    "match_ref": "qa.md#join-check",
+    "eligible": 5,
+    "matched": 4,
+    "unmatched": 1,
+    "claims_outcome": true,
+    "outcome_ref": "results.md#follow-up"
+  }
+}
+```
+
+Count eligible units once, not joined rows. Record key names, not private values. The audit requires a positive matched count, reconciliation with eligible units, and an endpoint reference when claiming an outcome. With no matches, leave the inference unresolved. Inspect actual keys, time windows, missingness and causal support separately. Do not require this record for unrelated comparisons or proofs.
+
+ใช้เฉพาะข้อค้นพบที่เชื่อมหน่วยเดิมข้ามผล บันทึกชื่อคีย์ ไม่ใส่รหัสบุคคล นับหน่วยที่เข้าเกณฑ์ให้เท่ากับที่จับคู่ได้บวกที่จับคู่ไม่ได้ ถ้าอ้างผลปลายทางต้องชี้หลักฐานของผลนั้นด้วย เครื่องมือไม่จับคู่ข้อมูลดิบหรือรับรองเหตุและผล
+
 ## Feedback example
 
 Authored teaching example, not an executed expert review. A reviewer says that every study needs a numeric baseline. Record the comment and its context in the Decision log as Unverified Recommendation. Inspect whether the particular question needs a comparator. For a theorem, a comparison with existing assumptions or bounds may be relevant without an experimental baseline. Keep the resulting recommendation scoped to the appropriate design. Do not promote the original sentence to a universal rule or silently redesign the study.

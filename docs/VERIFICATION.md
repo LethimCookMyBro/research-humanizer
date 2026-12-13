@@ -143,6 +143,12 @@ The historical [candidate verification](verification/release-v2.3.4.json) record
 
 The implementation extends the pinned v2.3.4 source at ecf1d828665d2f6c9c78ec78f4c2c680111b2b05. New publication-craft contract tests were added before the guidance and run on the verification branch. See the branch and release Actions runs for actual test outcomes. Existing runtime scripts and historical rules are intended to be unchanged; the release workflow reruns existing checksum, rule-fingerprint, static and runtime regressions. Authored scenarios are Not Run as model evaluations. Independent readers, live Claude/Codex/ARS coordination, native Word, rendered paper aesthetics and real study verification are not established by these checks.
 
+## v2.4.0 verification scope, 13 December 2026
+
+The full-paper and figure auditors changed intentionally. Tests retain the original v2.3.4 hash snapshot, pin the two revised scripts separately and compare the entire script set. Synthetic regressions cover mislabeled study images, renamed panels, conflicting encodings, mismatched linkage counts, missing endpoint references and a one-byte change under the same filename. The Windows boundary test uses a directory junction only if symlink creation raises error 1314. It still exercises a real path outside the test root.
+
+See the release workflow for the executed checks. These checks do not establish live host integration, scientific correctness, permission to reuse an image, rendered layout, author approval or submission.
+
 ## v2.3.6 verification scope, 13 December 2026
 
 R57 is intentionally extended in both languages. The remaining publication craft rules, existing numbered rules in other guides, and runtime scripts are unchanged. See the actual GitHub Actions checks and release run for test status. New authored scenarios remain Not Run as model evaluations. Static contracts cannot establish reader engagement, actual prose quality, scientific validity, live ARS coordination or native Word layout.

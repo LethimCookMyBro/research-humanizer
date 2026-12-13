@@ -19,6 +19,50 @@ ORIGINS={'researcher_original','analysis_output','author_diagram','published_sou
 LIMIT=64*1024*1024
 
 
+def nonblank(value):
+    return isinstance(value, str) and bool(value.strip())
+
+
+def audit_displays(figures, add):
+    numbers = set()
+    styles = {}
+    categories = {}
+    for f in figures:
+        if not isinstance(f, dict):
+            continue
+        fid = f.get('id')
+        display = f.get('display')
+        if not isinstance(display, dict) or not nonblank(display.get('number')):
+            add(fid, 'DISPLAY_REQUIRED', 'Record the display number for each figure or panel.')
+            continue
+        number = display['number'].strip()
+        if number in numbers:
+            add(fid, 'DUPLICATE_DISPLAY_NUMBER', f'Duplicate figure or panel number {number}.')
+        numbers.add(number)
+        if display.get('caption_number') != number:
+            add(fid, 'CAPTION_NUMBER_MISMATCH', f'Check the caption against {number}.')
+        mentions = display.get('cited_as')
+        if not isinstance(mentions, list) or not mentions or any(x != number for x in mentions):
+            add(fid, 'CALLOUT_MISMATCH', f'Check every in-text reference to {number}.')
+        labels, explained = display.get('labels'), display.get('explained')
+        if (not all(isinstance(items, list) and all(nonblank(x) for x in items)
+                    and len(items) == len(set(items)) for items in (labels, explained))
+                or set(labels) != set(explained)):
+            add(fid, 'LABEL_MISMATCH', 'Match each unique panel or part label to one explanation.')
+        encodings = display.get('encodings')
+        if not isinstance(encodings, dict):
+            add(fid, 'INVALID_ENCODING', 'Map comparable categories to color and marker names.')
+            continue
+        for category, style in encodings.items():
+            if not nonblank(category) or not nonblank(style):
+                add(fid, 'INVALID_ENCODING', 'Use nonempty category and style strings.')
+                continue
+            if styles.setdefault(category, style) != style:
+                add(fid, 'ENCODING_DRIFT', f'{category} previously used {styles[category]}.')
+            if categories.setdefault(style, category) != category:
+                add(fid, 'ENCODING_COLLISION', f'{style} already represents {categories[style]}.')
+
+
 def audit(manifest: dict, root: Path) -> dict:
     root=Path(root).resolve(); findings=[]
     def add(fid,rule,message,severity='error'):
@@ -30,6 +74,9 @@ def audit(manifest: dict, root: Path) -> dict:
     if not isinstance(figures,list) or not figures:
         add(None,'FIGURES_REQUIRED','Provide a nonempty figures list. An empty template is not a passed audit.')
         figures=[]
+    check_display = any(isinstance(f, dict) and 'display' in f for f in figures)
+    if check_display:
+        audit_displays(figures, add)
     ids=set()
     for index,f in enumerate(figures):
         if not isinstance(f,dict):
@@ -54,6 +101,7 @@ def audit(manifest: dict, root: Path) -> dict:
         sources=f.get('sources',[])
         if not isinstance(sources,list): add(fid,'INVALID_SOURCES','sources must be a list.'); sources=[]
         roles=set(); source_ids=set(); checked_paths={}
+        has_original = False
         for source in sources:
             if not isinstance(source,dict): add(fid,'INVALID_SOURCE','A source entry must be an object.'); continue
             sid=source.get('id'); role=source.get('role'); origin=source.get('origin')
@@ -68,6 +116,14 @@ def audit(manifest: dict, root: Path) -> dict:
                 add(fid,'GENERATED_EVIDENCE','Generated pixels cannot substitute for observed study evidence or plotted measurements.')
             if origin=='synthetic_fixture' and status in {'observed','derived'}:
                 add(fid,'SYNTHETIC_AS_EVIDENCE','Label fixture data as synthetic, never as study observations.')
+            if role == 'original_image' and kind in {'photo', 'screenshot'}:
+                if origin == 'researcher_original':
+                    has_original = True
+                else:
+                    add(fid, 'INVALID_CAPTURE_ORIGIN', 'Separate illustrative assets from study originals.')
+            if origin == 'published_source' and role == 'illustration':
+                if not all(nonblank(source.get(k)) for k in ('source_url', 'rights', 'credit', 'edits')):
+                    add(fid, 'ILLUSTRATION_RECORD_REQUIRED', 'Record source_url, rights, credit and edits.')
             rel=source.get('path')
             if not isinstance(rel,str) or not rel.strip(): add(fid,'SOURCE_MISSING','Supply a local original path.'); continue
             try: path=(root/rel).resolve()
@@ -115,6 +171,7 @@ def audit(manifest: dict, root: Path) -> dict:
                 add(fid,'NUMERIC_COLUMNS_REQUIRED','Declare numeric_columns in the plot-data CSV.'); columns=[]
             for source in sources:
                 if not isinstance(source,dict) or source.get('role')!='plot_data': continue
+                if not isinstance(source.get('id'), str): continue
                 path=checked_paths.get(source.get('id'))
                 if path is None: continue
                 if path.suffix.lower()!='.csv':
@@ -139,7 +196,7 @@ def audit(manifest: dict, root: Path) -> dict:
             if f.get('evidence_status')!='observed': add(fid,'PHOTO_ROLE_REVIEW','A study photo or screenshot must be an observed asset; label illustration separately.')
             if not f.get('capture_context'): add(fid,'CAPTURE_CONTEXT_REQUIRED','Record study session, setup version and capture context.')
             if not f.get('permissions'): add(fid,'PERMISSION_REQUIRED','Record consent and reuse authorization. This tool cannot verify it.')
-            if 'original_image' not in roles: add(fid,'ORIGINAL_IMAGE_REQUIRED','Keep the unmodified researcher-supplied original image.')
+            if not has_original: add(fid,'ORIGINAL_IMAGE_REQUIRED','Keep the unmodified researcher-supplied original image.')
         if kind=='overview':
             d=f.get('diagram',{})
             if not isinstance(d,dict): d={}
@@ -167,7 +224,8 @@ def audit(manifest: dict, root: Path) -> dict:
     return {'schema_version':1,'findings':findings,'errors':sum(x['severity']=='error' for x in findings),
             'status':'needs_review' if findings else 'no_flags_in_checked_scope',
             'source_authenticity':'not_verified_by_tool','submission_ready':False,
-            'not_checked':['pixel_authenticity','source_truth','permissions','statistics_recomputed','rendered_legibility','caption_truth','publication_policy']}
+            'not_checked':['pixel_authenticity','source_truth','permissions','statistics_recomputed','rendered_legibility','caption_truth','publication_policy',
+                           'rendered_cross_references','venue_numbering_order'] + ([] if check_display else ['display_records'])}
 
 
 def main(argv=None):

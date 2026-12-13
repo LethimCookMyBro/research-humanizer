@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.4.0, 2026-12-13
+
+- Route drafting, revision and audit work directly to the bilingual publication guide. Keep question IDs in working notes by default, define used terms early and trace equations to their use.
+- Compare figure numbers, caption references, component labels and category styles across declared display records. Separate original study captures from licensed illustrations.
+- Check optional cross-result linkage and compare a selected file against its recorded review hash. A byte match never implies submission or acceptance.
+- Exercise the path escape check with a real directory junction when Windows denies symlink creation.
+
 ## 2.3.6, 2026-12-13
 
 - Extend bilingual R57 with evidence-grounded reader progression, paragraph and section boundary checks, concise logical bridges and continuity after compression.

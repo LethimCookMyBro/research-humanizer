@@ -1,5 +1,6 @@
 """Synthetic record tests only. The tool cannot prove that research was conducted."""
 import copy
+import hashlib
 import importlib.util
 import json
 from pathlib import Path
@@ -26,6 +27,53 @@ def record():
     }
 
 class FullPaperAuditTests(unittest.TestCase):
+    def run_candidate(self, data, content):
+        with tempfile.TemporaryDirectory() as td:
+            path=Path(td)/'record.json'
+            path.write_text(json.dumps(data),encoding='utf-8')
+            args=[sys.executable,'-B',str(SCRIPT),str(path),'--json']
+            if content is not None:
+                candidate=Path(td)/'candidate.pdf'
+                if content:
+                    candidate.write_bytes(content)
+                args.extend(['--artifact',str(candidate)])
+            run=subprocess.run(args,capture_output=True,text=True)
+            if content:
+                self.assertEqual(candidate.read_bytes(),content)
+            self.assertTrue(run.stdout,run.stderr)
+            result=json.loads(run.stdout)
+            self.assertFalse(result['submission_approved'])
+            return run.returncode,result
+
+    def test_same_filename_different_export(self):
+        data=record()
+        data['reviewed_sha256']=hashlib.sha256(b'reviewed').hexdigest().upper()
+        code,result=self.run_candidate(data,b'reviewed')
+        self.assertEqual((code,result['artifact_identity']),(0,'matched'))
+        code,result=self.run_candidate(data,b'reviewed!')
+        self.assertEqual((code,result['artifact_identity']),(1,'mismatch'))
+        self.assertIn('ARTIFACT_CHANGED',{f['code'] for f in result['findings']})
+
+    def test_identity_check_needs_both_inputs(self):
+        for digest,content in [(None,b'export'),('broken',b'export'),('a'*64,None)]:
+            data=record()
+            if digest is not None:
+                data['reviewed_sha256']=digest
+            code,result=self.run_candidate(data,content)
+            self.assertEqual((code,result['artifact_identity']),(1,'not_checked'))
+
+    def test_missing_file_is_incomplete(self):
+        code,result=self.run_candidate(record(),b'')
+        self.assertEqual((code,result['record_status']),(2,'incomplete'))
+
+    def test_matched_export_cannot_clear_pending_checks(self):
+        data=record()
+        data['reviewed_sha256']=hashlib.sha256(b'export').hexdigest()
+        data['checks']['word_layout']['status']='not_checked'
+        code,result=self.run_candidate(data,b'export')
+        self.assertEqual((code,result['artifact_identity']),(1,'matched'))
+        self.assertIn('WORD_PENDING',{f['code'] for f in result['findings']})
+
     def audit(self,d):
         self.assertTrue(SCRIPT.exists(), 'Missing full-paper record auditor')
         spec=importlib.util.spec_from_file_location('full_audit',SCRIPT)

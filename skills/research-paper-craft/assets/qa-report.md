@@ -13,6 +13,10 @@ Record the manuscript path, version or hash, data snapshot, code revision, resul
 | Check | Artifact or location | Evidence of operation | Status | Issue or action |
 | --- | --- | --- | --- | --- |
 | Authoritative sources and conflicts | Not recorded | Not recorded | Not checked | Establish source snapshot |
+| Story after cuts | Not recorded | Not recorded | Not checked | Trace each question to the method, answer and limit. Read across paragraph boundaries |
+| Terms and equations | Not recorded | Not recorded | Not checked | Check first definition in reader order and downstream use in the analysis or proof |
+| Figure sequence and theme | Not recorded | Not recorded | Not checked | Compare figure, caption, callouts, panel keys and category styles on final pages |
+| Graph or table | Not recorded | Not recorded | Not checked | Justify duplication or preserve unique values and exceptions before removal |
 | Researcher confirmation of missing inputs | Not recorded | Not recorded | Not checked | Check requests, replies, outstanding dependencies, and approved illustrative alternatives under R01 |
 | Central claims and counterevidence | Not recorded | Not recorded | Not checked | Trace support and scope |
 | All scientific quantities | Not recorded | Not recorded | Not checked | Reconcile approved results and raw records |
@@ -79,3 +83,4 @@ Reuse the existing brief, Decision log, Number ledger, Source manifest and Figur
 | Caption, notes, editable equations and actual exports | Not recorded | Not recorded | Not checked | Inspect the final saved files |
 | Site-specific ethics, funding and re-identification risks | Not recorded | Not recorded | Not checked | Keep required ethics and minimize disclosure |
 | Recipient, remote version, permissions and read-back | Not recorded | Not recorded | Not checked | Upload and submission require their own authority |
+| Closure by version | Not recorded | Not recorded | Not checked | Separate author approval, submission receipt and decision. Record open items and next evidence needed |

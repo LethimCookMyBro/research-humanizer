@@ -1,6 +1,7 @@
 """Adversarial JSON and file-boundary regressions on synthetic manifests."""
 from pathlib import Path
 import importlib.util
+import subprocess
 import tempfile
 import unittest
 S=Path(__file__).resolve().parents[1]/'scripts/audit_figures.py'
@@ -23,9 +24,22 @@ class FigureEdgeCases(unittest.TestCase):
             self.assertGreater(m.audit({'schema_version':1,'figures':[f]},Path(d))['errors'],0)
     def test_symlink_escape_not_read(self):
         with tempfile.TemporaryDirectory() as d:
-            root=Path(d)/'project'; root.mkdir(); outside=Path(d)/'secret'; outside.write_text('private')
-            (root/'link').symlink_to(outside)
-            f={'id':'x','kind':'photo','sources':[{'id':'s','path':'link','role':'original_image','origin':'researcher_original'}]}
+            root=Path(d)/'project'; root.mkdir()
+            sibling=Path(d)/'outside'; sibling.mkdir()
+            outside=sibling/'secret'; outside.write_text('private')
+            try:
+                (root/'link').symlink_to(outside)
+                rel='link'
+            except OSError as error:
+                if getattr(error,'winerror',None)!=1314:
+                    raise
+                subprocess.run(['powershell.exe','-NoProfile','-NonInteractive','-Command',
+                                "New-Item -ItemType Junction -Path link -Target (Resolve-Path ../outside).Path -ErrorAction Stop | Out-Null"],
+                               cwd=root,check=True)
+                rel='link/secret'
+            self.assertEqual((root/rel).resolve(),outside.resolve())
+            f={'id':'x','kind':'photo','sources':[{'id':'s','path':rel,'role':'original_image','origin':'researcher_original'}]}
             result=m.audit({'schema_version':1,'figures':[f]},root)
             self.assertIn('UNSAFE_SOURCE_PATH',{x['rule'] for x in result['findings']})
+            self.assertNotIn('SOURCE_HASH_MISMATCH',{x['rule'] for x in result['findings']})
 if __name__=='__main__': unittest.main()

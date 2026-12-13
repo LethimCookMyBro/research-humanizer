@@ -152,6 +152,80 @@ class FigureTests(unittest.TestCase):
     def test_photo_needs_capture_context(self):
         f=self.figure(); f['kind']='photo'; f['evidence_status']='observed'
         self.assertIn('CAPTURE_CONTEXT_REQUIRED',self.codes(f))
+    def test_external_asset_is_not_an_original_capture(self):
+        f=self.figure()
+        f.update(kind='photo', evidence_status='observed', capture_context='lab',
+                 permissions='record', sources=[self.source('data.csv','original_image')])
+        self.assertEqual(self.report(f)['errors'],0)
+        for kind in ('photo','screenshot'):
+            f['kind']=kind
+            f['sources'][0]['origin']='published_source'
+            self.assertIn('ORIGINAL_IMAGE_REQUIRED',self.codes(f))
+
+    def test_external_illustration_records_rights_and_edits(self):
+        f=self.figure()
+        f.update(kind='conceptual', evidence_status='conceptual', illustration_approval='brief',
+                 sources=[self.source('data.csv','illustration','published_source')])
+        self.assertIn('ILLUSTRATION_RECORD_REQUIRED',self.codes(f))
+        f['sources'].append(self.source('plot.py','reference_text','published_source'))
+        f['sources'][0].update(source_url='https://example.org/model', rights='permission ref',
+                               credit='source', edits='background removed')
+        self.assertEqual(self.report(f)['errors'],0)
+
+    def display_pair(self):
+        pair=[self.figure(),self.figure()]
+        for i,f in enumerate(pair,1):
+            n=str(i)
+            f.update(id='F'+n,display=dict(number=n,caption_number=n,cited_as=[n,n],
+                labels=['(1)','(2)'],explained=['(2)','(1)'],encodings={'control':'blue circle'}))
+        return pair
+
+    def pair_codes(self,pair):
+        result=self.tool.audit({'schema_version':1,'figures':pair},self.root)
+        return {x['rule'] for x in result['findings'] if x['severity']=='error'}
+
+    def test_number_and_label_checks(self):
+        self.assertEqual(self.pair_codes(self.display_pair()),set())
+        for key,value,code in (
+            ('number','1','DUPLICATE_DISPLAY_NUMBER'), ('caption_number','4','CAPTION_NUMBER_MISMATCH'),
+            ('cited_as',['2','3'],'CALLOUT_MISMATCH'), ('cited_as',[],'CALLOUT_MISMATCH'),
+            ('labels',['(1)','(1)'],'LABEL_MISMATCH'), ('explained',['(2)'],'LABEL_MISMATCH'),
+            ('explained',['(1)','(2)','(3)'],'LABEL_MISMATCH'),
+            ('encodings',{'control':'red square'},'ENCODING_DRIFT'),
+            ('encodings',{'treatment':'blue circle'},'ENCODING_COLLISION')):
+            with self.subTest(field=key,value=value):
+                pair=self.display_pair()
+                pair[1]['display'][key]=value
+                self.assertIn(code,self.pair_codes(pair))
+
+    def test_invalid_and_partial_display_records(self):
+        for display in (None,[],{},dict(number=[],labels=[{}],explained=[[]],encodings={'A':[]})):
+            pair=self.display_pair()
+            pair[0]['display']=display
+            self.assertTrue(self.pair_codes(pair))
+        pair=self.display_pair()
+        del pair[1]['display']
+        self.assertIn('DISPLAY_REQUIRED',self.pair_codes(pair))
+
+    def test_panel_reordering_preserves_consistent_references(self):
+        pair=self.display_pair()
+        for f,number in zip(pair,('S2a','S2b')):
+            f['display'].update(number=number,caption_number=number,cited_as=[number],
+                                labels=[],explained=[],encodings={})
+        for figures in (pair,pair[::-1]):
+            self.assertEqual(self.pair_codes(figures),set())
+            changed=copy.deepcopy(figures)
+            changed[0]['display']['cited_as']=[changed[1]['display']['number']]
+            self.assertIn('CALLOUT_MISMATCH',self.pair_codes(changed))
+
+    def test_legacy_manifest_does_not_imply_display_review(self):
+        self.assertIn('display_records', self.report(self.figure())['not_checked'])
+
+    def test_bad_plot_data_id_is_a_finding(self):
+        f=self.figure()
+        f['sources'][0]['id']=[]
+        self.assertIn('INVALID_SOURCE_ID',self.codes(f))
+
     def test_unknown_origins_not_pass(self):
         f=self.figure(); f['sources'][0]['origin']='unknown'
         self.assertIn('SOURCE_ORIGIN_UNVERIFIED',self.codes(f))

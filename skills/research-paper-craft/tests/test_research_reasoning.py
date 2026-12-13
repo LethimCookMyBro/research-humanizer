@@ -53,6 +53,28 @@ def record():
               knowledge_answer='Bound holds under C', limitation_refs=['proof.md#assumptions'])]}}
 
 class ResearchReasoningTests(unittest.TestCase):
+    def test_cross_result_link_needs_a_traceable_unit_and_counts(self):
+        data=record()
+        finding=self.item(data,'finding')
+        link=dict(unit_key=['site','visit'],match_ref='join.md#coverage',eligible=5,
+                  matched=4,unmatched=1,claims_outcome=False)
+        finding['linkage']=link
+        self.assertEqual(self.codes(data),set())
+        for change in (dict(unit_key=[]),dict(match_ref=' '),dict(unmatched=0),dict(matched=True),
+                       dict(eligible=-1),dict(matched=0,unmatched=5),dict(claims_outcome='false')):
+            with self.subTest(change=change):
+                finding['linkage']={**link,**change}
+                self.assertIn('REASONING_LINKAGE',self.codes(data))
+
+    def test_first_action_is_not_an_outcome(self):
+        data=record()
+        finding=self.item(data,'finding')
+        finding['linkage']=dict(unit_key=['case'],match_ref='join.md',eligible=2,
+                                matched=2,unmatched=0,claims_outcome=True)
+        self.assertIn('REASONING_OUTCOME',self.codes(data))
+        finding['linkage']['outcome_ref']='results.md#completion'
+        self.assertEqual(self.codes(data),set())
+
     def codes(self, data): return {r['code'] for r in TOOL.audit_record(data)['findings']}
     def item(self, data, kind):
         return next(r for r in data['reasoning_review']['assessments'] if r['criterion']==kind)
