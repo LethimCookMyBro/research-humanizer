@@ -51,6 +51,19 @@ class LintSafetyTests(unittest.TestCase):
         self.assertIn('STYLE_CANDIDATE', self.codes(text))
     def test_technical_terms_are_not_banned(self):
         self.assertEqual(self.codes('We used robust regression. The association was statistically significant.'), set())
+    def test_printed_question_ids_are_advisory_not_forbidden(self):
+        for phrase in ('RQ1. What changed?', 'We investigated RQ 2.', 'Research question 3',
+                       'The first research question was about access.',
+                       'คำถามวิจัยข้อที่ ๑', 'คำถามการวิจัยที่ 2', 'เพื่อตอบRQ1'):
+            matches = [row for row in self.tool.lint_text(phrase) if row['rule'] == 'RQ_LABEL_REVIEW']
+            self.assertEqual([row['severity'] for row in matches], ['review'], phrase)
+    def test_question_in_prose_and_protected_references_are_not_labels(self):
+        for text in ('We asked how long recovery took.', 'เราศึกษาว่าเหตุใดการผลิตจึงหยุดลง',
+                     'มีคำถามวิจัย 2 ข้อ', 'The sensor ID was NRQ1.', 'RQ1_model',
+                     '"RQ1" was the original label.', '\u201cRQ2\u201d', '\u0060RQ3\u0060', '$RQ4$',
+                     '[see notes](https://example.org/RQ5)', '## References\n[1] RQ6',
+                     '---\nid: RQ7\n---\nThe group waited.', r'\cite{RQ8}'):
+            self.assertNotIn('RQ_LABEL_REVIEW', self.codes(text), text)
     def test_severity_and_coverage(self):
         self.assertTrue(hasattr(self.tool, 'inspect_text'))
         report = self.tool.inspect_text('The model ran; output was saved.')
@@ -104,6 +117,113 @@ class RevisionTests(unittest.TestCase):
         self.assertIn('ESTIMAND_CHANGED', self.codes(a,b))
     def test_causal_inflation(self):
         self.assertIn('CAUSALITY_CHANGED', self.codes('The outcome was associated with treatment.', 'Treatment caused the outcome.'))
+
+    def attachments(self, before, after):
+        report = self.tool.review(before, after)
+        self.assertEqual(report['semantic_equivalence'], 'not_established')
+        return [row for row in report['findings'] if row['rule'] == 'ATTACHMENT_REVIEW']
+
+    def test_equal_totals_can_hide_a_swap_within_one_sentence(self):
+        rows = self.attachments('North: 1.2 mg, South: 2.5 mg.', 'North: 2.5 mg, South: 1.2 mg.')
+        self.assertEqual([r['categories'] for r in rows], [['NUMBER']])
+        self.assertNotIn('North', json.dumps(rows))
+
+    def test_multiple_tokens_move_together_across_groups(self):
+        rows = self.attachments('A: 12ms [2].\nB: 9s [3].', 'A: 9s [3].\nB: 12ms [2].')
+        self.assertEqual([r['categories'] for r in rows], [['CITATION', 'NUMBER', 'UNIT']]*2)
+        self.assertEqual([(r['before_line'], r['after_line']) for r in rows], [(1, 1), (2, 2)])
+
+    def test_packaged_demo_uses_only_synthetic_files_and_flags_silent_swaps(self):
+        demo = ROOT/'examples/revision'
+        inputs = [demo/name for name in ('before.txt','after.txt')]
+        saved = [p.read_bytes() for p in inputs]
+        self.assertTrue(all(data.startswith(b'Synthetic example.') for data in saved))
+        cmd = [sys.executable, '-X', 'utf8', '-B', str(ROOT/'scripts/review_revision.py'), *inputs]
+        run = subprocess.run(cmd+['--fail-on-findings'], capture_output=True)
+        self.assertEqual(run.returncode, 1, run.stderr)
+        rows = json.loads(run.stdout)['findings']
+        self.assertEqual([r['rule'] for r in rows], ['ATTACHMENT_REVIEW']*3)
+        self.assertEqual([r['categories'] for r in rows], [['CITATION','NUMBER']]*2 + [['NEGATION']])
+        self.assertEqual([r['after_line'] for r in rows], [4, 5, 7])
+        self.assertEqual([p.read_bytes() for p in inputs], saved)
+        tool = load('lint_manuscript')
+        self.assertEqual([r['rule'] for r in tool.lint_text(saved[1].decode())], ['RQ_LABEL_REVIEW'])
+
+    def test_citation_switch_is_not_also_a_number_switch(self):
+        for left, right in [('[2]', '[7]'), ('[1, 3–5]', '[8; 9]'), ('[@north]', '[@south]'),
+                            (r'\cite{a}', r'\cite{b}'), ('(Smith et al., 2010)', '(Jones, 2015)')]:
+            with self.subTest(reference=left):
+                rows = self.attachments(f'Yield rose {left}. Loss fell {right}.',
+                                        f'Yield rose {right}. Loss fell {left}.')
+                self.assertEqual([r['categories'] for r in rows], [['CITATION']]*2)
+                self.assertEqual([r['before_clause'] for r in rows], [1, 2])
+
+    def test_single_marker_moving_between_unchanged_clauses(self):
+        for term, category in [('[2]', 'CITATION'), ('not', 'NEGATION'), ('only', 'SCOPE'), ('possibly', 'UNCERTAINTY')]:
+            rows = self.attachments(f'North was {term} warm; South was warm.',
+                                    f'North was warm; South was {term} warm.')
+            self.assertEqual([r['categories'] for r in rows], [[category]]*2)
+
+    def test_thai_negation_and_number_positions(self):
+        for a, b, category in [
+            ('กลุ่ม ก ไม่ผ่าน กลุ่ม ข ผ่าน', 'กลุ่ม ก ผ่าน กลุ่ม ข ไม่ผ่าน', 'NEGATION'),
+            ('กลุ่ม ก มี12คน กลุ่ม ข มี10คน', 'กลุ่ม ก มี10คน กลุ่ม ข มี12คน', 'NUMBER'),
+        ]:
+            self.assertEqual([r['categories'] for r in self.attachments(a, b)], [[category]])
+
+    def test_math_moves_as_one_unit(self):
+        rows = self.attachments(r'Area: $x^2$. Length: \(2x\).', r'Area: \(2x\). Length: $x^2$.')
+        self.assertEqual([r['categories'] for r in rows], [['MATH']]*2)
+
+    def test_math_only_statements_keep_their_references(self):
+        a = '$x$ [2]. $y$ [3].'
+        self.assertTrue(self.attachments(a, '$x$ [3]. $y$ [2].'))
+        self.assertEqual(self.codes(a, '$y$ [3]. $x$ [2].'), set())
+
+    def test_multiline_citations_are_still_protected(self):
+        for pattern in ('Output \\cite{early,\nKEY}.', 'Output [@early;\n@KEY].'):
+            self.assertIn('CITATION_CHANGED', self.codes(pattern.replace('KEY','old'),pattern.replace('KEY','new')))
+
+    def test_rewrapping_does_not_signal_a_move(self):
+        for source, wrap in [('The model took 23 ms.', ' ms.'), ('A rose [2]. B fell [7].', ' [2]')]:
+            self.assertEqual(self.codes(source, source.replace(wrap, '\n'+wrap.strip())), set())
+
+    def test_unrelated_addition_does_not_hide_number_reassignment(self):
+        rows = self.attachments('A: 10. B: 20.', 'A: 20. B: 10. Others: 50 [3].')
+        self.assertEqual([r['categories'] for r in rows], [['NUMBER']]*2)
+
+    def test_comparison_direction_near_a_threshold_matters(self):
+        for first, second in [('p < 0.05','p > 0.05'),('n ≤ 5','n < 5'),('ค่า ≥ ๒','ค่า ≤ ๒')]:
+            self.assertIn('COMPARISON_CHANGED', self.codes(first, second))
+        self.assertEqual(self.codes('p<0.05','p < 0.05'), set())
+        self.assertNotIn('COMPARISON_CHANGED', self.codes('<tag>text</tag>', 'text'))
+
+    def test_moving_whole_statements_and_repeated_statements_preserves_attachment(self):
+        claims = ['See Fig. 2 for A [1].', 'Group 1: 12.5 ms.', 'Group 2: 15 ms.', 'Group 1: 12.5 ms.']
+        from itertools import permutations
+        for moved in permutations(claims):
+            self.assertEqual(self.codes(' '.join(claims), '\n'.join(moved)), set())
+
+    def test_reformatting_and_paraphrasing_do_not_imply_reassignment(self):
+        self.assertEqual(self.codes('A: 12ms. B: 15 ms.', 'A: 12 ms.  B: 15ms.'), set())
+        self.assertEqual(self.attachments('A rose [1]. B fell [2].', 'B declined [2]. A increased [1].'), [])
+        self.assertEqual(self.codes('It took 12 ms.', 'It took 22 ms.'), {'NUMBER_CHANGED'})
+        self.assertEqual(self.codes('systems', 'system'), set())
+
+    def test_compact_measurements_and_thai_digit_boundaries(self):
+        for a,b,rule in [('จำนวน12คน','จำนวน22คน','NUMBER_CHANGED'), ('มี๑๐ราย','มี๒๐ราย','NUMBER_CHANGED'),
+                         ('12ms','12s','UNIT_CHANGED'), ('1e-3kg','1e-3mg','UNIT_CHANGED'),
+                         ('2µg','2mg','UNIT_CHANGED'), ('−3.1','3.1','NUMBER_CHANGED')]:
+            self.assertIn(rule, self.codes(a, b))
+
+    def test_long_unclosed_numeric_bracket_does_not_stall_cli(self):
+        with tempfile.TemporaryDirectory() as directory:
+            p = Path(directory)/'draft.txt'
+            p.write_text('[' + '1'*5000, encoding='utf-8')
+            run = subprocess.run([sys.executable, '-B', str(ROOT/'scripts/review_revision.py'), str(p), str(p),
+                                  '--fail-on-findings'], capture_output=True, timeout=10)
+            self.assertEqual(run.returncode, 0, run.stderr)
+            self.assertTrue(json.loads(run.stdout)['unchanged'])
 
 class FigureTests(unittest.TestCase):
     def setUp(self):

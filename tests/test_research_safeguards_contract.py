@@ -99,6 +99,12 @@ class SafeguardContracts(unittest.TestCase):
         expected['audit_figures.py']='45624bb828f2b5347df5c2dc491bb17913fdca4ee17512c3982e039d8166c6d6'
         self.assertEqual(expected['audit_full_paper.py'],'4f511cf861a8b866a80d0bfa1d786812b6ee0a5a262c6a9476b536b0b2d942f3')
         expected['audit_full_paper.py']='2317160ec4a6fbd05f82e84e5c0ab983e9a4f750351951fe14dcffcef9382638'
+        self.assertEqual(expected['audit_docx.py'],'c566b7a6576fad31d77c84956a5094391b91997953cf9650f132ebc5ac035141')
+        expected['audit_docx.py']='064f195b106bcc5bed5503f483e6e8526d2a786ae93f64c305aa4e9a4ded38a6'
+        self.assertEqual(expected['lint_manuscript.py'],'c4ff523ef809e3a959aaf490e5a90d9ca1b2bef04813375d9878da77244fee2a')
+        expected['lint_manuscript.py']='038ec13ecc94ed3f252ad9973885cfec97e6f74867b16fd1af5ab38b05a769ca'
+        self.assertEqual(expected['review_revision.py'],'03f7dbe8e8f229c94924ee29b38a7151cd82b389c7b9e77916fb3ff1032494d6')
+        expected['review_revision.py']='cf5fc8848e8f620ead6c582b03b51efcdde19899aa72d11c25fe55d05c5aba3c'
         actual={path.name:hashlib.sha256(path.read_bytes()).hexdigest() for path in (S/'scripts').glob('*.py')}
         self.assertEqual(actual,expected)
     def test_new_rule_fingerprints(self):

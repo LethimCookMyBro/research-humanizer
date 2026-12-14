@@ -21,6 +21,10 @@ PLACEHOLDERS = re.compile(
     r"\[(?:SOURCE REQUIRED|RESULT UNVERIFIED|AUTHOR DECISION|CITATION NEEDED|TBD|TODO)\]"
     r"|\{\{[^}\n]+\}\}", re.I)
 REFERENCE_NAMES = {'references','bibliography','เอกสารอ้างอิง','บรรณานุกรม'}
+QUESTION_LABEL = re.compile(
+    r'(?<![a-z0-9_])(?:RQs?\s*(?:[-#]\s*)?\d{1,3}[a-z]?|research\s+question\s+(?:no\.\s*)?\d{1,3}'
+    r'|(?:first|second|third|fourth)\s+research\s+question)(?![a-z0-9_])'
+    r'|คำถาม(?:การ)?วิจัย\s*(?:ข้อ\s*(?:ที่\s*)?|ที่\s*)(?:\d+|แรก|หนึ่ง|สอง|สาม|สี่)', re.I)
 SLOP = re.compile(
     r"\b(?:plays? a (?:crucial|pivotal|key) role|valuable insights|pav(?:e|es|ing) the way|"
     r"in (?:today['’]s |the )?(?:rapidly )?evolving landscape|groundbreaking framework|"
@@ -392,6 +396,8 @@ def lint_text(text: str) -> list[dict[str, Any]]:
             add(number,'CONTRIBUTION_RESULT','Move numerical performance results out of contribution bullets. Structural counts and identifiers need manual classification.',original,'required_fix')
         if SLOP.search(clean):
             add(number,'STYLE_CANDIDATE','Inspect for unsupported significance or generic filler. Context may justify the phrase. This is not evidence of AI authorship.',original)
+        if QUESTION_LABEL.search(clean):
+            add(number,'RQ_LABEL_REVIEW','State the research question in prose. Retain identifiers when the venue, protocol or meaning requires them. Check the paper map before editing.',original)
     for state,rule in ((yaml_start,'PARSE_UNCLOSED_FRONTMATTER'),
                        (None if fence_state is None else fence_state[2],'PARSE_UNCLOSED_FENCE'),
                        (None if math_state is None else math_state[1],'PARSE_UNCLOSED_MATH')):
@@ -409,7 +415,7 @@ def inspect_text(text: str) -> dict[str, Any]:
     return {'status':'incomplete' if incomplete else 'needs_review' if findings else 'no_flags_in_checked_scope',
             'findings':findings,'authorship_detection':False,
             'punctuation_thresholds':dict(PUNCTUATION_THRESHOLDS),
-            'checked':['supported prose punctuation','common contractions','pending markers','selected wording candidates','supported delimiter integrity','selected symbol contexts','selected contribution results','sentence-level punctuation review candidates','selected quote balance','selected source-character integrity'],
+            'checked':['supported prose punctuation','common contractions','pending markers','selected wording candidates','selected research question labels','supported delimiter integrity','selected symbol contexts','selected contribution results','sentence-level punctuation review candidates','selected quote balance','selected source-character integrity'],
             'not_checked':['scientific_validity','grammar_correctness','all citation/quotation/notation forms','Thai sentence segmentation','semantic_equivalence','citation_support','full Markdown grammar','all Greek-symbol contexts','all contribution results','rendered glyph appearance','all dotted identifiers','all fragment patterns','layout','anonymity','authorship']}
 
 

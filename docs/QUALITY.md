@@ -55,6 +55,20 @@ terms.json is a JSON list of exact protected phrases. It is not the entire voice
 
 The text checker keeps the v2 lint_text list API and existing report keys. JSON schema_version is now 2, with status, severity and checked/not_checked scope. Exit 2 means a parse was incomplete or input could not be read. Exit 1 is selected by the failure flags. A zero exit never means scientific or authorship approval. Figure audit exits 1 for contract errors and can exit 0 with human-review candidates. Revision review reports findings without approving semantics.
 
+## v2.5.0 manuscript checks
+
+Start with the [synthetic demo](../skills/research-paper-craft/README.md#synthetic-demo). Use designated files only for actual manuscript work. Development and regression tests use invented inputs.
+
+**Revision.** The original document-wide comparisons remain. The additional check groups clauses by the words left after extracting recognized tokens and ignoring whitespace. It cancels identical occurrences before comparing token positions. A token with unchanged frequency can move between groups even if another number was added elsewhere. Line and clause locations are one-based. Unmatched wording, ambiguous repeated frames, unrecognized notation and changes across hard line breaks need manual comparison. The tool does not know which version is correct.
+
+**Questions.** `RQ_LABEL_REVIEW` is advisory. Keep labels in working records and when required by the venue or protocol. Review a real identifier in context. The text checker masks supported quotes, references, code and math. It does not read DOCX.
+
+**Word references.** The [focused command](../skills/research-paper-craft/README.md#word-references) scans the main WordprocessingML document for selected English and Thai figure and table references. It distinguishes figure and table numbers, accepts Thai digits and checks short ascending ranges (at most 50 increments). It can associate a lettered panel with a parent caption, not establish that a panel exists. A reference to an external work may legitimately have no local caption.
+
+Simple literal labels, cached SEQ results and selected level-zero list counters are supported. The counter path requires an explicit figure or table label with one placeholder, a directly applied list or linked paragraph style, and decimal or uppercase Roman format (I–C). See Microsoft's [paragraph numbering](https://learn.microsoft.com/en-us/dotnet/api/documentformat.openxml.wordprocessing.numberingproperties?view=openxml-3.0.1) and [level text](https://learn.microsoft.com/en-us/dotnet/api/documentformat.openxml.wordprocessing.leveltext?view=openxml-3.0.1) descriptions. Inferred labels are review aids, not rendered values.
+
+Within a paragraph, inspect simple and split [complex fields](https://learn.microsoft.com/en-us/dotnet/api/documentformat.openxml.wordprocessing.fieldchar?view=openxml-3.0.1) for explicit REF and PAGEREF bookmark names. Compare a cached REF only when its full visible result is a recognized label and the target starts in a recognized caption. The tool does not evaluate instructions or follow links. The existing field-error-text check also covers other Word XML parts. The reference scan stops at 4,096 recognized entries, sets `truncated` and returns exit 2 rather than reporting an unverified match.
+
 ## Figure manifest
 
 Use schema_version 1 and a nonempty figures array. Every figure has id, kind, purpose, caption, evidence_status, claim_refs, pending_inputs, sources and review. Sources have id, relative path, sha256, role and origin. Paths are confined to the selected project root. The tool does not execute generation scripts or read outside that root. The current per-source limit is 64 MiB.

@@ -19,6 +19,15 @@ class PublicationCraftContracts(unittest.TestCase):
     def test_story_and_integrity(self):
         for term in ('reader','internal RQ identifiers','venue requires','material limitations','unused','required disclosure','negative findings'):
             self.assertIn(term,self.guide())
+    def test_development_uses_synthetic_material(self):
+        core=(S/'SKILL.md').read_text()
+        self.assertIn('only designated private inputs',core)
+        self.assertIn('synthetic fixtures',core)
+        self.assertIn('synthetic fixtures',(ROOT/'CONTRIBUTING.md').read_text())
+    def test_checkers_are_routed_in_both_languages(self):
+        for language in ('en','th'):
+            for token in ('RQ_LABEL_REVIEW','ATTACHMENT_REVIEW','--references-only'):
+                self.assertIn(token,self.guide(language))
     def test_field_terms(self):
         for term in ('established terminology','author-defined','first substantive use','Introduction','abbreviations','source'):
             self.assertIn(term,self.guide())

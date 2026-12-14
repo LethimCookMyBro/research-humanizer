@@ -4,7 +4,7 @@
 
 **Clear research writing. Traceable claims. Real evidence.**
 
-[![Version](https://img.shields.io/badge/version-2.4.0-2563eb?style=flat-square)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.5.0-2563eb?style=flat-square)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-0f766e?style=flat-square)](LICENSE)
 [![Languages](https://img.shields.io/badge/guides-English%20%2B%20Thai-475569?style=flat-square)](skills/research-paper-craft/SKILL.md)
 [![Status](https://img.shields.io/badge/status-preview-b45309?style=flat-square)](docs/KNOWN_ISSUES.md)
@@ -14,9 +14,11 @@
 [Install](#install) · [Use](#use) · [Scope](#scope) · [Validation](#validation)
 
 
-**[เว็บไซต์โครงการ](https://research-humanizer.vercel.app/th/)** · [Release v2.4.0](https://github.com/LethimCookMyBro/research-humanizer/releases/tag/v2.4.0)
+**[เว็บไซต์โครงการ](https://research-humanizer.vercel.app/th/)** · [Release v2.5.0](https://github.com/LethimCookMyBro/research-humanizer/releases/tag/v2.5.0)
 
 </div>
+
+**2.5.0 รุ่น Preview** ตรวจว่าตัวเลข หน่วย คำปฏิเสธ หรือแหล่งอ้างอิงย้ายไปอยู่ผิดกลุ่มหรือไม่ แม้ยอดรวมเท่าเดิม เตือนเมื่อพบป้ายคำถามวิจัยในเนื้อหา และตรวจเลขรูป ตาราง กับปลายทางของฟิลด์ใน Word ได้โดยไม่แก้ไฟล์ [ลองด้วยข้อมูลจำลอง](skills/research-paper-craft/README.md#synthetic-demo) · [รายละเอียดรุ่น](docs/releases/v2.5.0.md)
 
 **2.4.0 รุ่น Preview** ตรวจเลขรูป ป้าย คำอธิบาย และสีของกลุ่มเดียวกันข้ามรูปจากทะเบียนที่กรอกไว้ ตรวจบันทึกคีย์และจำนวนหน่วยที่จับคู่ก่อนเชื่อมผล พร้อมเทียบไฟล์ที่จะส่งกับฉบับที่ตรวจแล้ว [วิธีใช้](skills/research-paper-craft/README.md#reviewed-export) · [รายละเอียดรุ่น](docs/releases/v2.4.0.md)
 

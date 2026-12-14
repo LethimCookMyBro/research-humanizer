@@ -1,4 +1,4 @@
-# Research Paper Craft 2.4.0
+# Research Paper Craft 2.5.0
 
 The skill inside Research Humanizer. Start with SKILL.md. Load one language and only the guidance needed for the current task. The core stays under 1,000 English whitespace-delimited words. Detailed Word, scientific and language rules are task-loaded.
 
@@ -30,7 +30,37 @@ python scripts/audit_full_paper.py full-paper-run.json --json
 
 terms.json contains a JSON list of exact terms. The voice-profile is optional and is not automatically loaded by these tools. Figure manifest documentation is in the repository quality guide. Empty templates do not pass an audit.
 
-Text checks flag selected house-style rules and generic wording candidates. Revision checks flag selected lexical differences. Figure checks validate records, local hashes and selected CSV values. DOCX checks inspect XML structure. None proves authorship, truth, statistical validity, visual quality or Word pagination. An incomplete text parse returns exit 2 and cannot be reported as a pass.
+Text checks flag selected house-style rules and wording candidates. Revision checks compare terms and their placement in similar clauses. Figure checks validate records, local hashes and selected CSV values. DOCX checks inspect XML structure and saved references. None proves authorship, truth, statistical validity, visual quality or Word pagination. An incomplete text parse returns exit 2 and cannot be reported as a pass.
+
+## Synthetic demo
+
+Run from this skill folder. These commands use only invented examples, not a researcher's papers. No arguments are discovered from personal folders.
+
+```bash
+python -B scripts/review_revision.py examples/revision/before.txt examples/revision/after.txt
+python -B scripts/lint_manuscript.py examples/revision/after.txt --fail-on-errors
+python -B -m unittest discover -s tests -p test_audit_docx.py
+```
+
+The two queue delays and their citations trade places on lines 4 and 5. On line 7 the Thai negation moves to the other group. Expect three `ATTACHMENT_REVIEW` candidates, not a rewrite. A line number locates the clause in the input text. Clause numbers count recognized spans across the file, not Word paragraphs. Compare both versions with the source. Moving an intact sentence with its evidence is different from switching its support.
+
+The second command reports one `RQ_LABEL_REVIEW` on line 3. This is advisory, so `--fail-on-errors` returns 0. Use `--fail-on-findings` to return 1 for review candidates as well. The third command builds synthetic Word packages in a temporary directory.
+
+**ภาษาไทย** ทดลองจากโฟลเดอร์นี้ได้เลยโดยไม่ต้องใช้ต้นฉบับจริง บรรทัด 4 และ 5 สลับเวลาและแหล่งอ้างอิงระหว่างสองกลุ่ม บรรทัด 7 ย้ายคำว่า “ไม่” ไปอีกกลุ่ม ส่วนบรรทัด 3 มีป้ายคำถามที่ควรอ่านทวน ถ้าแหล่งเผยแพร่กำหนดให้แสดงรหัส ให้คงไว้
+
+## Word references
+
+Only run on a DOCX the researcher has designated for review. To isolate figure, table and field findings from formatting:
+
+```bash
+python -B scripts/audit_docx.py selected.docx --references-only --json --fail-on-findings
+```
+
+Check `cross_references.captions` and `callouts` by kind, displayed number and one-based XML paragraph. A caption source is literal text, a cached sequence field or inferred list numbering. It is not a rendered page position. A panel callout may resolve to its parent figure without checking the panel itself. Inspect repeated numbers, unmatched mentions and unused captions in context. For `MISSING_BOOKMARK` or `CACHED_REFERENCE_MISMATCH`, verify the actual target in Word. The checker never updates fields.
+
+The focused report counts excluded findings in `other_findings_count`. Omit `--references-only` for the full structural review. Exit 1 with `--fail-on-findings` means at least one candidate in the selected scope. Exit 2 means inspection failed or the reference scan reached its limit. Zero never grants layout approval. Store all reports privately.
+
+**ภาษาไทย** ใช้เฉพาะไฟล์ที่ผู้วิจัยระบุ ตัวเลขตำแหน่งคือย่อหน้าใน XML ไม่ใช่เลขหน้า ตรวจปลายทางของลิงก์ใน Word และตรวจภาพย่อยด้วยตนเอง โหมดนี้นับแต่ไม่แสดงคำเตือนด้านอื่น ถ้าจะตรวจโครงสร้างทั้งหมดให้เอา `--references-only` ออก
 
 ## Reviewed export
 

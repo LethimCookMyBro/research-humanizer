@@ -4,7 +4,7 @@
 
 **Clear research writing. Traceable claims. Real evidence.**
 
-[![Version](https://img.shields.io/badge/version-2.4.0-2563eb?style=flat-square)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.5.0-2563eb?style=flat-square)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-0f766e?style=flat-square)](LICENSE)
 [![Languages](https://img.shields.io/badge/guides-English%20%2B%20Thai-475569?style=flat-square)](skills/research-paper-craft/SKILL.md)
 [![Status](https://img.shields.io/badge/status-preview-b45309?style=flat-square)](docs/KNOWN_ISSUES.md)
@@ -14,9 +14,11 @@
 [Install](#install) · [Use](#use) · [Scope](#scope) · [Validation](#validation)
 
 
-**[Project website](https://research-humanizer.vercel.app/)** · [Release v2.4.0](https://github.com/LethimCookMyBro/research-humanizer/releases/tag/v2.4.0)
+**[Project website](https://research-humanizer.vercel.app/)** · [Release v2.5.0](https://github.com/LethimCookMyBro/research-humanizer/releases/tag/v2.5.0)
 
 </div>
+
+**2.5.0 Preview.** Catch possible swaps of values, units, negation and citations even when the counts match. Review printed question labels and check figure, table and bookmark references in a saved Word file without editing it. [Try synthetic examples](skills/research-paper-craft/README.md#synthetic-demo) · [Release notes](docs/releases/v2.5.0.md).
 
 **2.4.0 Preview.** Compare recorded labels, callouts and category styles across figures. Check the declared keys and counts for linked findings and compare the file you plan to send with the reviewed export. [How to run the checks](skills/research-paper-craft/README.md#reviewed-export) · [Release notes](docs/releases/v2.4.0.md).
 

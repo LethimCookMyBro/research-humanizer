@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.5.0, 2026-12-14
+
+- Compare where evidence occurs in otherwise unchanged clauses. Review swaps in values, units, formulas, citations and qualifiers without flagging intact sentence moves. Recognize compact measurements, Thai-adjacent numbers and selected threshold operators.
+- Flag printed question labels for review outside supported protected text. A protocol or venue may require the label.
+- Check figure and table callouts against captions in a selected DOCX. Report missing bookmarks or cached labels that disagree with a recognized target. Use `--references-only` for a focused result.
+- Provide a bilingual synthetic demo. Keep plugin tests separate from private research. Fix an excessive delay when reviewing a long unclosed numeric citation.
+
 ## 2.4.0, 2026-12-13
 
 - Route drafting, revision and audit work directly to the bilingual publication guide. Keep question IDs in working notes by default, define used terms early and trace equations to their use.

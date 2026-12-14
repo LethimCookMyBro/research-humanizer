@@ -1,0 +1,7 @@
+Synthetic example. All values and reference labels are invented.
+
+RQ1. How long did each queue take to respond?
+The mean delay for queue A was 25 ms [7].
+The mean delay for queue B was 12 ms [2].
+
+กลุ่ม ก ผ่านการตรวจ กลุ่ม ข ไม่ผ่านการตรวจ

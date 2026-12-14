@@ -1,5 +1,11 @@
 # Verification record
 
+## v2.5.0 verification scope, 14 December 2026
+
+The revision, prose and DOCX scripts changed. Historical auditor hashes remain pinned alongside explicit current hashes. Synthetic tests exercise swaps with unchanged totals, intact moves, Thai negation, compact units, threshold comparisons, multiline citations, protected prose and a long unfinished numeric citation. Word tests use temporary XML packages. They cover list numbering, field results, bookmark destinations, focus mode, mixed languages, truncated scans and byte preservation.
+
+Run the [three suites](../CONTRIBUTING.md#test-a-change) and the [bilingual demo](../skills/research-paper-craft/README.md#synthetic-demo). See the workflow runs for the published commit. Passing these checks does not demonstrate live host behavior, native Word rendering, semantic fidelity or model writing quality.
+
 ## 2.3.3 publication preparation, 17 November 2026
 
 The maintainer authorized publishing the existing candidate. Its source archive has SHA256 `8792aabcfd2d8a029dee6cad4baa93d03e17df60c4011bf87ae8b42188fe3958`. The source base was reconstructed from that archive and its reverse patch and matched Git tree `1e7dd35abf8e52e3e53392b61841764b46f0416e` exactly.

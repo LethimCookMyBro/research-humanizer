@@ -2,6 +2,8 @@
 
 Load before editing an existing Word manuscript, including language-only edits inside a DOCX. Apply with writing, methods, and submission guidance as relevant. Research humanizing and evidence requirements remain unchanged. This module is a repair and verification procedure, not a guarantee of identical pagination across systems.
 
+To review numbering and cached fields in a designated DOCX, see the [reference-only command](../README.md#word-references). It does not refresh Word or verify the final page.
+
 ## R31 Keep the original Word document as the master
 
 Use a Word-first workflow. Identify the authoritative DOCX and venue template. Keep an untouched original and make a separately named working copy. Record the file hash, Word version, operating system, compatibility mode, available fonts, and current revision-display state. Never overwrite the only copy.

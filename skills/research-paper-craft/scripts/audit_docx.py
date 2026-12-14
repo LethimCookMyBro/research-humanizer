@@ -9,6 +9,7 @@ objects are executed. The complete style cascade is deliberately not simulated.
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 import hashlib
 import json
 from pathlib import Path
@@ -26,6 +27,17 @@ MAX_TOTAL = 256 * 1024 * 1024
 MAX_XML = 8 * 1024 * 1024
 MAX_XML_TOTAL = 32 * 1024 * 1024
 MAX_ENTRIES = 4096
+MAX_REFERENCES = 4096
+LABEL = (r'(?P<label>(?<![a-z0-9_])(?:fig(?:ure)?s?\.?|tables?\.?)'
+         r'|(?:รูป|ภาพ|ตาราง)\s*ที่|(?<![\wก-๛])(?:รูป|ภาพ|ตาราง))\s*')
+IDENTIFIER = (r'(?P<number>S?[0-9๐-๙]{1,4}(?:[a-z]|\([a-z]\))?|(?-i:[IVXC]{1,8}))'
+              r'(?![a-z0-9๐-๙_]|\.[0-9๐-๙]|\s*[%‰])')
+REFERENCE = re.compile(LABEL + IDENTIFIER, re.I)
+FOLLOWING = re.compile(r'\s*(?P<join>[–—-]|ถึง|to\b|(?:,\s*)?(?:and\b|และ)|,)\s*' + IDENTIFIER, re.I)
+ROMAN = tuple(tens + units for tens in ('', 'X', 'XX', 'XXX', 'XL', 'L', 'LX', 'LXX', 'LXXX', 'XC')
+              for units in ('', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX')) + ('C',)
+BOOKMARK_FIELD = re.compile(r'^\s*(PAGE)?REF\s+"?([^\s"\\]+)"?(?=\s|\\|$)', re.I)
+THAI_DIGITS = str.maketrans('๐๑๒๓๔๕๖๗๘๙', '0123456789')
 
 
 def tag(local: str) -> str:
@@ -58,6 +70,262 @@ def parse_xml(data: bytes, name: str) -> ET.Element:
         raise ValueError(f'Malformed XML in {name}: {error}') from error
 
 
+def value(element, path, default=''):
+    child = element.find(path, NS)
+    return attr(child, 'val', default) if child is not None else default
+
+
+def label_kind(label):
+    return 'table' if label.lower().startswith(('table', 'ตาราง')) else 'figure'
+
+
+def identifier(match):
+    label = match['number'].translate(THAI_DIGITS)
+    if label[0] in 'IVXC':
+        return label if label in ROMAN else None
+    label = label.lower().replace('(', '').replace(')', '')
+    return label.capitalize() if label.startswith('s') else label
+
+
+def is_list(match):
+    label = match['label']
+    return label.rstrip('.').lower().endswith('s') or not label.isascii()
+
+
+def reference_key(match):
+    if match is None or not (number := identifier(match)):
+        return None
+    if not is_list(match) and re.match(r'-[0-9๐-๙]', match.string[match.end():match.end()+2]):
+        return None
+    return label_kind(match['label']), number
+
+
+def range_between(first, last):
+    if first in ROMAN and last in ROMAN:
+        low, high = ROMAN.index(first), ROMAN.index(last)
+        if 0 < high - low <= 50:
+            return ROMAN[low+1:high+1]
+    prefix = 'S' if first.startswith('S') else ''
+    if last.startswith(prefix) and first[len(prefix):].isdigit() and last[len(prefix):].isdigit():
+        low, high = int(first[len(prefix):]), int(last[len(prefix):])
+        if 0 < high - low <= 50:
+            return [prefix + str(i) for i in range(low+1, high+1)]
+    return ()
+
+
+def callouts(text):
+    for match in REFERENCE.finditer(text):
+        key = reference_key(match)
+        if not key:
+            continue
+        kind, previous = key
+        yield key
+        end = match.end()
+        while more := FOLLOWING.match(text, end):
+            if not is_list(match) and more['join'] not in {'–', '—'}:
+                break
+            current = identifier(more)
+            if not current:
+                break
+            if more['join'].lower() in {'–', '—', '-', 'to', 'ถึง'}:
+                for number in range_between(previous, current) or (None,):
+                    yield kind, number
+            else:
+                yield kind, current
+            if more['join'].lower().endswith(('and', 'และ')):
+                break
+            previous, end = current, more.end()
+
+
+def numbering_rules(roots):
+    """Only level-zero lists with an explicit figure/table label and one counter."""
+    styles = {attr(s, 'styleId'): value(s, 'w:pPr/w:numPr/w:numId')
+              for s in roots.get('word/styles.xml', ()) if s.tag == tag('style')}
+    numbering = roots.get('word/numbering.xml', ())
+    levels = {attr(a, 'abstractNumId'): a.find('w:lvl[@w:ilvl="0"]', NS)
+              for a in numbering if a.tag == tag('abstractNum')}
+    rules = {}
+    for instance in numbering:
+        if instance.tag != tag('num'):
+            continue
+        level = levels.get(value(instance, 'w:abstractNumId'))
+        if level is None:
+            continue
+        match = re.fullmatch(LABEL + r'%1[.:]?\s*', value(level, 'w:lvlText'), re.I)
+        fmt = value(level, 'w:numFmt')
+        start = value(instance, 'w:lvlOverride[@w:ilvl="0"]/w:startOverride', value(level, 'w:start', '0'))
+        if (not match or fmt not in {'decimal', 'upperRoman'} or not re.fullmatch(r'[0-9]{1,4}', start)
+                or instance.find('w:lvlOverride[@w:ilvl="0"]/w:lvl', NS) is not None):
+            continue
+        rules[attr(instance, 'numId')] = label_kind(match['label']), fmt, int(start), value(level, 'w:pStyle')
+    return styles, rules
+
+
+def numbered_caption(p, style, styles, rules, counts):
+    direct = value(p, 'w:pPr/w:numPr/w:numId')
+    key = direct or styles.get(style)
+    if key not in rules or key == '0' or value(p, 'w:pPr/w:numPr/w:ilvl', '0') != '0':
+        return None
+    kind, fmt, start, linked = rules[key]
+    if not direct and linked != style:
+        return None
+    counter = start + counts[key]
+    counts[key] += 1
+    if fmt == 'upperRoman':
+        return (kind, ROMAN[counter]) if 0 < counter < len(ROMAN) else None
+    return (kind, str(counter)) if counter <= 9999 else None
+
+
+def reading_nodes(root):
+    skip = {tag('del'), tag('moveFrom'), tag('txbxContent'),
+            '{http://schemas.openxmlformats.org/markup-compatibility/2006}Fallback'}
+    pending = [root]
+    while pending:
+        node = pending.pop()
+        if node.tag in skip:
+            continue
+        if node.tag == tag('r'):
+            hidden = node.find('w:rPr/w:vanish', NS)
+            if hidden is not None and enabled(hidden):
+                continue
+        yield node
+        pending.extend(reversed(node))
+
+
+def paragraph_content(p, visible):
+    text, instructions, stack = [], [], []
+    for node in p.iter():
+        if node not in visible:
+            continue
+        if node.tag == tag('t'):
+            text.append(node.text or '')
+        elif node.tag in {tag('br'), tag('tab'), tag('cr')}:
+            text.append(' ')
+        elif node.tag == tag('fldSimple'):
+            instruction = attr(node, 'instr')
+            cached = ''
+            if BOOKMARK_FIELD.match(instruction):
+                cached = ''.join(t.text or '' for t in node.iter(tag('t')) if t in visible)
+            instructions.append((instruction, cached))
+        elif node.tag == tag('fldChar'):
+            action = attr(node, 'fldCharType')
+            if action == 'begin':
+                stack.append(([], None))
+            elif action == 'separate' and stack:
+                stack[-1] = stack[-1][0], len(text)
+            elif action == 'end' and stack:
+                parts, start = stack.pop()
+                instruction = ''.join(parts)
+                cached = ''.join(text[start:]) if start is not None and BOOKMARK_FIELD.match(instruction) else ''
+                instructions.append((instruction, cached))
+        elif node.tag == tag('instrText') and stack and stack[-1][1] is None:
+            stack[-1][0].append(node.text or '')
+    return ''.join(text).strip(), instructions
+
+
+def sequence_kind(instruction):
+    if re.search(r'\\c(?=\s|$)', instruction, re.I):
+        return None
+    sequence = re.match(r'^\s*SEQ\s+"?([^\s"\\]+)', instruction, re.I)
+    if sequence and re.fullmatch(LABEL, sequence[1], re.I):
+        return label_kind(sequence[1])
+    return None
+
+
+def inspect_references(roots, para_id, add):
+    part = 'word/document.xml'
+    visible = set(reading_nodes(roots[part]))
+    bookmarks = {attr(n, 'name').casefold() for n in visible if n.tag == tag('bookmarkStart')}
+    styles, rules = numbering_rules(roots)
+    counts = Counter()
+    captions, mentions = {}, {}
+    targets, cached_refs = {}, []
+    report = {'part': part, 'captions': [], 'callouts': [], 'bookmark_fields': 0, 'truncated': False}
+
+    def flag(code, index, message, key=None):
+        values = {'kind': key[0], 'number': key[1]} if key else None
+        add(code, part, f'paragraph[{index}]', message, values, area='cross_references')
+
+    def limit_hit(index):
+        if len(report['callouts']) + len(report['captions']) + report['bookmark_fields'] < MAX_REFERENCES:
+            return False
+        report['truncated'] = True
+        flag('REFERENCE_SCAN_LIMIT', index, 'Reference scan stopped at its limit. Check all references manually.')
+        return True
+
+    for p, index in para_id.items():
+        style = value(p, 'w:pPr/w:pStyle')
+        if p not in visible or style.casefold().startswith(('toc', 'tableoffigures')):
+            continue
+        text, instructions = paragraph_content(p, visible)
+        sequences = set()
+        for instruction, cached in instructions:
+            if kind := sequence_kind(instruction):
+                sequences.add(kind)
+            if target := BOOKMARK_FIELD.match(instruction):
+                report['bookmark_fields'] += 1
+                name = target[2].casefold()
+                if name not in bookmarks:
+                    flag('MISSING_BOOKMARK', index, 'No matching bookmark start in the checked body. Inspect the field in Word even if the cached result looks correct.')
+                elif not target[1] and (key := reference_key(REFERENCE.fullmatch(cached.strip()))):
+                    cached_refs.append((index, name, key))
+                if limit_hit(index):
+                    return report
+        caption = numbered_caption(p, style, styles, rules, counts)
+        source = 'numbering'
+        first = REFERENCE.match(text)
+        if not caption and (key := reference_key(first)):
+            tail = text[first.end():]
+            sequence = key[0] in sequences
+            if (sequence or 'caption' in style.casefold() or not tail or
+                    re.match(r'^(?:[.:：](?:\s|$)|\s+[–—-]\s+)', tail)):
+                caption = key
+                source = 'field' if sequence else 'text'
+                text = tail
+        if sequences and not caption:
+            flag('CAPTION_NUMBER_REVIEW', index, 'The sequence field has no recognized caption number. Inspect the saved field result in Word.')
+        if caption:
+            if caption in captions:
+                flag('DUPLICATE_CAPTION', index, 'Check repeated caption numbering and intentional continuations.', caption)
+            captions.setdefault(caption, index)
+            report['captions'].append({'kind': caption[0], 'number': caption[1], 'paragraph': index, 'source': source})
+            for start in p.iter(tag('bookmarkStart')):
+                if start in visible:
+                    targets[attr(start, 'name').casefold()] = caption
+            if limit_hit(index):
+                return report
+        for kind, number in callouts(text):
+            if number is None:
+                flag('REFERENCE_RANGE_REVIEW', index, 'Check this range manually. Only short ascending ranges are expanded.')
+                continue
+            if caption == (kind, number):
+                continue
+            mentions.setdefault((kind, number), index)
+            report['callouts'].append({'kind': kind, 'number': number, 'paragraph': index})
+            if limit_hit(index):
+                return report
+
+    for index, name, key in cached_refs:
+        if name in targets and targets[name] != key:
+            destination = captions[targets[name]]
+            flag('CACHED_REFERENCE_MISMATCH', index,
+                 f'Cached label differs from the caption at paragraph[{destination}]. Check the bookmark and field result in Word.', key)
+
+    cited = set()
+    for key, index in mentions.items():
+        parent = (key[0], re.sub(r'[a-z]$', '', key[1]))
+        if key in captions:
+            cited.add(key)
+        elif parent in captions:
+            cited.add(parent)
+        else:
+            flag('CALLOUT_WITHOUT_CAPTION', index, 'No matching caption recognized. Check the target, including external or supplementary material.', key)
+    for key, index in captions.items():
+        if key not in cited:
+            flag('CAPTION_WITHOUT_CALLOUT', index, 'No matching callout recognized in the checked body. Inspect the surrounding prose.', key)
+    return report
+
+
 def audit_docx(path: Path | str) -> dict:
     """Inspect bounded ZIP/XML data without writing to the input or extracting files."""
     path = Path(path)
@@ -76,11 +344,13 @@ def audit_docx(path: Path | str) -> dict:
     part_hashes = {}
     roots = {}
 
-    def add(code: str, part: str, location: str, message: str, values=None):
+    def add(code: str, part: str, location: str, message: str, values=None, area=None):
         row = {'code': code, 'severity': 'review', 'part': part,
                'location': location, 'message': message}
         if values is not None:
             row['values'] = values
+        if area is not None:
+            row['area'] = area
         findings.append(row)
 
     try:
@@ -127,6 +397,8 @@ def audit_docx(path: Path | str) -> dict:
         parent = {child: element for element in root.iter() for child in element}
         paras = list(root.iter(tag('p')))
         para_id = {p: index for index, p in enumerate(paras, 1)}
+        if part == 'word/document.xml':
+            references = inspect_references(roots, para_id, add)
         inventory['paragraphs'] += len(paras)
         counts = {'tbl':'tables', 'drawing':'drawings', 'instrText':'field_instructions',
                   'fldSimple':'field_instructions', 'bookmarkStart':'bookmarks',
@@ -161,7 +433,7 @@ def audit_docx(path: Path | str) -> dict:
                 code = 'JUSTIFIED_SOFT_BREAK' if justified else 'MANUAL_LINE_BREAK'
                 add(code, part, where, 'Inspect Shift+Enter and effective alignment. A soft break can be intentional.')
             if 'Error! Reference source not found.' in text or 'Error! Bookmark not defined.' in text:
-                add('FIELD_ERROR_TEXT', part, where, 'Check cross-reference targets and update permitted fields in Word.')
+                add('FIELD_ERROR_TEXT', part, where, 'Check cross-reference targets and update permitted fields in Word.', area='cross_references')
 
         for element in root.iter():
             local = element.tag.removeprefix('{' + W + '}')
@@ -222,7 +494,7 @@ def audit_docx(path: Path | str) -> dict:
             'rendering_verified': False, 'scientific_semantics_verified': False,
             'effective_styles_resolved': False,
             'coverage': 'Explicit XML settings and text candidates, including style definitions which may be unused. No full style inheritance, table-style cascade, font availability, glyph rendering, page geometry, or equation-to-code verification.',
-            'inventory': inventory, 'declared_fonts': sorted(fonts),
+            'inventory': inventory, 'declared_fonts': sorted(fonts), 'cross_references': references,
             'paragraph_spacing_settings': spacing_settings,
             'part_sha256': part_hashes, 'findings': findings}
 
@@ -231,6 +503,8 @@ def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('file', type=Path)
     parser.add_argument('--json', action='store_true')
+    parser.add_argument('--references-only', action='store_true',
+                        help='Limit findings and --fail-on-findings to references. Other checks are not a pass.')
     parser.add_argument('--fail-on-findings', action='store_true')
     args = parser.parse_args(argv)
     try:
@@ -238,12 +512,23 @@ def main(argv=None) -> int:
     except (OSError, ValueError) as error:
         print(f'Inspection incomplete: {error}', file=sys.stderr)
         return 2
+    if args.references_only:
+        findings = result['findings']
+        result['findings'] = [row for row in findings if row.get('area') == 'cross_references']
+        result['findings_scope'] = 'cross_references'
+        result['other_findings_count'] = len(findings) - len(result['findings'])
     if args.json:
         print(json.dumps(result, ensure_ascii=False, indent=2))
     else:
+        if args.references_only:
+            print(f"References only. {result['other_findings_count']} other candidate(s) not shown.")
         for row in result['findings']:
-            print(f"{row['part']} {row['location']} {row['code']} {row['message']}")
+            values = row.get('values')
+            label = f" {values['kind']} {values['number']}" if row.get('area') == 'cross_references' and values else ''
+            print(f"{row['part']} {row['location']} {row['code']}{label} {row['message']}")
         print(f"{len(result['findings'])} review candidate(s). No files changed. Native Word and visual checks remain unperformed.")
+    if result['cross_references']['truncated']:
+        return 2
     return 1 if args.fail_on_findings and result['findings'] else 0
 
 

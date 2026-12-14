@@ -4,6 +4,8 @@ Load only the relevant part for the current task. This supplements R06, R10, R13
 
 ## R57 Build a continuous research story
 
+When checking a supplied text export, treat `RQ_LABEL_REVIEW` as a prompt to read the sentence, not a ban. After moving findings, check who did what, which value belongs to which group, and which source supports each clause. A matching list of numbers and references does not establish these links. For an `ATTACHMENT_REVIEW`, compare the indicated locations with the underlying evidence before changing either version. [Try the synthetic pair](../README.md#synthetic-demo).
+
 Check the revised prose itself, even for one paragraph. Do not translate "RQ1" into "the first research question" or keep it in parentheses. Write the question directly, for example "We examined why production stopped." Keep identifiers in the paper map except where explicit numbering is justified below.
 
 For feedback-led edits, match each comment to the version it concerns. Compare available sources such as an email, a marked page, a timestamped transcript or the recording. Separate the speaker's words, a paraphrase and the proposed edit. A slide order, a model's summary or a crossed-out heading is not an instruction to rewrite a paper. Keep unresolved conflicts in the decision log, not in polished prose.
@@ -47,6 +49,8 @@ Use R13 to select mathematics with a real purpose. Introduce the equation in pro
 Define every non-obvious symbol, indices and ranges, abbreviation, units, dimensions, parameters, constants and applicable assumptions at or immediately near first mathematical use. Prefer a concise following sentence beginning with where, or a notation table when repeated symbols need it. Provide the earlier plain-language definition for a newly coined construct under R58. Preserve mathematical notation, editable equations and required numbering; cross-reference the actual equation rather than an obsolete number. Match the definition and sign, denominator and aggregation to the actual implementation when code exists, or to the actual derivation and proof when it does not. Trace inputs and outputs in the existing equation-code map; do not invent implementation for theoretical work. Remove decorative math and unused abbreviations after checking dependencies. Never force a formula into qualitative work that does not need one.
 
 ## R60 Design one coherent visual language and verify all cross-references
+
+For a designated Word file, [check the saved references](../README.md#word-references) with `--references-only` to isolate callouts from layout warnings. Follow each link to the intended figure or table after moving panels. A visible number can be stale. Inspect its destination, the caption and the exported page separately. Do not renumber from a warning alone.
 
 When a story connects marks in different plots, first confirm they represent the same units and time window. Use R53 to check matches, duplicates and unmatched cases. Do not identify a case by its rank or position in another plot. Before recommending a change, follow those units to the relevant endpoint, including failures and unknown outcomes. An initial action alone says neither what happened later nor whether a proposed intervention works. Record the match in [finding linkage](research-reasoning-records.md#finding-linkage) when using a structured review.
 

@@ -1,4 +1,11 @@
-# Known limits in 2.3.3 candidate
+# Known limits in 2.5.0 Preview
+
+## Manuscript checks
+
+- Placement checks compare recognizable tokens in otherwise matching clauses. A rewrite can change meaning without a flag. Line wrapping, ambiguous labels and repeated phrasing can affect matching. Verify the claim against the source.
+- A research question identifier may be required. The text checker offers a review prompt, not an instruction to remove it.
+- DOCX checks use selected main-body labels and explicit field targets. Chapter numbering, style inheritance, numbering restarts, fields spanning paragraphs, text boxes, external references and complex panel ranges need manual review. A cached result can look correct and still be stale. Inspect the intended link and the rendered export separately.
+- The focused Word mode excludes unrelated findings from its exit-1 decision. Check the full report for layout candidates. The reference limit is 4,096 entries. Reaching it is incomplete, not a successful check.
 
 ## Resolved regressions
 
@@ -8,7 +15,7 @@ The five historical v2.0 tests now pass. The checker catches the missing Here co
 
 - Independent model quality and author preference have not been evaluated. The 24-case bank contains synthetic examples, not model outputs. The earlier 40 behavior and 20 Word scenarios remain unexecuted independent trials.
 - Live Claude Code/Codex discovery, desktop update behavior and native Word repair are not verified here. Refreshing a marketplace is not proof that an installed cache changed.
-- Lexical revision checks miss semantic changes, including reordered citation attachment and some fluent paraphrases. No-flags is not semantic equivalence. Thai checks cover selected expressions, not a complete linguistic analysis.
+- Lexical revision checks can miss citation transfers and fluent paraphrases. No-flags is not semantic equivalence. Thai checks cover selected expressions, not a complete linguistic analysis.
 - Wording candidates can be legitimate. Technical terms, genuine comparisons, real triads, deliberate repetition and exact quotations require context. This is not an AI detector.
 - Figure manifests, hashes and reviewer-name fields do not prove authenticity, consent, source support, numerical recomputation or visual quality. The CSV checker reads only declared numeric columns. Other data formats and research-generated model imagery require manual review.
 - DOCX preflight does not render pages or resolve the full style cascade. Word-first safeguards remain mandatory for existing Word manuscripts.
