@@ -1,0 +1,78 @@
+{
+  "salt": "6049428dfa1ddd62fa83827be49d0dd0",
+  "cases": {
+    "0d9b9884a84273a69b20c9a9f385668c": {
+      "id": "timing",
+      "input_sha256": "d6c6bfbf8693f1c6a519831c69b96c37de4315ffb9b9f3b73766f32cf7dbb4fc",
+      "candidates": {
+        "7d5942110dc2829ebaeebb84d2538b63": {
+          "method": "baseline",
+          "text_sha256": "5e07a9872978bc1f7ed9942c86be010a304d4eca15ada92a8f5394a789c480b2"
+        },
+        "a5aa87cf81decd28184cea5ea03d8624": {
+          "method": "v2.5",
+          "text_sha256": "8004c14e347239bfc427fbf5691924e720ba2f449b997e6d9795d26290239d27"
+        },
+        "ee2686e6c5490ec59ae72ede6851581a": {
+          "method": "v3",
+          "text_sha256": "48ce4db8502731b6d31425cb97e99f377247beb15288b0af32cb8dd40a58920e"
+        }
+      }
+    },
+    "299be2d1f5d5e3e02d35b5f28e06f776": {
+      "id": "queue",
+      "input_sha256": "cead958c485aea7d1111bcb1fb2d26339d88f2cd2f58863e671e7853d0cfb360",
+      "candidates": {
+        "fba2da0d5de94c7fabc5b7906a71ae95": {
+          "method": "baseline",
+          "text_sha256": "a7b06cf8e22a85be4aa66bf441aa05214e168d3cb906db42c07f16b00b6c26ef"
+        },
+        "09ed550e947d5baea071a55a60e3b337": {
+          "method": "v2.5",
+          "text_sha256": "ad18f1890175443000c1c1e11f75f8de4e79ad92b605acf24a6973ab9bd0f203"
+        },
+        "9fc4db4f7a6ce648b97d092439321489": {
+          "method": "v3",
+          "text_sha256": "5ecfddb7d8d4088201d005fea513174292ddfd01432967599cbdcfe4b8dc016a"
+        }
+      }
+    },
+    "229fefea43f3a919c7dcf36a3b15667a": {
+      "id": "labels",
+      "input_sha256": "76fdeb2d6fe497c3f942767ad06e75cfb6b461545c5c957482f18966c3594f69",
+      "candidates": {
+        "9f79bb1c14b7273680a998c9b9ebab58": {
+          "method": "baseline",
+          "text_sha256": "763edfded51a8bd319a66fcf5573f6de6674119a28abe8b911db462e2436186d"
+        },
+        "ea0db311c469237a1c980fcb6919c70d": {
+          "method": "v2.5",
+          "text_sha256": "763edfded51a8bd319a66fcf5573f6de6674119a28abe8b911db462e2436186d"
+        },
+        "fb9981b021803fdaf45d7deb4b8f6d68": {
+          "method": "v3",
+          "text_sha256": "763edfded51a8bd319a66fcf5573f6de6674119a28abe8b911db462e2436186d"
+        }
+      }
+    },
+    "e7dd015415ed268c28548fcce751fb6d": {
+      "id": "reading",
+      "input_sha256": "ac8927ac231f5b33c9068eeecf870f95a419beeef575544520e9f0c8c0a91a9c",
+      "candidates": {
+        "bb6bcc41ef82c56583605d7dd65da224": {
+          "method": "baseline",
+          "text_sha256": "bbed0526a76a0e46e3930a4b7672b22255c940fdaa26fe9f0114cdda8d0f6b15"
+        },
+        "d5dd2389096cb5ba485eb38b1bfde086": {
+          "method": "v2.5",
+          "text_sha256": "a4372873ddccbc0b6bd026cdd1ba34c6080dad2aafc8a22ba7c88b5d001307cf"
+        },
+        "605aef5e9cec869a15bf8cd1d7164e5d": {
+          "method": "v3",
+          "text_sha256": "aaf36c8a9c61ee1294ae7b130c61b41b5098fe04c5a7ac742f51e9fe89f16473"
+        }
+      }
+    }
+  },
+  "study": "7dca2e2542435c870295c742d26c08142581ed113a775f9b1402abe38699e1a3"
+}

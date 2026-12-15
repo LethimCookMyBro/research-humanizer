@@ -1,0 +1,5 @@
+Batch,Outcome,Count,Unit
+A,Routed,3,items
+A,Misrouted,1,items
+B,Routed,0,items
+B,Misrouted,1,items

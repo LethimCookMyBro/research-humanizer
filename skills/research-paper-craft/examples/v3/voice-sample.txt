@@ -1,0 +1,5 @@
+# Synthetic writing sample
+
+We marked each item at entry. The label was checked at the end of the belt.
+
+A routing check compares the selected bin with the recorded destination. However, short delays may still change the queue.

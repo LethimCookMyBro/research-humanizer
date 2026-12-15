@@ -1,0 +1,6 @@
+batch,outcome,latency_ms
+A,yes,1000
+A,yes,2000
+A,no,500
+A,yes,1500
+B,no,5000

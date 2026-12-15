@@ -1,7 +1,7 @@
 {
   "name": "research-humanizer",
-  "version": "2.5.0",
-  "description": "Full-paper research writing with ARS integration, source-bound humanizing, literature and metric checks, real figures, and Word preservation. English + Thai.",
+  "version": "3.0.0",
+  "description": "Draft and review research in English or Thai. Trace claims, recompute numbers, inspect figures, and check revisions locally. Optional ARS and Word workflows.",
   "author": {
     "name": "LethimCookMyBro"
   },
@@ -18,13 +18,14 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "Research Humanizer",
-    "shortDescription": "Full papers with research-specific humanizing",
-    "longDescription": "Draft full research papers with an optional ARS workflow, current literature and metric planning, research-specific prose, original study images, reproducible graphs and Word-first checks. Confirm study decisions and never invent missing evidence.",
+    "shortDescription": "Research writing and local publication checks",
+    "longDescription": "Draft and revise research papers. Check selected documents, calculations, equations, figures, citations and reviewer replies in one private report. Use approved sources and preserve study limitations. Includes optional ARS and Word-first workflows.",
     "developerName": "LethimCookMyBro",
     "category": "Productivity",
     "websiteURL": "https://github.com/LethimCookMyBro/research-humanizer",
     "defaultPrompt": [
-      "Use research-paper-craft in full-paper mode with my research materials. Apply its research style from the first draft, search relevant papers and official venue requirements, and ask for missing evidence."
+      "Use research-paper-craft in full-paper mode with my research materials. Apply its research style from the first draft, search relevant papers and official venue requirements, and ask for missing evidence.",
+      "Run the synthetic publication audit demo and explain the main findings. Do not search for a manuscript."
     ]
   }
 }

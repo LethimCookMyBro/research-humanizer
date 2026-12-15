@@ -1,0 +1,231 @@
+{
+  "schema_version": 1,
+  "scope": {
+    "project": "sorting",
+    "author": "demo",
+    "language": "en"
+  },
+  "documents": [
+    {
+      "id": "paper",
+      "role": "manuscript",
+      "path": "paper.md",
+      "before": "before.md"
+    },
+    {
+      "id": "poster",
+      "role": "poster",
+      "path": "poster.txt"
+    }
+  ],
+  "quant": "quant.json",
+  "visual": "visual.json",
+  "literature": "literature.json",
+  "consistency": {
+    "metrics": [
+      {
+        "id": "success",
+        "aliases": [
+          "success rate",
+          "อัตราความสำเร็จ"
+        ],
+        "where": [
+          "batch A",
+          "ชุด A"
+        ],
+        "unit": "%",
+        "check": "success",
+        "required_in": [
+          "paper",
+          "poster"
+        ]
+      },
+      {
+        "id": "latency",
+        "aliases": [
+          "mean latency",
+          "เวลาเฉลี่ย"
+        ],
+        "where": [
+          "batch A",
+          "ชุด A"
+        ],
+        "unit": "s",
+        "check": "latency",
+        "required_in": [
+          "paper",
+          "poster"
+        ]
+      }
+    ]
+  },
+  "evidence": {
+    "nodes": [
+      {
+        "id": "runs",
+        "kind": "raw",
+        "path": "quant-data.csv"
+      },
+      {
+        "id": "definition",
+        "kind": "code",
+        "path": "quant.json"
+      },
+      {
+        "id": "estimate",
+        "kind": "derived",
+        "depends_on": [
+          "runs",
+          "definition"
+        ],
+        "method": "Three routed items divided by four in batch A"
+      },
+      {
+        "id": "batches",
+        "kind": "figure",
+        "path": "visual-batches.csv",
+        "depends_on": [
+          "estimate"
+        ]
+      },
+      {
+        "id": "result",
+        "kind": "claim",
+        "document": "paper",
+        "line": 21,
+        "contains": "75%",
+        "depends_on": [
+          "estimate"
+        ]
+      },
+      {
+        "id": "abstract",
+        "kind": "abstract",
+        "document": "paper",
+        "line": 5,
+        "contains": "80%",
+        "depends_on": [
+          "result"
+        ]
+      },
+      {
+        "id": "boundary",
+        "kind": "discussion",
+        "document": "paper",
+        "line": 27,
+        "depends_on": [
+          "result"
+        ]
+      },
+      {
+        "id": "summary",
+        "kind": "conclusion",
+        "document": "paper",
+        "line": 31,
+        "depends_on": [
+          "boundary"
+        ]
+      },
+      {
+        "id": "poster",
+        "kind": "slide",
+        "document": "poster",
+        "line": 2,
+        "depends_on": [
+          "result"
+        ]
+      }
+    ],
+    "changed": [
+      "estimate"
+    ]
+  },
+  "incidents": {
+    "events": [
+      {
+        "id": "clock",
+        "kind": "version",
+        "tool": "Sorter",
+        "versions": [
+          "1.0",
+          "1.1"
+        ],
+        "summary": "The two builds used different time sources.",
+        "effect": "The timing comparison requires a shared reference.",
+        "assessment": {
+          "protocol": "none",
+          "sample": "none",
+          "measurement": "material",
+          "analysis": "unknown",
+          "reproduction": "unknown"
+        },
+        "evidence": [
+          {
+            "path": "log.txt",
+            "line": 2,
+            "contains": "different time sources"
+          }
+        ]
+      },
+      {
+        "id": "label",
+        "kind": "editorial",
+        "summary": "The export title was realigned.",
+        "assessment": {
+          "protocol": "none",
+          "sample": "none",
+          "measurement": "none",
+          "analysis": "none",
+          "reproduction": "none"
+        },
+        "evidence": [
+          {
+            "path": "log.txt",
+            "line": 4,
+            "contains": "identical numeric checksums"
+          }
+        ],
+        "reviewed": true
+      }
+    ]
+  },
+  "rebuttal": {
+    "reviews": [
+      {
+        "id": "A",
+        "text": "1. Explain the timing method.\n2. Add the table."
+      },
+      {
+        "id": "B",
+        "text": "1. Explain the timing method.\n2. Remove the table."
+      }
+    ],
+    "decisions": [
+      {
+        "id": "A.1",
+        "status": "changed",
+        "document": "paper",
+        "lines": [
+          17,
+          17
+        ],
+        "contains": "from entry to exit",
+        "reason": "The start and end events are now specified."
+      },
+      {
+        "id": "B.1",
+        "status": "planned",
+        "response": "We have already revised the Methods."
+      }
+    ]
+  },
+  "story": "story.json",
+  "voice": "voice.json",
+  "review": {
+    "design": "descriptive",
+    "anonymous": true,
+    "terms_to_check": [
+      "routing check"
+    ]
+  }
+}

@@ -1,0 +1,14 @@
+# Story and terminology · โครงเรื่องและคำศัพท์
+
+Use `"story": "story.json"` or inline the [synthetic example](../examples/v3/story.json). The optional `document` selects a registered document ID, defaulting to the first. The source is read-only. Keep the reverse outline and glossary private.
+
+- **Outline.** Each paragraph has a location, inferred role, topics, evidence signals and its link to the preceding passage. A missing lexical link calls for reading both sentences, not adding filler. With a registered `before` version, the check also finds removed links between unique, unchanged sentences, including cuts within paragraphs.
+- **Promises.** Each entry needs a unique `id` plus `question` and `answer` lists. Optionally give `method` and `support` lists. Each list contains 1–16 literal alternatives for its section. The check looks in the introduction, methods, results and conclusion (discussion if no conclusion). Without explicit entries it compares opening questions with closing topics. A match is a locator, not proof. An honest inconclusive answer can be an anchor.
+- **Glossary.** Give `term` and `kind` (`standard`, `adapted`, `coined`). Use `aliases` for approved alternatives and `avoid` for wording to review, including captions. For new meanings supply a literal `definition` anchor or use clear defining language. For adapted meanings also give literal `source` and `change` anchors in that paragraph. The default early window is five body paragraphs, adjustable via `early_paragraphs`, not a page count.
+- **Abbreviations.** Set `acronym` on a term or list established forms in `known_acronyms`. Automatic candidates include explicit definitions and 2–10 character uppercase abbreviations with at least two letters. The checker looks for expansion, conflicting meanings and unused shorthand. It does not certify field conventions.
+
+ตัวอย่าง [ต้นฉบับจำลอง](../examples/v3/paper.md) ถามทั้งความถูกต้องและระยะเวลา บทสรุปยังไม่ตอบเรื่องเวลา แต่การระบุว่ายังไม่ทราบผลของการมาถึงช้าเป็นคำตอบที่มีขอบเขต ตรวจประโยคซ้ำในวิธีวิจัยและคำย่อ RC ที่ประกาศแล้วไม่ใช้ก่อนปรับสำนวน
+
+ใส่คำหรือวลีจริงที่ยอมรับได้ใน `question` และ `answer` ไม่ใช่คำสั่งให้สร้างคำตอบ ใช้ `aliases` สำหรับชื่อที่ใช้แทนกันได้ และ `avoid` สำหรับคำที่ต้องตรวจความหมาย อย่าแทนคำอัตโนมัติเมื่อหน่วยหรือความหมายต่างกัน
+
+การตรวจใช้หัวข้อทั่วไปภาษาไทยและอังกฤษ การทับซ้อนของคำและส่วนของข้อความไทยเป็นเพียงเบาะแส การแบ่งย่อหน้าจาก PDF อาจคลาดเคลื่อน ตรวจจุดเชื่อม นิยาม และหลักฐานด้วยตนเอง เก็บข้อจำกัดและผลที่ไม่เป็นไปตามคาดไว้เสมอ

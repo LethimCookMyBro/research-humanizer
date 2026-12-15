@@ -4,7 +4,7 @@
 
 **Clear research writing. Traceable claims. Real evidence.**
 
-[![Version](https://img.shields.io/badge/version-2.5.0-2563eb?style=flat-square)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-3.0.0-2563eb?style=flat-square)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-0f766e?style=flat-square)](LICENSE)
 [![Languages](https://img.shields.io/badge/guides-English%20%2B%20Thai-475569?style=flat-square)](skills/research-paper-craft/SKILL.md)
 [![Status](https://img.shields.io/badge/status-preview-b45309?style=flat-square)](docs/KNOWN_ISSUES.md)
@@ -14,9 +14,27 @@
 [Install](#install) · [Use](#use) · [Scope](#scope) · [Validation](#validation)
 
 
-**[Project website](https://research-humanizer.vercel.app/)** · [Release v2.5.0](https://github.com/LethimCookMyBro/research-humanizer/releases/tag/v2.5.0)
+**[Project website](https://research-humanizer.vercel.app/)** · [Release v3.0.0](https://github.com/LethimCookMyBro/research-humanizer/releases/tag/v3.0.0)
 
 </div>
+
+## v3.0.0 Preview · From source data to the conclusion
+
+The example reports 80% in an abstract. The CSV shows 3 successes out of 4. One command recomputes the value, locates conflicting statements and traces which figures and claims need review if the analysis changes.
+
+[All 24 capabilities](skills/research-paper-craft/references/v3-guide.md) · [Humanizer 5 modes](skills/research-paper-craft/references/v3-writing.md) · [Release notes](docs/releases/v3.0.0.md)
+
+```bash
+python -B skills/research-paper-craft/scripts/publication_audit.py --demo --report-dir review-demo
+python -B skills/research-paper-craft/scripts/publication_audit.py benchmark regression
+```
+
+Open `review-demo/index.html` locally. Filter by priority or reviewer lens. The demo deliberately contains blockers. Use Python 3.10+ and a new output directory. It reads only synthetic fixtures and does not edit originals.
+
+Run selected equation, visual, citation, venue and response checks across disciplines. Keep routine housekeeping in private notes. Surface material deviations and uncertain comparisons for the author. No rejection probabilities or publication guarantees.
+
+<details>
+<summary>Earlier releases</summary>
 
 **2.5.0 Preview.** Catch possible swaps of values, units, negation and citations even when the counts match. Review printed question labels and check figure, table and bookmark references in a saved Word file without editing it. [Try synthetic examples](skills/research-paper-craft/README.md#synthetic-demo) · [Release notes](docs/releases/v2.5.0.md).
 
@@ -32,7 +50,7 @@
 
 **2.3.2** closes the seven retained punctuation-probe misses and adds contextual quotation and Unicode checks. It preserves scientific notation and never rewrites inputs automatically. [Patch notes](docs/releases/v2.3.2.md) · [Executed checks](docs/VERIFICATION.md).
 
-
+</details>
 
 Research Humanizer is an academic writing skill and full-paper research companion for Claude Code and Codex. Pair it with ARS `ars-full` to apply research-specific humanizing from the first draft through literature, metrics, figures and final document checks. Use it for different researchers and fields, with private author context when available. Revision and read-only audit modes remain available.
 
@@ -187,7 +205,7 @@ The 2.3.0 tests add full-paper and ARS instruction contracts plus synthetic reco
 | Figure audit | Photo authenticity, permissions, statistical recomputation or rendered quality |
 | DOCX preflight | Native Word pagination or visual layout |
 
-The bundled Python audits are local and do not modify research inputs. Host-led literature searches use the authorized network tools. [Tool usage and schemas](docs/QUALITY.md). A no-flags report is not submission approval. Follow the venue's AI-disclosure policy. This project does not promise detector evasion, paper acceptance or a particular number of stars.
+Python audits are local by default and do not modify research inputs. Only `--lookup-dois` sends designated public DOIs to Crossref. Host-led literature searches use the authorized network tools. [Tool usage and schemas](docs/QUALITY.md). A no-flags report is not submission approval. Follow the venue's AI-disclosure policy. This project does not promise detector evasion, paper acceptance or a particular number of stars.
 
 ## Contribute
 

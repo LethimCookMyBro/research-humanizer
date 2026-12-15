@@ -1,0 +1,25 @@
+{
+  "theme": {
+    "width_mm": 155,
+    "height_mm": 90,
+    "font_size": 9,
+    "dpi": 300,
+    "series": {
+      "Routed": {"color": "#17538A", "marker": "circle"},
+      "Misrouted": {"color": "#A63D10", "marker": "square"}
+    }
+  },
+  "charts": [
+    {
+      "id": "routing", "csv": "visual-batches.csv",
+      "x": "Batch", "x_unit": "category",
+      "y": "Count", "y_unit": "items",
+      "group": "Outcome", "unit_column": "Unit",
+      "order": "category", "kind": "auto",
+      "caption": "Fig. 1. Routing check outcomes by batch. The maximum was 30 items."
+    }
+  ],
+  "inspect": [
+    {"id": "flow", "path": "visual-flow.svg", "width_mm": 85, "arrows": 1}
+  ]
+}

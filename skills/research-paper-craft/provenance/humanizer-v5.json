@@ -1,0 +1,15 @@
+{
+  "upstream": "https://github.com/blader/humanizer",
+  "tag": "v5.0.0",
+  "commit": "a7d8ee075f06e624024beac0d4485b179a5e16ab",
+  "source": "SKILL.md",
+  "source_git_blob": "70deea4acbd089883488d89783b8711114485689",
+  "source_sha256": "27056f29f711f28d4f397cb2d8df448f96fac1fa52d1cf90da4feee17690ff62",
+  "license": "MIT",
+  "license_git_blob": "625297fb778f32eb39d3a5b97e3e3b611b7304d6",
+  "license_sha256": "4ac4810254ab36d45419141aeb8e69bf50652cfafe5b2dab947d06d44e5cbf96",
+  "date": "2026-12-14",
+  "implementation": "scripts/rh3/humanize.py",
+  "guide": "references/v3-writing.md",
+  "scope": "Research-aware adaptation; no upstream runtime dependency. Original v4 provenance retained."
+}

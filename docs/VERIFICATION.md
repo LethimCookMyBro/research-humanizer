@@ -1,5 +1,23 @@
 # Verification record
 
+## v3.0.0 Preview, 15 December 2026
+
+The [24-capability guide](../skills/research-paper-craft/references/v3-guide.md) maps inputs to executable checks and outputs. All verification used synthetic material, including generated Office and PDF fixtures. No researcher manuscript or participant data was needed. The five earlier standalone scripts are unchanged from `724ec82`.
+
+| Check | Observed result |
+| --- | --- |
+| Baseline v2.5.0 | 128 repository, 410 skill and 5 historical tests passed. |
+| Windows, Python 3.11.9 | 132 repository tests passed, 658 skill tests passed and 1 skipped (no unprivileged symlink creation), 5 historical tests passed. PDF text extraction exercised with pypdf. |
+| Packaging and lint | The skill validator accepted the skill. The manifest covers 171 payload files. Ruff 0.14.10 default lint and formatting checks passed on 45 new Python files. |
+| Browser | The synthetic HTML report showed 80% reported vs 75% recomputed, an unresolved build difference and a separate internal note. Tested filtering, empty results, reset, English/Thai controls, the jump to evidence and narrow/wide layouts. The two local landing pages were also checked. |
+| Output integrity | A new directory is required. Fixtures exercise rejected overwrites, protected quotes and numbers, scoped rule changes, missing evidence, altered charts and conflicting versions. |
+
+An additional Ruff security scan flags the standard-library XML parser (S314). The readers have byte, depth and element limits, require UTF-8 and reject DTDs and user-defined entities. These checks do not make arbitrary documents trustworthy. Review the [input limits](../skills/research-paper-craft/references/v3-guide.md#input-limits--ขอบเขตไฟล์) first.
+
+`python -B skills/research-paper-craft/scripts/publication_audit.py --demo` deliberately reports `blocked`. That is the expected outcome, not a build failure. With `--fail-on-findings` this example exits 1. Use `benchmark regression` instead of `--demo` to replay the 24 paired revisions. The v2.5 checker flagged 4 of 14 protected changes; v3 flagged 14. Neither flagged any of the ten controls. These are development fixtures, not held-out performance estimates.
+
+The [separate masked editing pilot](../evals/v3-pilot/README.md) contains 36 model ratings across four examples. On prose, v3 had four wins, six ties and two losses against v2.5. It is not evidence of human preference or consistent superiority. No live Claude/Codex installation, ARS run, native Word rendering, acceptance prediction or scientific validation is claimed. See the workflow runs for the exact published commit and Linux test results.
+
 ## v2.5.0 verification scope, 14 December 2026
 
 The revision, prose and DOCX scripts changed. Historical auditor hashes remain pinned alongside explicit current hashes. Synthetic tests exercise swaps with unchanged totals, intact moves, Thai negation, compact units, threshold comparisons, multiline citations, protected prose and a long unfinished numeric citation. Word tests use temporary XML packages. They cover list numbering, field results, bookmark destinations, focus mode, mixed languages, truncated scans and byte preservation.

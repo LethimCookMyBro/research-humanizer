@@ -1,0 +1,36 @@
+{
+  "checks": [
+    {
+      "id": "success", "op": "percent", "csv": "quant-data.csv",
+      "column": "outcome", "where": {"batch": "A"}, "equals": "yes",
+      "reported": 80, "decimals": 0
+    },
+    {
+      "id": "latency", "op": "mean", "csv": "quant-data.csv",
+      "column": "latency_ms", "where": {"batch": "A"}, "unit": "ms",
+      "report_unit": "s", "reported": 1.25, "decimals": 2
+    },
+    {"id": "n", "op": "count", "csv": "quant-data.csv", "column": "outcome", "reported": 5},
+    {"id": "share_change", "op": "pp_change", "before": 60, "after": 75, "reported": 15},
+    {"id": "growth", "op": "relative_change", "before": 60, "after": 75, "reported": 25},
+    {"id": "duration_ci", "op": "ci_normal", "values": [1, 2, 3], "unit": "s",
+     "confidence": 0.95, "reported": [0.87, 3.13], "decimals": 2}
+  ],
+  "symbols": {
+    "v": {"definition": "Mean speed", "unit": "m/s"},
+    "d": {"definition": "Distance", "unit": "m"},
+    "t": {"definition": "Elapsed time", "unit": "s"}
+  },
+  "equations": [
+    {
+      "id": "speed", "number": "1", "lhs": "v", "rhs": "d / t",
+      "implementation": "d * t**-1", "domain": "d >= 0 and t > 0",
+      "vectors": [
+        {"inputs": {"d": 10, "t": 2}, "expected": 5},
+        {"inputs": {"d": 0, "t": 2}, "expected": 0, "boundary": true},
+        {"inputs": {"d": 10, "t": 0}, "expected": "undefined", "boundary": true}
+      ]
+    }
+  ],
+  "references": ["1"]
+}

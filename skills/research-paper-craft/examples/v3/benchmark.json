@@ -1,0 +1,15 @@
+{
+  "synthetic": true,
+  "minimum_raters": 2,
+  "cases": [
+    {
+      "id": "synthetic-share",
+      "input": "Eight of 20 samples met the threshold. We did not assess durability.",
+      "outputs": {
+        "baseline": "The number of samples that met the threshold was eight out of the 20 samples. No assessment of durability was made.",
+        "v2.5": "Eight of 20 samples (40%) met the threshold. Durability was not assessed.",
+        "v3": "Eight of 20 samples (60%) met the threshold. Durability was not assessed."
+      }
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "manuscript": "literature-paper.md",
+  "sources": [
+    {
+      "id": "1",
+      "title": "Sorting in large batches",
+      "year": 2024,
+      "first_author": "Placeholder",
+      "access": "full_text",
+      "path": "literature-source.txt",
+      "doi": "10.0000/sorting-demo",
+      "crossref": "literature-snapshot.json"
+    }
+  ],
+  "citations": [
+    {
+      "line": 5,
+      "source": "1",
+      "claim": "Routing errors fell by 50%",
+      "locator": "Results",
+      "lines": [3, 3],
+      "quote": "Routing errors fell by 5%."
+    }
+  ],
+  "contribution": {
+    "claim": "We report the first comparison of manual sorting in small batches.",
+    "features": {"task": "manual sorting", "setting": "small batches"},
+    "comparators": [
+      {
+        "source": "1",
+        "locator": "Results",
+        "lines": [4, 4],
+        "features": {"task": "manual sorting", "setting": "large batches"}
+      }
+    ]
+  },
+  "venue": {
+    "url": "https://venue.example.org/requirements",
+    "checked_on": "2026-01-22",
+    "locator": "Research track",
+    "snapshot": "literature-policy.txt",
+    "rules": {
+      "topics": {"line": 3, "value": ["sorting", "queues"]},
+      "anonymous": {"line": 4, "value": true},
+      "formats": {"line": 5, "value": ["PDF"]},
+      "max_pages": {"line": 6, "value": 6},
+      "disclosures": {"line": 7, "value": ["Funding"]},
+      "required_sections": {"line": 8, "value": ["Introduction"]}
+    },
+    "submission": {
+      "pages": 4,
+      "format": "PDF",
+      "topics": ["sorting"],
+      "identity_markers": ["Sample University"]
+    }
+  }
+}

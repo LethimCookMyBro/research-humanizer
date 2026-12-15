@@ -1,0 +1,70 @@
+{
+  "synthetic": true,
+  "study": "763eb0b84ea8945dc18b350ff49db8328ddda97f756801e21c33d340c6154c1b",
+  "raters": [
+    {
+      "id": "fixture_A",
+      "ratings": [
+        {
+          "candidate": "0a1bf29ddaea8d3465859e0439c1d953",
+          "scores": {
+            "scientific_accuracy": 5, "meaning_preservation": 5, "citation_fidelity": "na",
+            "number_accuracy": 5, "readability": 5, "storytelling": 4, "terminology": 5,
+            "unnecessary_edits": 4, "fabrication": 5, "editing_effort": 5
+          },
+          "critical_errors": []
+        },
+        {
+          "candidate": "7bdfd19e11a799b0ee787e249e314da3",
+          "scores": {
+            "scientific_accuracy": 2, "meaning_preservation": 3, "citation_fidelity": "na",
+            "number_accuracy": 1, "readability": 5, "storytelling": 4, "terminology": 5,
+            "unnecessary_edits": 4, "fabrication": 4, "editing_effort": 3
+          },
+          "critical_errors": ["number_accuracy"]
+        },
+        {
+          "candidate": "d235633c7da453221a0d322c8d671268",
+          "scores": {
+            "scientific_accuracy": 5, "meaning_preservation": 5, "citation_fidelity": "na",
+            "number_accuracy": 5, "readability": 2, "storytelling": 3, "terminology": 5,
+            "unnecessary_edits": 2, "fabrication": 5, "editing_effort": 3
+          },
+          "critical_errors": []
+        }
+      ]
+    },
+    {
+      "id": "fixture_B",
+      "ratings": [
+        {
+          "candidate": "0a1bf29ddaea8d3465859e0439c1d953",
+          "scores": {
+            "scientific_accuracy": 5, "meaning_preservation": 5, "citation_fidelity": "na",
+            "number_accuracy": 5, "readability": 5, "storytelling": 5, "terminology": 5,
+            "unnecessary_edits": 5, "fabrication": 5, "editing_effort": 5
+          },
+          "critical_errors": []
+        },
+        {
+          "candidate": "7bdfd19e11a799b0ee787e249e314da3",
+          "scores": {
+            "scientific_accuracy": 2, "meaning_preservation": 2, "citation_fidelity": "na",
+            "number_accuracy": 1, "readability": 5, "storytelling": 4, "terminology": 5,
+            "unnecessary_edits": 4, "fabrication": 3, "editing_effort": 2
+          },
+          "critical_errors": ["number_accuracy"]
+        },
+        {
+          "candidate": "d235633c7da453221a0d322c8d671268",
+          "scores": {
+            "scientific_accuracy": 5, "meaning_preservation": 5, "citation_fidelity": "na",
+            "number_accuracy": 5, "readability": 3, "storytelling": 2, "terminology": 5,
+            "unnecessary_edits": 2, "fabrication": 5, "editing_effort": 2
+          },
+          "critical_errors": []
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="85mm" height="25mm" viewBox="0 0 340 100" font-family="Arial, sans-serif" font-size="14">
+  <title>Synthetic example. Read the CSV before plotting its values.</title>
+  <defs>
+    <marker id="end" markerWidth="6" markerHeight="6" refX="6" refY="3" orient="auto">
+      <path d="M0 0 L6 3 L0 6 Z" fill="#17538A"/>
+    </marker>
+  </defs>
+  <rect width="340" height="100" fill="#FFFFFF"/>
+  <g fill="#EEF4FA" stroke="#17538A">
+    <rect x="8" y="22" width="120" height="56" rx="4"/>
+    <rect x="212" y="22" width="120" height="56" rx="4"/>
+  </g>
+  <line x1="130" y1="50" x2="210" y2="50" stroke-width="2" stroke="#17538A" marker-end="url(#end)"/>
+  <g text-anchor="middle" fill="#192B3B">
+    <text x="68" y="55">CSV</text>
+    <text x="272" y="55">Plot</text>
+  </g>
+</svg>

@@ -1,0 +1,4 @@
+Synthetic source. This record does not describe a study.
+Results
+Routing errors fell by 5%.
+The task used manual sorting in large batches.

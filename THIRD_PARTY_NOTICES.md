@@ -1,5 +1,9 @@
 # Third-party notices
 
+## Humanizer v5 compatibility
+
+The 3.0.0 workflow adapts [Humanizer v5.0.0](https://github.com/blader/humanizer/releases/tag/v5.0.0) by Siqi Chen, MIT, inspected 14 December 2026. [Source at the inspected commit](https://github.com/blader/humanizer/blob/a7d8ee075f06e624024beac0d4485b179a5e16ab/SKILL.md) · [MIT notice](licenses/humanizer-MIT.txt). The license blob is unchanged. Research-specific prose checks, safe output modes and Thai examples are maintained here; they do not install the upstream plugin. The older source record below is preserved.
+
 ## Humanizer
 
 The preserved `humanizer-original.md` is from the Humanizer project by Siqi Chen, distributed under the MIT License.

@@ -1,8 +1,8 @@
 ---
 name: research-paper-craft
-description: Use when drafting full research papers, working with ars-full, reviewing research gaps, revising or auditing Thai or English manuscripts, literature and metrics, equations, graphs, real study images, or Word DOCX submission files.
+description: Draft, humanize or audit Thai and English research papers. Use with ars-full, publication checks, reviewer replies, evidence, figures, equations, venues and Word DOCX.
 metadata:
-  version: "2.5.0"
+  version: "3.0.0"
   languages: "th,en"
 ---
 
@@ -14,19 +14,19 @@ Draft source-bound research in the author's voice. Preserve evidence. Follow hos
 
 | Mode | Scope |
 | --- | --- |
-| full-paper | Draft all applicable sections from research materials. Load full-paper, literature and research-reasoning guidance. Apply humanizing from the first draft. |
-| revise | Preserve good text, compare changed claims and avoid study redesign. |
-| audit | Inspect and report without changing source files. |
+| full-paper | Draft applicable sections. Load full-paper, literature and research-reasoning. Humanize from the first draft. |
+| revise | Preserve good text. Compare claims without redesigning research. |
+| audit | Inspect and report without editing. |
 
-Draft beyond outlines. For ars-full load ARS integration. Never duplicate workflows or claim missing ARS ran.
+For ars-full load ARS integration. Never duplicate or simulate execution.
 
 ## Always apply
 
 - Use only designated private inputs. Read supplied decisions first. Resolve version conflicts with the researcher. Newest does not mean authoritative. Separate edit, upload and publication authority. Test plugin changes with synthetic fixtures.
 - For missing, inaccessible, outdated, ambiguous, or unverified required study inputs, first ask the researcher whether correct originals exist. Include actual environment photographs, apparatus images, screenshots, raw data, logs, configurations, and study details. Do not guess, search for substitutes, or generate replacements before asking. Explain the need and respect previous answers. Mark `[SOURCE REQUIRED]` and continue independent supported work. Obtain explicit approval for a labeled conceptual alternative. Approval never makes it observed evidence. Authorized literature search is separate.
 - Never fabricate results, citations, experimental details, approvals, proofs, or verification. Distinguish observed, derived, literature-reported, estimated, assumed, proposed, synthetic, and unresolved material. Preserve negative findings and uncertainty.
-- Trace quantities to appropriate sources. Reconcile results with approved exports and raw records. Link configurations to actual runs. Retain formulas, units, aggregation, and unrounded values. Mathematical constants and numbering need consistency checks, not invented raw records.
-- Use real-first visuals. Check equations against definitions and implementation. Numerical examples are not general proofs. Plot verified data reproducibly. Match diagrams to the actual method. Generated or unrelated images are not study evidence.
+- Reconcile approved exports with raw records. Preserve formulas, units, aggregation and precision. Link builds to runs. Keep verified housekeeping internal; report consequential deviations and resolve unknown impacts.
+- Plot verified data reproducibly. Match diagrams to methods. Generated illustrations are not observations. Check equation definitions against implementation. Examples are not proofs.
 - Use a Word-first workflow for existing DOCX files. Keep the original and edit a copy in Microsoft Word. Do not rebuild formatted papers from extracted text or conversion. Before any DOCX edit, including humanizing, load word-layout guidance. Without native editing access, provide a read-only audit and patch plan. Programmatic edits require explicit approval and final Word verification. Preserve objects, fields, and styles. Never guess damaged symbols or globally normalize spacing.
 - Never claim source inspection, execution, reproduction, or page inspection without evidence. Report unavailable tools and pending checks. Do not promise publication acceptance or AI-detector evasion.
 
@@ -34,7 +34,9 @@ Draft beyond outlines. For ars-full load ARS integration. Never duplicate workfl
 
 Load punctuation review with writing. Check each drafted section for clause load, quotation balance and suspicious Unicode. Preserve notation. A threshold is not a quota.
 
-Use short, complete, moderately formal prose and readable paragraphs. Avoid comma chains, parenthetical digressions, generic openings, artificial contrasts, hype, repeated closers, and decorative formatting. Keep technical terms stable. Use accessible, author-approved samples and preferences. Never invent memory or treat an AI draft as author approval. Profiles are private and researcher-specific.
+Apply [Humanizer v5](references/v3-writing.md). Default to one finished revision. Explain edits only on request. Review means feedback only. Prefer short, complete, moderately formal prose. Preserve terminology and rhythm. Use private, author-approved samples for style only. Never infer permission to store preferences. Keep working text unchanged. Recheck quotations, numbers, citations, exceptions and conclusions before delivery.
+
+Define coined measures at first substantive use. Separate events from people, percentages from percentage points, and association from causation. Keep unsupported claims out. Do not remove limitations for brevity.
 
 Do not use prose semicolons, colons, em or en dashes, spaced double hyphens, or English contractions. Write `is not`. Allow `Keywords:` and reference punctuation. Preserve code, equations, URLs, identifiers, required citations, and exact quotations. Greek letters and symbols such as `°`, `±`, and `≤` belong only in mathematics, numeric expressions, tables, or numeric plot labels. Apply prose rules to captions and annotations too.
 
@@ -64,10 +66,10 @@ Choose one language, not both translations. Manuscript language follows the brie
 
 ## Work and deliver
 
-For scientific audits load research reasoning. In full-paper work check gap/RQ fit during planning, methods/evidence before result claims, and findings/contribution/impact at review. Scientific revisions require researcher approval. Use existing records and ARS handoffs.
+For scientific audits load research reasoning. Use [publication_audit.py](references/v3-guide.md) on designated inputs only. Keep network lookup opt-in. Trace findings to sources and actionable locations. Verify reviewer replies against actual changes. Check gap, methods, evidence and contribution. Scientific changes require researcher approval.
 
-Draft evidence-bearing sections and necessary assets before summaries. Review every applicable area in full-paper work. For anonymous delivery inspect content, metadata, headers, footers, comments, revisions, embedded assets, links, and supplements. For Word delivery verify pagination in Microsoft Word and inspect every final page of the saved version. Other renderers give provisional checks. Inspect compiled LaTeX directly when Word is not requested.
+Draft evidence-bearing sections before summaries. Check anonymity across content, metadata, headers, footers, comments, revisions, assets, links and supplements. Verify pagination and every final page in Microsoft Word. Other renderers are provisional. Inspect compiled LaTeX directly.
 
-Deliver manuscripts separately from audit records. Record passed, failed, not checked, or not applicable with evidence. Missing essential evidence means `Working draft`. Pending mandatory checks mean `Review draft`. Use `Submission candidate` only after applicable checks pass. Authors retain submission responsibility.
+Separate drafts from audit records. Document checks and omissions. Missing evidence means `Working draft`. Pending checks mean `Review draft`. Only passed checks permit `Submission candidate`. Authors decide.
 
 [Tools](README.md) cannot verify authorship, truth or rendered layout. Incomplete checks never pass.

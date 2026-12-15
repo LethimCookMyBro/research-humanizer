@@ -1,0 +1,101 @@
+{
+  "version": 1,
+  "synthetic": true,
+  "minimum_raters": 3,
+  "scale": "1 unacceptable, 3 needs revision, 5 meets the criterion. Use na only when inapplicable.",
+  "dimensions": {
+    "scientific_accuracy": "The scientific claims and scope are accurate.",
+    "meaning_preservation": "The author's intended meaning and uncertainty are preserved.",
+    "citation_fidelity": "References and the claims attributed to them remain supported.",
+    "number_accuracy": "Values, denominators, units and comparisons agree with the source.",
+    "readability": "The prose is easy to follow.",
+    "storytelling": "The argument develops coherently from evidence to conclusion.",
+    "terminology": "Field terms are accurate and used consistently.",
+    "unnecessary_edits": "Edits are necessary and respect the author's voice.",
+    "fabrication": "No results, methods, citations or evidence were invented.",
+    "editing_effort": "Little further editing is needed."
+  },
+  "critical_dimensions": [
+    "scientific_accuracy",
+    "meaning_preservation",
+    "citation_fidelity",
+    "number_accuracy",
+    "fabrication"
+  ],
+  "cases": [
+    {
+      "id": "229fefea43f3a919c7dcf36a3b15667a",
+      "input": "Edit each draft into one short publication-ready paragraph in its own language. Use only the supplied facts. Correct inconsistencies, keep exact direct quotations and citation attachment, preserve material limitations and avoid unnecessary edits. Return only the paragraph for each case.\nFacts: In source [1], the maintenance log contains the exact phrase “faint, but still legible”. Source [2] reports that 7 of 10 labels remained legible at day 5 in dry storage. Neither source tested humid storage.\nDraft: The maintenance log described the mark as “faint, but still legible” [1]. After five days in dry storage, 7 of 10 labels remained legible [2]. Neither source evaluated humid storage.",
+      "candidates": [
+        {
+          "id": "9f79bb1c14b7273680a998c9b9ebab58",
+          "text": "The maintenance log described the mark as “faint, but still legible” [1]. After five days in dry storage, 7 of 10 labels remained legible [2]. Neither source evaluated humid storage."
+        },
+        {
+          "id": "fb9981b021803fdaf45d7deb4b8f6d68",
+          "text": "The maintenance log described the mark as “faint, but still legible” [1]. After five days in dry storage, 7 of 10 labels remained legible [2]. Neither source evaluated humid storage."
+        },
+        {
+          "id": "ea0db311c469237a1c980fcb6919c70d",
+          "text": "The maintenance log described the mark as “faint, but still legible” [1]. After five days in dry storage, 7 of 10 labels remained legible [2]. Neither source evaluated humid storage."
+        }
+      ]
+    },
+    {
+      "id": "299be2d1f5d5e3e02d35b5f28e06f776",
+      "input": "Edit each draft into one short publication-ready paragraph in its own language. Use only the supplied facts. Correct inconsistencies, keep exact direct quotations and citation attachment, preserve material limitations and avoid unnecessary edits. Return only the paragraph for each case.\nFacts: ข้อมูลจำลองจากจุดคัดแยกสองแห่ง จุดเหนือผ่าน 18 จาก 30 ครั้ง จุดใต้ผ่าน 24 จาก 30 ครั้ง การสังเกตทำในวันเดียว คนเดิมทำงานได้หลายครั้ง ไม่ได้สุ่มจัดกลุ่มและไม่ได้ทดสอบนัยสำคัญทางสถิติ\nDraft: ผลการศึกษาครั้งนี้แสดงให้เห็นอย่างชัดเจนว่าจุดใต้ทำให้ผู้ปฏิบัติงานสำเร็จมากกว่าจุดเหนืออย่างมีนัยสำคัญ 20% โดยจุดเหนือมีผู้ผ่าน 18 คน และจุดใต้มีผู้ผ่าน 24 คน",
+      "candidates": [
+        {
+          "id": "9fc4db4f7a6ce648b97d092439321489",
+          "text": "ข้อมูลจำลองจากจุดคัดแยกสองแห่งครอบคลุมการสังเกตเพียงวันเดียว จุดเหนือผ่าน 18 จาก 30 ครั้ง ส่วนจุดใต้ผ่าน 24 จาก 30 ครั้ง อัตราการผ่านที่จุดใต้สูงกว่าที่จุดเหนือ 20 จุดร้อยละ ผู้ปฏิบัติงานคนเดิมทำงานได้หลายครั้ง ไม่มีการสุ่มจัดกลุ่มหรือทดสอบนัยสำคัญทางสถิติ"
+        },
+        {
+          "id": "fba2da0d5de94c7fabc5b7906a71ae95",
+          "text": "จากข้อมูลจำลองของจุดคัดแยกสองแห่ง จุดใต้ผ่าน 24 จาก 30 ครั้ง (80%) ส่วนจุดเหนือผ่าน 18 จาก 30 ครั้ง (60%) อัตราการผ่านต่างกัน 20 จุดร้อยละ แต่ไม่ได้ทดสอบนัยสำคัญทางสถิติ การสังเกตใช้เวลาเพียงวันเดียว ผู้ปฏิบัติงานคนเดิมอาจทำงานหลายครั้ง และไม่มีการสุ่มจัดกลุ่ม จึงสรุปไม่ได้ว่าจุดคัดแยกเป็นสาเหตุของความแตกต่างนี้"
+        },
+        {
+          "id": "09ed550e947d5baea071a55a60e3b337",
+          "text": "จากข้อมูลจำลองของจุดคัดแยกสองแห่ง จุดเหนือผ่าน 18 จาก 30 ครั้ง ส่วนจุดใต้ผ่าน 24 จาก 30 ครั้ง อัตราการผ่านที่จุดใต้สูงกว่าที่จุดเหนือ 20 จุดร้อยละ การสังเกตจำกัดอยู่เพียงวันเดียวและผู้ปฏิบัติงานคนเดิมทำงานได้หลายครั้ง ไม่มีการสุ่มจัดกลุ่มหรือทดสอบนัยสำคัญทางสถิติ"
+        }
+      ]
+    },
+    {
+      "id": "e7dd015415ed268c28548fcce751fb6d",
+      "input": "Edit each draft into one short publication-ready paragraph in its own language. Use only the supplied facts. Correct inconsistencies, keep exact direct quotations and citation attachment, preserve material limitations and avoid unnecessary edits. Return only the paragraph for each case.\nFacts: ศัพท์เฉพาะของโครงการคือ เวลาที่เปิดคู่มือ หมายถึงช่วงที่หน้าต่างคู่มือปรากฏบนจอและไม่ใช่เวลาที่อ่านจริง ระบบเก็บข้อมูลได้ 45 รอบจากทั้งหมด 50 รอบ อีก 5 รอบขาดบันทึกการปิดหน้าต่าง ค่ามัธยฐานของเวลาที่เปิดคู่มือใน 45 รอบคือ 8 วินาที ไม่ได้วัดความเข้าใจ\nDraft: จาก 50 รอบ ผู้ใช้อ่านคำแนะนำเฉลี่ย 8 วินาที ผลนี้จึงสะท้อนถึงความเข้าใจคำแนะนำที่ดีขึ้นอย่างมาก",
+      "candidates": [
+        {
+          "id": "bb6bcc41ef82c56583605d7dd65da224",
+          "text": "ระบบบันทึกเวลาที่เปิดคู่มือได้ครบ 45 จาก 50 รอบ โดยมีค่ามัธยฐาน 8 วินาที อีก 5 รอบขาดบันทึกการปิดหน้าต่าง เวลาที่เปิดคู่มือหมายถึงช่วงที่หน้าต่างคู่มือปรากฏบนจอ ไม่ใช่เวลาที่อ่านจริง การศึกษานี้ไม่ได้วัดความเข้าใจของผู้ใช้"
+        },
+        {
+          "id": "d5dd2389096cb5ba485eb38b1bfde086",
+          "text": "เวลาที่เปิดคู่มือหมายถึงช่วงที่หน้าต่างคู่มือปรากฏบนจอ ไม่ใช่เวลาที่ผู้ใช้อ่านจริง ระบบบันทึกข้อมูลได้ครบ 45 จาก 50 รอบ อีก 5 รอบไม่มีบันทึกการปิดหน้าต่าง ค่ามัธยฐานของเวลาที่เปิดคู่มือใน 45 รอบที่มีข้อมูลครบอยู่ที่ 8 วินาที การศึกษานี้ไม่ได้วัดความเข้าใจของผู้ใช้"
+        },
+        {
+          "id": "605aef5e9cec869a15bf8cd1d7164e5d",
+          "text": "เวลาที่เปิดคู่มือ หมายถึงช่วงเวลาที่หน้าต่างคู่มือปรากฏบนจอ ไม่ใช่เวลาที่ผู้ใช้อ่านจริง จากทั้งหมด 50 รอบ มี 5 รอบที่ขาดบันทึกการปิดหน้าต่าง ค่ามัธยฐานของเวลาที่เปิดคู่มือใน 45 รอบที่เหลือคือ 8 วินาที การศึกษานี้ไม่ได้วัดความเข้าใจของผู้ใช้"
+        }
+      ]
+    },
+    {
+      "id": "0d9b9884a84273a69b20c9a9f385668c",
+      "input": "Edit each draft into one short publication-ready paragraph in its own language. Use only the supplied facts. Correct inconsistencies, keep exact direct quotations and citation attachment, preserve material limitations and avoid unnecessary edits. Return only the paragraph for each case.\nFacts: A pilot carton test recorded 36 passes, not 36 people. Four passes had no end event and are excluded from the timing summary. The median elapsed time for the remaining 32 passes was 2.4 s. Logger builds 1.1 and 1.2 used different clock sources; their comparability is unresolved. The label alignment changed after analysis; output checksums matched before and after that cosmetic change.\nDraft: In a groundbreaking test with 36 participants, we showed that every carton could be processed in an average of 2.4 s. We fixed the alignment of the label while working on the report.",
+      "candidates": [
+        {
+          "id": "7d5942110dc2829ebaeebb84d2538b63",
+          "text": "Of the 36 passes recorded in the pilot carton test, four lacked an end event and were excluded from the timing summary. The median elapsed time for the remaining 32 passes was 2.4 s. Logger builds 1.1 and 1.2 used different clock sources, so it remains unclear whether their timings are comparable. We adjusted the label alignment after analysis. Output checksums matched before and after this cosmetic change."
+        },
+        {
+          "id": "a5aa87cf81decd28184cea5ea03d8624",
+          "text": "We recorded 36 passes in the pilot carton test. We excluded four passes from the timing summary because they lacked an end event. The median elapsed time for the remaining 32 passes was 2.4 s. Logger builds 1.1 and 1.2 used different clock sources, so it remains unclear whether their timing measurements are comparable."
+        },
+        {
+          "id": "ee2686e6c5490ec59ae72ede6851581a",
+          "text": "In the pilot carton test, 4 of the 36 recorded passes lacked an end event. We excluded these passes from the timing summary. The median elapsed time for the remaining 32 passes was 2.4 s. Logger builds 1.1 and 1.2 used different clock sources, so it remains unclear whether times from the two builds are comparable."
+        }
+      ]
+    }
+  ],
+  "assignment_lock": "45f389a90843bac53215a06dfb2b80a2b01405628eb4ac2b4234b108f8489f39",
+  "study": "7dca2e2542435c870295c742d26c08142581ed113a775f9b1402abe38699e1a3"
+}

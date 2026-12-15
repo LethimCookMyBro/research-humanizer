@@ -1,7 +1,7 @@
 {
   "name": "research-humanizer",
-  "version": "2.5.0",
-  "description": "Full-paper research writing with ARS integration, source-bound humanizing, literature and metric checks, real figures, and Word preservation. English + Thai.",
+  "version": "3.0.0",
+  "description": "Draft and review research in English or Thai. Trace claims, recompute numbers, inspect figures, and check revisions locally. Optional ARS and Word workflows.",
   "author": {
     "name": "LethimCookMyBro"
   },

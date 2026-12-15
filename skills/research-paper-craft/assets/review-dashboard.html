@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-$integrity'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Review queue · Research Humanizer</title>
+<style>
+:root{font:16px/1.55 system-ui,"Segoe UI",Tahoma,sans-serif;--ink:#172c2a;--muted:#516663;--green:#17624e;--line:#d6e1db;color:var(--ink);background:#f9faf7}
+*{box-sizing:border-box}body,h1,h2,h3,p,ul{margin:0}a{color:var(--green);text-underline-offset:4px}
+main,header,footer{width:min(1120px,92%);margin:auto}header,nav,.title,.options,article,.counts,footer{display:flex;align-items:center;gap:16px}
+header,footer{justify-content:space-between;font-size:.9rem}header{padding:20px 0;border-bottom:1px solid var(--line)}
+.logo{font-size:1.05rem;letter-spacing:-.03em;font-weight:650}.mark{display:inline-block;vertical-align:middle;width:21px;height:22px;margin-right:10px;transform:skewY(-15deg);border-block:5px solid var(--green);background:linear-gradient(transparent 33%,var(--green) 33%,var(--green) 70%,transparent 70%)}
+small,.where,code,footer{color:var(--muted)}code,small,.tag{font-size:.78rem}small{display:block;margin-top:.45rem}
+button,select,input{color:var(--ink);background:white;border:1px solid #bbcbc3;border-radius:6px;padding:9px 14px;font:inherit;font-size:.9rem;min-height:42px}
+button,select,summary{cursor:pointer}button:hover,select:hover{border-color:var(--green)}:focus-visible{outline:3px solid #117696;outline-offset:3px}
+.title{justify-content:space-between;align-items:flex-start;margin:44px 0 32px}.title p{color:var(--muted);margin-top:.7rem}
+h1{font-family:Georgia,serif;font-size:clamp(2.5rem,5vw,3.6rem);font-weight:normal;letter-spacing:-.045em;line-height:1.16}
+:lang(th) h1{font-family:inherit;font-size:2.6rem;line-height:1.45}h2{font-size:1.05rem}h3{font-size:1.04rem;font-weight:630}
+.status{padding:9px 14px;color:var(--green);font-weight:650;text-align:right;border-right:4px solid currentColor;text-transform:capitalize}
+.status[data-status="blocked"],.status[data-status="incomplete"]{color:#972e21}.status small{font-weight:450;text-transform:none;margin:0}
+.counts{gap:8px;flex-wrap:wrap}.counts button{display:flex;align-items:center;justify-content:space-between;gap:24px;flex:1;padding:12px 15px}
+.counts button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}b{font-size:1.25rem;font-variant-numeric:tabular-nums}
+.critical{--tone:#982720;--tint:#ffe8e1}.major{--tone:#854706;--tint:#fceccc}.review{--tone:#255c77;--tint:#e1eff7}
+.minor{--tone:#64497a;--tint:#f2e9fc}.suggestion{--tone:#27614e;--tint:#e4f2e6}
+.tag{display:inline-block;padding:3px 10px;background:var(--tint);color:var(--tone);border-radius:4px;font-weight:600}
+.options{padding:22px 0;gap:10px}.options input{width:min(360px,50%)}.options output{font-size:.9rem;margin-left:auto;color:var(--muted)}
+article{display:grid;grid-template-columns:100px minmax(0,1fr) 196px;align-items:start;border-top:1px solid var(--line);padding:22px 0;overflow-wrap:anywhere}
+article[hidden],[hidden]{display:none}article p{font-size:.94rem}.where{font-size:.85rem;margin:4px 0 8px}.identity{text-align:right}
+.identity small{margin:0;text-transform:capitalize}.identity code{font-size:.75rem}
+details{border-top:1px solid var(--line);padding:16px 0}summary{font-weight:620}details p,ul{margin-top:10px;font-size:.92rem}
+li{margin-bottom:6px}#exports{display:flex;gap:16px;list-style:none;padding:0;flex-wrap:wrap}
+.scroll{overflow-x:auto;margin-top:15px}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:.91rem}th,td{padding:10px;border:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere;min-width:90px}
+th{font-weight:600;background:#edf3ee}td{background:white}tbody tr:hover td{background:#f0f6f1}
+#empty{padding:28px;background:#edf3ee;margin:0 0 16px}footer{padding:25px 0 40px;border-top:1px solid var(--line)}
+@media(max-width:780px){
+  article{grid-template-columns:1fr;gap:9px}article>div:first-child,.identity{display:flex;align-items:center;gap:10px;text-align:left;flex-wrap:wrap}
+  .identity small,small{margin:0}.title,.options,footer{flex-wrap:wrap}.status{text-align:left;border:0;border-left:4px solid;padding:4px 12px}
+  nav a{display:none}.counts{display:grid;grid-template-columns:1fr 1fr}.counts button{padding:7px 11px;gap:3px}
+  .options input{width:100%}.options select{max-width:55%}.options output{width:100%}header{gap:5px}.logo{font-size:.92rem}
+  .title{margin:25px 0}.title p{font-size:.9rem}.mark{width:16px;height:18px;margin-right:7px}#exports{overflow-wrap:anywhere}}
+@media print{nav,.options,.counts,footer{display:none}article{break-inside:avoid}body{background:white}}
+</style>
+</head>
+<body>
+<header><div class="logo"><span class="mark" aria-hidden="true"></span>Research Humanizer</div>
+<nav><a href="#coverage" data-th="ขอบเขต">Coverage</a><a href="review.md" download data-th="บันทึก Markdown">Save Markdown</a>
+<button id="lang" type="button" aria-label="Switch language / เปลี่ยนภาษา">ไทย</button></nav></header>
+<main>
+<div class="title">
+<div><h1 data-th="รายการตรวจทาน">Review queue</h1>
+<p>$demo<span data-th="ไฟล์ที่ตรวจ">Inputs</span>: $inputs · <span data-th="รายการที่ต้องแก้ก่อน">Priority items</span>: $blockers$jump</p></div>
+<div class="status" data-status="$status">$state<small data-th="ยังไม่ใช่การอนุมัติส่งตีพิมพ์">Not submission approval</small></div>
+</div>
+<div class="counts" role="group" aria-label="Severity" data-aria-th="ระดับความสำคัญ">$buttons</div>
+<div class="options">
+<input type="search" id="query" placeholder="Search findings or locations" aria-label="Search findings" data-aria-th="ค้นหาข้อสังเกต">
+<select id="lens" aria-label="Review lens" data-aria-th="มุมมองผู้ประเมิน"><option value="" data-th="ทุกมุมมอง">All review lenses</option>$lens</select>
+<button id="clear" type="button" data-th="ล้างตัวกรอง">Clear filters</button>
+<output id="visible" aria-live="polite">$count / $count</output>
+</div>
+<section aria-label="Findings" data-aria-th="ข้อสังเกต">$findings</section>
+<p id="empty" hidden data-th="ไม่มีรายการที่ตรงกับตัวกรอง ลองล้างตัวกรองหรือดูขอบเขตการตรวจ">No matches. Clear the filters or check the coverage below.</p>
+$evidence
+<details id="coverage" open><summary data-th="ขอบเขตการตรวจ">Coverage</summary>
+<p><strong data-th="เรียกใช้">Run</strong>: $checked</p><p><strong data-th="ยังไม่ได้ตรวจ">Not run</strong>: $skipped</p>
+<p data-th="ระบบตรวจเฉพาะข้อมูลและเงื่อนไขที่ระบุ ผู้เขียนยังต้องตรวจหลักฐานและหน้าที่จัดพิมพ์จริง">Rules inspect designated inputs only. Verify original evidence and rendered pages separately.</p></details>
+<details><summary data-th="คำถามที่ผู้เขียนควรทบทวน">Questions for the author</summary><ul>$questions</ul></details>
+<details open><summary data-th="ไฟล์รายงานส่วนตัว">Private files</summary><ul id="exports">$files</ul></details>
+</main>
+<footer><span data-th="เก็บรายงานไว้ในเครื่อง อาจมีข้อความจากงานที่ยังไม่ได้เผยแพร่">Keep this report local. It can contain unpublished material.</span><span>Research Humanizer · v$version</span></footer>
+<script>
+const get=id=>document.getElementById(id);
+const tabs=[...document.querySelectorAll('button[data-filter]')];
+const entries=[...document.querySelectorAll('article')];
+let level='all';
+function refresh(){
+  const q=get('query').value.trim().toLowerCase(),lens=get('lens').value;
+  let visible=0;
+  for(const row of entries){
+    row.hidden=(level!=='all'&&row.dataset.level!==level)||(lens&&row.dataset.lens!==lens)||!row.textContent.toLowerCase().includes(q);
+    if(!row.hidden)visible++;
+  }
+  for(const tab of tabs)tab.setAttribute('aria-pressed',String(tab.dataset.filter===level));
+  get('visible').textContent=visible+' / '+entries.length;
+  get('empty').hidden=visible!==0;
+}
+for(const tab of tabs)tab.addEventListener('click',()=>{level=tab.dataset.filter;refresh()});
+get('query').addEventListener('input',refresh);
+get('lens').addEventListener('change',refresh);
+get('clear').addEventListener('click',()=>{level='all';get('query').value='';get('lens').value='';refresh()});
+get('lang').addEventListener('click',()=>{
+  const th=document.documentElement.lang==='en';
+  document.documentElement.lang=th?'th':'en';
+  for(const node of document.querySelectorAll('[data-th]')){
+    if(!node.dataset.en)node.dataset.en=node.textContent;
+    node.textContent=th?node.dataset.th:node.dataset.en;
+  }
+  for(const node of document.querySelectorAll('[data-aria-th]')){
+    if(!node.dataset.ariaEn)node.dataset.ariaEn=node.getAttribute('aria-label');
+    node.setAttribute('aria-label',th?node.dataset.ariaTh:node.dataset.ariaEn);
+  }
+  get('lang').textContent=th?'EN':'ไทย';
+  get('query').placeholder=th?'ค้นหาข้อสังเกตหรือตำแหน่ง':'Search findings or locations';
+  refresh();
+});
+refresh();
+</script>
+</body>
+</html>

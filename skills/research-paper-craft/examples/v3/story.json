@@ -1,0 +1,34 @@
+{
+  "document": "paper",
+  "glossary": [
+    {
+      "term": "routing check",
+      "kind": "coined",
+      "definition": "compare the observed bin with the intended bin",
+      "acronym": "RC",
+      "avoid": ["route count"]
+    },
+    {"term": "latency", "kind": "standard"}
+  ],
+  "promises": [
+    {
+      "id": "routing",
+      "question": ["how often", "intended bin"],
+      "method": ["routing check"],
+      "support": ["success rate"],
+      "answer": ["success rate", "routing accuracy"]
+    },
+    {
+      "id": "time",
+      "question": ["how long it took"],
+      "method": ["timed each item"],
+      "support": ["mean latency"],
+      "answer": ["latency", "elapsed time"]
+    },
+    {
+      "id": "arrivals",
+      "question": ["late arrivals"],
+      "answer": ["role of late arrivals remains unknown"]
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+We utilized a sorting tray in order to route items.
+The success rate was 75% (3 of 4 items).
+The two software versions used different time sources.

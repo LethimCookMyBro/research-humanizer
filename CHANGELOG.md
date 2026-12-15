@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.0.0 Preview, 2026-12-15
+
+- Add an offline-first publication audit, ten review lenses, local HTML and Markdown reports, and [24 executable capabilities](skills/research-paper-craft/references/v3-guide.md). The five existing scripts are unchanged.
+- Check meaning and numbers across designated documents, track source dependencies and changed results, and distinguish harmless housekeeping from material or unresolved study deviations.
+- Recompute CSV results, compare restricted equation implementations, generate themed SVG charts, inspect PNG and SVG properties, and compare plotted evidence.
+- Check citation passages, contribution comparisons and supplied venue requirements. Public DOI lookup is separate and opt-in. Draft reviewer responses against actual changes.
+- Add [Humanizer 5 modes](skills/research-paper-craft/references/v3-writing.md), reverse outlines, definitions, approved voice samples, conservative compression and project-scoped preferences.
+- Include randomized comparison packets, the [synthetic model pilot](evals/v3-pilot/README.md), regression pairs and bilingual examples. No human evaluation or publication approval is implied.
+
 ## 2.5.0, 2026-12-14
 
 - Compare where evidence occurs in otherwise unchanged clauses. Review swaps in values, units, formulas, citations and qualifiers without flagging intact sentence moves. Recognize compact measurements, Thai-adjacent numbers and selected threshold operators.

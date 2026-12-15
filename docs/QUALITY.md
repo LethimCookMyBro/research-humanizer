@@ -1,5 +1,11 @@
 # Quality contract and gap closure
 
+## v3.0.0 · publication checks
+
+Start with the [24-capability index and schemas](../skills/research-paper-craft/references/v3-guide.md). The new runner composes bounded checks with the five pinned tools. Invalid configurations and input failures cannot grant clearance. Critical and major issues block the review queue; no numerical rejection probability or authorship verdict is produced. Inputs stay local by default, and public DOI lookup is explicit. Reports, samples and rule stores are private outputs.
+
+The regression pairs measure **which changes raise a flag**, not whether the rewrite is better. The [separate synthetic model pilot](../evals/v3-pilot/README.md) records blinded ratings and all matched outcomes, including ties and cases favoring the plain arm. Four cases cannot establish general quality. [Known limits](KNOWN_ISSUES.md) apply.
+
 Version 2.3.0 adds whole-paper drafting and ARS coordination to the 2.2.0 quality work. It does not claim every possible failure is eliminated.
 
 ## Whole-paper additions

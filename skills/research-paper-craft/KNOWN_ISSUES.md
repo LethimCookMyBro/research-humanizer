@@ -1,6 +1,17 @@
-# Known limits in 2.5.0 Preview
+# Known limits in 3.0.0 Preview
 
-## Manuscript checks
+## Publication audit
+
+- The v3 runner flags candidate conflicts on designated material, not all possible contradictions. Review negation, reference groups, pronouns, paraphrases, translation and cross-sentence argument by hand. Module coverage depends on the supplied scope. Unrun checks are not passes.
+- Arithmetic supports declared operations and units only. A restricted arithmetic expression or test vector cannot prove correspondence with deployed software. A valid path in an evidence graph is not proof of the transformation.
+- Verify log ownership, measurement changes, exclusions and disclosures independently. A recorded impact assessment is not verification. Do not omit a material deviation to shorten a paper.
+- The local copyeditor changes only four narrow kinds of wording. The 26 cues are heuristic. Author preferences are literal, opt-in review cues. Compression does not guarantee a page count. Preserve quotations and inspect every proposed change.
+- Plotted tables, supported SVG structures and PNG metrics cannot establish image provenance or decipher arbitrary charts. Check contrast, callouts and sizing in the final medium.
+- DOI metadata does not verify claim support. Novelty and venue outputs are limited to designated comparison material and rules. Confirm the current policy directly. PDF requires optional pypdf and is not OCR. Extracted text is not rendered layout.
+- A response draft or changed line is not proof that a reviewer request was answered. Ranking is not a rejection probability. The model pilot used four invented cases, not independent researchers or real papers.
+- Reports can contain sensitive excerpts and derived data. Keep them private, including the key for any ongoing blinded evaluation.
+
+## Earlier standalone manuscript checks
 
 - Placement checks compare recognizable tokens in otherwise matching clauses. A rewrite can change meaning without a flag. Line wrapping, ambiguous labels and repeated phrasing can affect matching. Verify the claim against the source.
 - A research question identifier may be required. The text checker offers a review prompt, not an instruction to remove it.

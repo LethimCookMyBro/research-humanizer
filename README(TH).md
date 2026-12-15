@@ -4,7 +4,7 @@
 
 **Clear research writing. Traceable claims. Real evidence.**
 
-[![Version](https://img.shields.io/badge/version-2.5.0-2563eb?style=flat-square)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-3.0.0-2563eb?style=flat-square)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-0f766e?style=flat-square)](LICENSE)
 [![Languages](https://img.shields.io/badge/guides-English%20%2B%20Thai-475569?style=flat-square)](skills/research-paper-craft/SKILL.md)
 [![Status](https://img.shields.io/badge/status-preview-b45309?style=flat-square)](docs/KNOWN_ISSUES.md)
@@ -14,9 +14,27 @@
 [Install](#install) · [Use](#use) · [Scope](#scope) · [Validation](#validation)
 
 
-**[เว็บไซต์โครงการ](https://research-humanizer.vercel.app/th/)** · [Release v2.5.0](https://github.com/LethimCookMyBro/research-humanizer/releases/tag/v2.5.0)
+**[เว็บไซต์โครงการ](https://research-humanizer.vercel.app/th/)** · [Release v3.0.0](https://github.com/LethimCookMyBro/research-humanizer/releases/tag/v3.0.0)
 
 </div>
+
+## v3.0.0 Preview · จากข้อมูลต้นทางถึงบทสรุป
+
+ลองตรวจทั้งงานด้วยคำสั่งเดียว ตัวอย่างมีข้อมูลผ่าน 3 จาก 4 ครั้ง แต่บทคัดย่อเขียนว่า 80% ระบบคำนวณใหม่ ชี้ตำแหน่งที่ไม่ตรงกัน และบอกว่าต้องตรวจรูปกับข้อความไหนซ้ำเมื่อเปลี่ยนวิธีวิเคราะห์
+
+[คู่มือทั้ง 24 ด้าน](skills/research-paper-craft/references/v3-guide.md) · [โหมดปรับสำนวน Humanizer 5](skills/research-paper-craft/references/v3-writing.md) · [บันทึกรุ่น](docs/releases/v3.0.0.md)
+
+```bash
+python -B skills/research-paper-craft/scripts/publication_audit.py --demo --report-dir review-demo
+python -B skills/research-paper-craft/scripts/publication_audit.py benchmark regression
+```
+
+เปิด `review-demo/index.html` ในเครื่อง เลือกภาษาไทยแล้วกรองปัญหาตามความสำคัญ ตัวอย่างตั้งใจให้มีจุดต้องแก้ ใช้ Python 3.10 ขึ้นไปและโฟลเดอร์ปลายทางใหม่ ไม่อ่านงานส่วนตัว ไม่เขียนทับต้นฉบับ
+
+ตรวจสมการ กราฟ แหล่งอ้างอิง เกณฑ์แหล่งตีพิมพ์และคำตอบผู้ประเมินได้จากไฟล์ที่ระบุเท่านั้น แยกบันทึกทั่วไปออกจากข้อจำกัดที่กระทบผล ออกแบบให้ใช้ได้หลายสาขา ไม่มีการคาดการณ์โอกาสตีพิมพ์
+
+<details>
+<summary>รุ่นก่อนหน้า</summary>
 
 **2.5.0 รุ่น Preview** ตรวจว่าตัวเลข หน่วย คำปฏิเสธ หรือแหล่งอ้างอิงย้ายไปอยู่ผิดกลุ่มหรือไม่ แม้ยอดรวมเท่าเดิม เตือนเมื่อพบป้ายคำถามวิจัยในเนื้อหา และตรวจเลขรูป ตาราง กับปลายทางของฟิลด์ใน Word ได้โดยไม่แก้ไฟล์ [ลองด้วยข้อมูลจำลอง](skills/research-paper-craft/README.md#synthetic-demo) · [รายละเอียดรุ่น](docs/releases/v2.5.0.md)
 
@@ -32,7 +50,7 @@
 
 **2.3.2** เพิ่มการตรวจจุด อัญประกาศ และอักขระแฝงตามบริบท ครอบคลุมกรณีที่หลุดทั้งเจ็ดข้อจากการตรวจเดิม โดยรักษาสูตรและไม่แก้ไฟล์อัตโนมัติ [สิ่งที่แก้](docs/releases/v2.3.2.md) · [ผลตรวจ](docs/VERIFICATION.md)
 
-
+</details>
 
 Skill สำหรับให้ AI ร่าง paper ทั้งฉบับใน Claude Code และ Codex ใช้คู่กับ `ars-full` ของ ARS เพื่อกำกับสำนวนวิจัยตั้งแต่ร่างแรก ผ่านการค้นงานอ้างอิง เลือก metric สร้างภาพ และตรวจไฟล์สุดท้าย ใช้ได้กับผู้วิจัยหลายคนและหลายสาขา พร้อมบริบทผู้เขียนแบบส่วนตัวเมื่อมี ยังใช้แก้ต้นฉบับหรือตรวจอย่างเดียวได้
 
@@ -187,7 +205,7 @@ codex plugin marketplace upgrade research-humanizer
 | ตัวตรวจทะเบียนภาพ | ภาพจริงหรือไม่ สิทธิ สถิติที่คำนวณซ้ำ หรือความสวยที่จัดแล้ว |
 | ตัวตรวจ DOCX | จำนวนหน้า Word จริงหรือรูปแบบที่มองเห็น |
 
-เครื่องมือตรวจในเครื่องและไม่เขียนทับต้นทาง [วิธีใช้และรูปแบบข้อมูล](docs/QUALITY.md) การไม่พบปัญหาไม่ใช่การอนุมัติส่งบทความ ปฏิบัติตามนโยบายเปิดเผย AI ของแหล่งตีพิมพ์ ไม่รับประกันการหลบ detector การรับตีพิมพ์ หรือจำนวนดาว
+ตรวจในเครื่องเป็นค่าเริ่มต้นและไม่เขียนทับต้นทาง เปิด `--lookup-dois` เฉพาะเมื่อต้องการส่งรหัส DOI สาธารณะไปยัง Crossref [วิธีใช้และรูปแบบข้อมูล](docs/QUALITY.md) การไม่พบปัญหาไม่ใช่การอนุมัติส่งบทความ ปฏิบัติตามนโยบายเปิดเผย AI ของแหล่งตีพิมพ์ ไม่รับประกันการหลบ detector การรับตีพิมพ์ หรือจำนวนดาว
 
 ## ร่วมพัฒนา
 

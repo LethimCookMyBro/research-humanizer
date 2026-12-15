@@ -1,0 +1,7 @@
+{
+  "id": "batch",
+  "kind": "prefer",
+  "term": "batch group",
+  "replacement": "batch",
+  "reason": "Use the same name for the grouping variable in captions and text."
+}

@@ -1,0 +1,8 @@
+Synthetic conference guidelines. Not a real venue.
+Research track
+Topics include sorting and queues.
+Main track papers must be anonymous.
+Format: PDF.
+Maximum length: 6 pages.
+Disclosures: Funding.
+Required sections: Introduction.

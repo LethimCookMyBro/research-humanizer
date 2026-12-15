@@ -1,0 +1,4 @@
+Synthetic run log
+Two software builds used different time sources.
+A label alignment fix affected only the exported title, not data acquisition.
+A replay of the same input returned identical numeric checksums after the label fix.

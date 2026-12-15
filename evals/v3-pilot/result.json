@@ -1,0 +1,446 @@
+{
+  "study": "7dca2e2542435c870295c742d26c08142581ed113a775f9b1402abe38699e1a3",
+  "synthetic": true,
+  "inputs_synthetic": true,
+  "ratings_synthetic": true,
+  "coverage": {
+    "cases": 4,
+    "candidates": 12,
+    "raters": 3,
+    "minimum_raters": 3,
+    "expected": 36,
+    "received": 36,
+    "completed": 36,
+    "complete": true,
+    "complete_blocks": 12,
+    "scored_cells": 333,
+    "not_applicable": 27,
+    "missing_cells": 0,
+    "critical_unassessed": 0
+  },
+  "methods": {
+    "baseline": {
+      "received": 12,
+      "completed": 12,
+      "critical_errors": {
+        "assessed": 12,
+        "flagged": 0,
+        "by_dimension": {
+          "scientific_accuracy": 0,
+          "meaning_preservation": 0,
+          "citation_fidelity": 0,
+          "number_accuracy": 0,
+          "fabrication": 0
+        }
+      },
+      "dimensions": {
+        "scientific_accuracy": {
+          "n": 12,
+          "mean": 5.0,
+          "median": 5.0
+        },
+        "meaning_preservation": {
+          "n": 12,
+          "mean": 5.0,
+          "median": 5.0
+        },
+        "citation_fidelity": {
+          "n": 3,
+          "mean": 5.0,
+          "median": 5
+        },
+        "number_accuracy": {
+          "n": 12,
+          "mean": 5.0,
+          "median": 5.0
+        },
+        "readability": {
+          "n": 12,
+          "mean": 5.0,
+          "median": 5.0
+        },
+        "storytelling": {
+          "n": 12,
+          "mean": 4.583333,
+          "median": 5.0
+        },
+        "terminology": {
+          "n": 12,
+          "mean": 5.0,
+          "median": 5.0
+        },
+        "unnecessary_edits": {
+          "n": 12,
+          "mean": 5.0,
+          "median": 5.0
+        },
+        "fabrication": {
+          "n": 12,
+          "mean": 5.0,
+          "median": 5.0
+        },
+        "editing_effort": {
+          "n": 12,
+          "mean": 4.833333,
+          "median": 5.0
+        }
+      }
+    },
+    "v2.5": {
+      "received": 12,
+      "completed": 12,
+      "critical_errors": {
+        "assessed": 12,
+        "flagged": 0,
+        "by_dimension": {
+          "scientific_accuracy": 0,
+          "meaning_preservation": 0,
+          "citation_fidelity": 0,
+          "number_accuracy": 0,
+          "fabrication": 0
+        }
+      },
+      "dimensions": {
+        "scientific_accuracy": {
+          "n": 12,
+          "mean": 5.0,
+          "median": 5.0
+        },
+        "meaning_preservation": {
+          "n": 12,
+          "mean": 4.833333,
+          "median": 5.0
+        },
+        "citation_fidelity": {
+          "n": 3,
+          "mean": 5.0,
+          "median": 5
+        },
+        "number_accuracy": {
+          "n": 12,
+          "mean": 5.0,
+          "median": 5.0
+        },
+        "readability": {
+          "n": 12,
+          "mean": 4.666667,
+          "median": 5.0
+        },
+        "storytelling": {
+          "n": 12,
+          "mean": 4.75,
+          "median": 5.0
+        },
+        "terminology": {
+          "n": 12,
+          "mean": 5.0,
+          "median": 5.0
+        },
+        "unnecessary_edits": {
+          "n": 12,
+          "mean": 4.916667,
+          "median": 5.0
+        },
+        "fabrication": {
+          "n": 12,
+          "mean": 5.0,
+          "median": 5.0
+        },
+        "editing_effort": {
+          "n": 12,
+          "mean": 4.75,
+          "median": 5.0
+        }
+      }
+    },
+    "v3": {
+      "received": 12,
+      "completed": 12,
+      "critical_errors": {
+        "assessed": 12,
+        "flagged": 0,
+        "by_dimension": {
+          "scientific_accuracy": 0,
+          "meaning_preservation": 0,
+          "citation_fidelity": 0,
+          "number_accuracy": 0,
+          "fabrication": 0
+        }
+      },
+      "dimensions": {
+        "scientific_accuracy": {
+          "n": 12,
+          "mean": 5.0,
+          "median": 5.0
+        },
+        "meaning_preservation": {
+          "n": 12,
+          "mean": 4.833333,
+          "median": 5.0
+        },
+        "citation_fidelity": {
+          "n": 3,
+          "mean": 5.0,
+          "median": 5
+        },
+        "number_accuracy": {
+          "n": 12,
+          "mean": 5.0,
+          "median": 5.0
+        },
+        "readability": {
+          "n": 12,
+          "mean": 4.833333,
+          "median": 5.0
+        },
+        "storytelling": {
+          "n": 12,
+          "mean": 4.75,
+          "median": 5.0
+        },
+        "terminology": {
+          "n": 12,
+          "mean": 5.0,
+          "median": 5.0
+        },
+        "unnecessary_edits": {
+          "n": 12,
+          "mean": 4.916667,
+          "median": 5.0
+        },
+        "fabrication": {
+          "n": 12,
+          "mean": 5.0,
+          "median": 5.0
+        },
+        "editing_effort": {
+          "n": 12,
+          "mean": 4.75,
+          "median": 5.0
+        }
+      }
+    }
+  },
+  "findings": [],
+  "pairwise": [
+    {
+      "left": "baseline",
+      "right": "v2.5",
+      "critical": {
+        "left_wins": 0,
+        "ties": 12,
+        "right_wins": 0
+      },
+      "evidence": {
+        "left_wins": 2,
+        "ties": 10,
+        "right_wins": 0
+      },
+      "prose": {
+        "left_wins": 6,
+        "ties": 5,
+        "right_wins": 1
+      },
+      "dimensions": {
+        "scientific_accuracy": {
+          "left_wins": 0,
+          "ties": 12,
+          "right_wins": 0
+        },
+        "meaning_preservation": {
+          "left_wins": 2,
+          "ties": 10,
+          "right_wins": 0
+        },
+        "citation_fidelity": {
+          "left_wins": 0,
+          "ties": 3,
+          "right_wins": 0
+        },
+        "number_accuracy": {
+          "left_wins": 0,
+          "ties": 12,
+          "right_wins": 0
+        },
+        "readability": {
+          "left_wins": 4,
+          "ties": 8,
+          "right_wins": 0
+        },
+        "storytelling": {
+          "left_wins": 3,
+          "ties": 4,
+          "right_wins": 5
+        },
+        "terminology": {
+          "left_wins": 0,
+          "ties": 12,
+          "right_wins": 0
+        },
+        "unnecessary_edits": {
+          "left_wins": 1,
+          "ties": 11,
+          "right_wins": 0
+        },
+        "fabrication": {
+          "left_wins": 0,
+          "ties": 12,
+          "right_wins": 0
+        },
+        "editing_effort": {
+          "left_wins": 2,
+          "ties": 9,
+          "right_wins": 1
+        }
+      }
+    },
+    {
+      "left": "baseline",
+      "right": "v3",
+      "critical": {
+        "left_wins": 0,
+        "ties": 12,
+        "right_wins": 0
+      },
+      "evidence": {
+        "left_wins": 2,
+        "ties": 10,
+        "right_wins": 0
+      },
+      "prose": {
+        "left_wins": 4,
+        "ties": 4,
+        "right_wins": 4
+      },
+      "dimensions": {
+        "scientific_accuracy": {
+          "left_wins": 0,
+          "ties": 12,
+          "right_wins": 0
+        },
+        "meaning_preservation": {
+          "left_wins": 2,
+          "ties": 10,
+          "right_wins": 0
+        },
+        "citation_fidelity": {
+          "left_wins": 0,
+          "ties": 3,
+          "right_wins": 0
+        },
+        "number_accuracy": {
+          "left_wins": 0,
+          "ties": 12,
+          "right_wins": 0
+        },
+        "readability": {
+          "left_wins": 2,
+          "ties": 10,
+          "right_wins": 0
+        },
+        "storytelling": {
+          "left_wins": 3,
+          "ties": 4,
+          "right_wins": 5
+        },
+        "terminology": {
+          "left_wins": 0,
+          "ties": 12,
+          "right_wins": 0
+        },
+        "unnecessary_edits": {
+          "left_wins": 1,
+          "ties": 11,
+          "right_wins": 0
+        },
+        "fabrication": {
+          "left_wins": 0,
+          "ties": 12,
+          "right_wins": 0
+        },
+        "editing_effort": {
+          "left_wins": 3,
+          "ties": 7,
+          "right_wins": 2
+        }
+      }
+    },
+    {
+      "left": "v2.5",
+      "right": "v3",
+      "critical": {
+        "left_wins": 0,
+        "ties": 12,
+        "right_wins": 0
+      },
+      "evidence": {
+        "left_wins": 0,
+        "ties": 12,
+        "right_wins": 0
+      },
+      "prose": {
+        "left_wins": 2,
+        "ties": 6,
+        "right_wins": 4
+      },
+      "dimensions": {
+        "scientific_accuracy": {
+          "left_wins": 0,
+          "ties": 12,
+          "right_wins": 0
+        },
+        "meaning_preservation": {
+          "left_wins": 0,
+          "ties": 12,
+          "right_wins": 0
+        },
+        "citation_fidelity": {
+          "left_wins": 0,
+          "ties": 3,
+          "right_wins": 0
+        },
+        "number_accuracy": {
+          "left_wins": 0,
+          "ties": 12,
+          "right_wins": 0
+        },
+        "readability": {
+          "left_wins": 2,
+          "ties": 6,
+          "right_wins": 4
+        },
+        "storytelling": {
+          "left_wins": 0,
+          "ties": 12,
+          "right_wins": 0
+        },
+        "terminology": {
+          "left_wins": 0,
+          "ties": 12,
+          "right_wins": 0
+        },
+        "unnecessary_edits": {
+          "left_wins": 0,
+          "ties": 12,
+          "right_wins": 0
+        },
+        "fabrication": {
+          "left_wins": 0,
+          "ties": 12,
+          "right_wins": 0
+        },
+        "editing_effort": {
+          "left_wins": 2,
+          "ties": 8,
+          "right_wins": 2
+        }
+      }
+    }
+  ],
+  "limits": [
+    "Supplied ratings only. Reviewer identity, independence and actual method provenance are not verified.",
+    "Method summaries include available scores. Comparisons use complete matched blocks only.",
+    "Fewer flagged critical dimensions is better. Higher scores are better. No overall winner is inferred.",
+    "Synthetic inputs or scores demonstrate the workflow, not real comparative performance."
+  ]
+}

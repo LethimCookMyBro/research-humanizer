@@ -1,0 +1,58 @@
+"""v3 package and provenance contracts, not claims about human editing quality."""
+
+from pathlib import Path
+import hashlib
+import re
+import sys
+import unittest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'skills/research-paper-craft/scripts'))
+from rh3 import benchmark, pipeline
+from rh3.core import load_json
+from rh3.humanize import inspect_style
+
+ROOT = Path(__file__).resolve().parents[1]
+S = ROOT / 'skills/research-paper-craft'
+
+
+class PublicationReleaseTests(unittest.TestCase):
+    def test_artifact_and_tool_versions_agree(self):
+        self.assertEqual((ROOT / 'VERSION').read_text().strip(), pipeline.VERSION)
+        self.assertIn(
+            'publication_audit.py', (ROOT / 'commands/publication-audit.md').read_text(encoding='utf-8')
+        )
+        self.assertIn('v3-guide.md', (S / 'SKILL.md').read_text(encoding='utf-8'))
+
+    def test_all_24_workflows_are_addressable(self):
+        guide = (S / 'references/v3-guide.md').read_text(encoding='utf-8')
+        self.assertEqual([int(x) for x in re.findall(r'^\| (\d+) \|', guide, re.M)], list(range(1, 25)))
+        for name in ('writing', 'visual', 'story', 'voice', 'quant', 'literature', 'benchmark'):
+            self.assertIn(f'v3-{name}.md', guide)
+
+    def test_v5_notices_and_historical_source_retained(self):
+        pin = load_json((S / 'provenance/humanizer-v5.json').read_bytes())
+        self.assertEqual(pin['tag'], 'v5.0.0')
+        self.assertEqual(pin['commit'], 'a7d8ee075f06e624024beac0d4485b179a5e16ab')
+        for base in (S, ROOT):
+            self.assertEqual(
+                hashlib.sha256((base / 'licenses/humanizer-MIT.txt').read_bytes()).hexdigest(),
+                pin['license_sha256'],
+            )
+            notice = (base / 'THIRD_PARTY_NOTICES.md').read_text(encoding='utf-8')
+            for term in (pin['commit'], 'v4.0.0', 'v5.0.0'):
+                self.assertIn(term, notice)
+        self.assertTrue((S / pin['implementation']).is_file())
+        self.assertTrue((S / pin['guide']).is_file())
+        self.assertTrue((S / 'provenance/humanizer-original.md').is_file())
+        self.assertTrue(inspect_style('We utilized this method.'))
+
+    def test_blinded_model_pilot_aggregation_replays_exactly(self):
+        def read(name):
+            return load_json((ROOT / f'evals/v3-pilot/{name}.json').read_bytes())
+
+        report = benchmark.score(read('blind'), read('assignment'), read('ratings'))
+        self.assertEqual(report, read('result'))
+        self.assertTrue(report['synthetic'])
+        self.assertEqual(report['study'], '7dca2e2542435c870295c742d26c08142581ed113a775f9b1402abe38699e1a3')
+        self.assertEqual(report['coverage']['completed'], 36)
+        self.assertEqual(report['coverage']['missing_cells'], 0)

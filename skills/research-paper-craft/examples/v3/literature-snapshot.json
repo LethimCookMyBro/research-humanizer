@@ -1,0 +1,10 @@
+{
+  "status": "ok",
+  "message-type": "work",
+  "message": {
+    "DOI": "10.0000/sorting-demo",
+    "title": ["Sorting in large batches"],
+    "issued": {"date-parts": [[2024]]},
+    "author": [{"family": "Placeholder"}]
+  }
+}

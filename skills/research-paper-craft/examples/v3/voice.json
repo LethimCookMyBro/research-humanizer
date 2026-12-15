@@ -1,0 +1,20 @@
+{
+  "document": "paper",
+  "voice": {
+    "scope": {"project": "sorting", "author": "demo", "language": "en"},
+    "samples": [
+      {
+        "path": "voice-sample.txt",
+        "approved": true,
+        "scope": {"project": "sorting", "author": "demo", "language": "en"},
+        "sha256": "47b3a08af3e5b4b62a57c0da60d1826e4b0bdbdf440bd6b152b0114cc66b04f2"
+      }
+    ],
+    "terms": ["routing check"]
+  },
+  "compression": {
+    "target_words": 150,
+    "protected_terms": ["late arrivals"],
+    "emit_candidate": true
+  }
+}
