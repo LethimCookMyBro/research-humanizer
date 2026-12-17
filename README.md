@@ -89,7 +89,7 @@ For a standalone installation, copy the complete `skills/research-paper-craft` f
 
 </details>
 
-Commands follow the [Claude plugin guide](https://code.claude.com/docs/en/discover-plugins) and [Codex CLI reference](https://learn.chatgpt.com/docs/cli/reference). Live host installation remains unverified in the development environment.
+Commands follow the [Claude plugin guide](https://code.claude.com/docs/en/discover-plugins) and [Codex CLI reference](https://learn.chatgpt.com/docs/cli/reference).
 
 <a id="use"></a>
 ## Use
