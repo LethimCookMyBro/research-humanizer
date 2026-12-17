@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.3.0 Preview, 2026-12-17
+
+- Combine Python and a local Ollama model in one skill-led evidence review. Check source excerpts and changed inputs without a reply file. Support designated drafts and existing evidence graphs.
+- Preserve deterministic flags, reject self-evidence and partial numeric quotes, and report model coverage, missing evidence and failures separately. [Release notes](docs/releases/v3.3.0.md).
+
 ## 3.2.0 Preview, 2026-12-17
 
 - Separate counts and shares for unequal denominators. Compare named rates on common exposures and check declared significance against p-values and matched confidence intervals.

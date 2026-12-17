@@ -4,6 +4,8 @@ description: Draft a full paper with ARS and the Research Humanizer research-wri
 disable-model-invocation: true
 ---
 
+Apply the skill’s automatic evidence review to the designated draft and final candidate. Follow references/v3-model-review.md and use --auto-review. Keep incomplete evidence visible and handle the exchange yourself without asking the researcher to move JSON.
+
 Load `research-humanizer:research-paper-craft` through the host Skill tool first, with the user's request and explicit `full-paper` mode. Read its full-paper, literature and ARS integration modules in one language. Resolve these files from this plugin's installed root, not the user's working directory. If a required file cannot be loaded, report the failure instead of substituting this summary.
 
 Then discover the installed ARS entry. The inspected Claude entry is `academic-research-skills:academic-pipeline`. Read and invoke the actual available entry with the user's full-paper request and the Research Humanizer handoff. Do not invoke ars-full as a Skill because the inspected ars-full command disables model invocation and forwards to this pipeline. Do not invent a mode called full for the orchestrator. Select full drafting for its academic-paper WRITE phase according to the installed instructions.

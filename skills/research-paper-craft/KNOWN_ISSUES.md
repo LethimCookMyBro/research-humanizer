@@ -1,6 +1,8 @@
-# Known limits in 3.2.0 Preview
+# Known limits in 3.3.0 Preview
 
 ## Publication audit
+
+- Automatic model review requires an approved local Ollama service and installed GGUF model. It processes up to 100 designated claims or eligible prose lines per invocation, 6,000 encoded input bytes per call. Missing evidence and failed checks remain incomplete. Model quotes are checked for literal presence, not truth. Human review is required. The skill is host-led, not a background hook.
 
 - Count and share comparisons require recognized parallel results in two conditions. A p-value cue does not establish effect size or practical importance. Imported model reviews are advisory, not proof or authentication of the reviewer. An empty comparison list means unchecked. Verify subject identity and the intended participant aggregation independently.
 

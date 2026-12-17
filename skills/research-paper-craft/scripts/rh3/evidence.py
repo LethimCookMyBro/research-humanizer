@@ -99,7 +99,12 @@ def _model_review(request, nodes, ancestors, valid_sources, snapshot, lines, doc
     targets = {'claim', 'abstract', 'conclusion', 'discussion', 'slide', 'response'}
     claims, sources, missing = {}, {}, []
     invalid = {a['location'] for a in alerts if a['severity'] == 'critical'}
-    documents = {key: sha(doc.text.encode('utf-8')) for key, doc in docs.items()}
+
+    def digest_text(text):
+        return sha(text.strip().replace('\r\n', '\n').encode('utf-8'))
+
+    documents = {key: digest_text(doc.text) for key, doc in docs.items()}
+    previous = {key: digest_text(doc.before) for key, doc in docs.items() if doc.before is not None}
 
     def anchor(node):
         return documents[node['document']], node['line']
@@ -118,6 +123,7 @@ def _model_review(request, nodes, ancestors, valid_sources, snapshot, lines, doc
             or invalid.intersection([key, *ancestors[key]])
             or any('document' not in nodes[k] for k in [key, *refs])
             or any(anchor(node) == anchor(nodes[k]) for k in refs)
+            or any(previous.get(node['document']) == documents[nodes[k]['document']] for k in refs)
         ):
             missing.append(key)
             continue

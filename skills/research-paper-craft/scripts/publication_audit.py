@@ -26,6 +26,15 @@ def parser():
     audit.add_argument('--before', type=Path, help='earlier document in the same project (single-file mode)')
     audit.add_argument('--report-dir', type=Path, help='new private output directory; never overwrites')
     audit.add_argument('--json', action='store_true', help='print a structured report')
+    audit.add_argument('--auto-review', action='store_true', help='combine Python checks with local Ollama')
+    audit.add_argument('--local-model', help='installed local model for --auto-review (default qwen3:8b)')
+    audit.add_argument(
+        '--evidence-source',
+        action='append',
+        type=Path,
+        default=[],
+        help='designated source excerpt alongside the draft; repeat for more',
+    )
     audit.add_argument(
         '--fail-on-findings', action='store_true', help='return 1 on any flag (2 on incomplete)'
     )
@@ -79,7 +88,9 @@ def _relative(path, files):
 
 
 def _audit(args):
-    if args.demo and (args.lookup_dois or args.before):
+    if (args.local_model is not None or args.evidence_source) and not args.auto_review:
+        raise ValueError('local model and evidence source options require --auto-review')
+    if args.demo and (args.lookup_dois or args.before or args.auto_review):
         raise ValueError('demo is fixed and offline')
     source = DEMO / 'project.json' if args.demo else args.source
     files = Files(source.parent)
@@ -92,7 +103,9 @@ def _audit(args):
         if args.before:
             doc['before'] = _relative(args.before, files)
         spec = dict(schema_version=1, documents=[doc])
-    report, renders = pipeline.run(spec, files, online=args.lookup_dois)
+    model = (args.local_model or 'qwen3:8b') if args.auto_review else None
+    sources = [_relative(path, files) for path in args.evidence_source]
+    report, renders = pipeline.run(spec, files, online=args.lookup_dois, auto_model=model, sources=sources)
     report['demo'] = args.demo
     if args.report_dir:
         reports.dossier(args.report_dir, report, renders)
@@ -101,6 +114,13 @@ def _audit(args):
     else:
         results = report['findings']
         print(f'Research Humanizer {pipeline.VERSION} | {report["status"]} | {len(results)} flags')
+        if model:
+            summary = report['modules']['evidence']['model_review']
+            print(
+                f"Local model {model}: {summary['status']} ({len(summary['reviews'])}/{summary['eligible']})"
+            )
+            for row in summary['reviews']:
+                print(f"{row['location']} [{row['verdict']}] {row['source_location']}: {row['reason']}")
         print(' · '.join(f'{name}: {count}' for name, count in report['risk']['counts'].items()))
         for row in results[:12]:
             print(f'{row["id"]} {row["code"]} ({row["location"]}): {row["action"]}')

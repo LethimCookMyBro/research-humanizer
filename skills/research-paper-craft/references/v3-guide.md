@@ -1,5 +1,7 @@
 # Publication audit · คู่มือตรวจงานก่อนส่ง
 
+For every skill-led audit use [automatic local evidence review](v3-model-review.md) with --auto-review. Plain CLI invocations and the synthetic --demo below stay offline by default. No manual JSON exchange is needed.
+
 Use explicit paths only. Never search a private folder for a manuscript or upload it. Run with Python 3.10+ from the installed `research-paper-craft` directory. The examples are synthetic. The five earlier scripts remain independent and unchanged.
 
 ระบุไฟล์ที่อนุญาตเท่านั้น ไม่ค้นโฟลเดอร์ส่วนตัวเอง เลือกโหมดตามที่ผู้ใช้ขอ งานปรับสำนวนอย่างเดียวไม่ต้องตรวจทั้งโครงการ ตัวอย่างทั้งหมดเป็นข้อมูลจำลอง

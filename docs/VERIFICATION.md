@@ -1,5 +1,11 @@
 # Verification record
 
+## v3.3.0 Preview, 17 December 2026
+
+The automatic path ran against local Ollama 0.40.22 and qwen3:8b, not a mocked response. The four synthetic graph claims produced supported, insufficient, contradicted and overclaim in that order. A separate Thai draft changed 7 to 9 and [1] to [2]. The local model flagged a contradiction and the Python revision checks caught both changes. No evidence produced insufficient, and an absent model left Python findings available with incomplete status. The script made no changes to the draft or evidence.
+
+Run the [one-command check](../skills/research-paper-craft/references/v3-model-review.md) with the installed model. CI uses deterministic transport doubles, not downloaded weights or a live service. This does not establish runtime loading in every host or universal reviewer accuracy.
+
 ## v3.2.0 Preview, 17 December 2026
 
 - The synthetic matrix checked 888 English and Thai statements about counts and proportions with unequal denominators (592 reversed or false ties, 296 consistent), 588 significance cases varying alpha and p-value bounds, and 48 difference/ratio interval cases. Expected outcomes matched in all 1,524 variants. This is targeted regression coverage, not independent accuracy across disciplines.

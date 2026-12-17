@@ -2,7 +2,7 @@
 name: research-paper-craft
 description: Draft, humanize or audit Thai and English research papers. Use with ars-full, publication checks, reviewer replies, evidence, figures, equations, venues and Word DOCX.
 metadata:
-  version: "3.2.0"
+  version: "3.3.0"
   languages: "th,en"
 ---
 
@@ -68,7 +68,7 @@ Choose one language, not both translations. Manuscript language follows the brie
 
 ## Work and deliver
 
-For scientific audits load research reasoning. Pair [publication_audit.py](references/v3-guide.md) with [host LLM evidence review](references/v3-model-review.md). Check each claim against authorized excerpts, import verdicts, retain Python flags. Keep network lookup opt-in. Verify reviewer replies against actual changes. Check gap, methods, evidence and contribution. Scientific changes require researcher approval.
+Every invocation: follow [automatic evidence review](references/v3-model-review.md). Run [publication_audit.py](references/v3-guide.md) with `--auto-review` on authorized material. Handle handoffs yourself. Retain Python flags. Keep network lookup opt-in. For scientific audits load research reasoning. Verify reviewer replies against actual changes. Scientific changes require researcher approval.
 
 Draft evidence-bearing sections before summaries. Check anonymity across content, metadata, headers, footers, comments, revisions, assets, links and supplements. Verify pagination and every final page in Microsoft Word. Other renderers are provisional. Inspect compiled LaTeX directly.
 

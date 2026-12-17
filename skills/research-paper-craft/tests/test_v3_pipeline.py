@@ -14,6 +14,13 @@ DEMO = ROOT / 'examples/v3'
 
 
 class PipelineTests(unittest.TestCase):
+    def test_model_requires_explicit_cli_and_scoped_source(self):
+        self.execute('--demo', '--auto-review', status=2)
+        self.execute(self.draft, '--evidence-source', self.draft, status=2)
+        self.execute(self.draft, '--local-model', 'qwen3:8b', status=2)
+        self.execute(self.draft, '--auto-review', '--evidence-source', self.draft, status=2)
+        self.execute(self.draft, '--auto-review', '--evidence-source', SCRIPT, status=2)
+
     def test_model_review_binds_claim_and_source_without_overriding_local_checks(self):
         source = 'Six observations in one sample [1].'
         claim = 'All 10 studies establish a causal effect [2].'
@@ -148,7 +155,7 @@ class PipelineTests(unittest.TestCase):
         before = set(self.tmp.iterdir())
         report = json.loads(self.execute('--demo', '--json').stdout)
         self.assertEqual(before, set(self.tmp.iterdir()))
-        self.assertEqual(report['version'], '3.2.0')
+        self.assertEqual(report['version'], '3.3.0')
         self.assertEqual(len(report['reviewers']), 10)
         self.assertEqual(report['status'], 'blocked')
         self.assertFalse(report['ready_to_submit'])
