@@ -6,6 +6,7 @@ from collections import defaultdict
 import re
 
 from rh3.core import finding, ident, index, integer, obj, rows, sha, string, strings
+from rh3.literature_text import contains
 
 ASPECTS = ('protocol', 'sample', 'measurement', 'analysis', 'reproduction')
 KINDS = {
@@ -22,7 +23,7 @@ KINDS = {
 PREFIX = r'(?:v(?:er(?:sions?)?\.?)?|builds?|รุ่น|เวอร์ชัน|เวอร์ชั่น)\s*'
 RELEASE = r'\d+(?:\.\d+){0,5}(?:-[a-z0-9]+(?:\.[a-z0-9]+)*)?(?![\w-]|\.\d)'
 VERSION = re.compile(
-    r'(?<![A-Za-z0-9._-])(?P<tool>[A-Za-z][A-Za-z0-9_.+-]{0,50})\s+' + PREFIX + '(?P<num>' + RELEASE + ')',
+    r'(?<![A-Za-z0-9.+_-])(?P<tool>[A-Za-z][A-Za-z0-9_.+-]{0,50})\s+' + PREFIX + '(?P<num>' + RELEASE + ')',
     re.I,
 )
 NEXT_VERSION = re.compile(
@@ -45,7 +46,7 @@ def _series(line, match):
 
 def _bound_versions(tool, lines):
     start = re.compile(
-        r'(?<!\w)' + re.escape(tool) + r'\s+(?:' + PREFIX + r')?(?P<num>' + RELEASE + ')', re.I
+        r'(?<![\w.+-])' + re.escape(tool) + r'\s+(?:' + PREFIX + r')?(?P<num>' + RELEASE + ')', re.I
     )
     return {v for line in lines for m in start.finditer(line) for v in _series(line, m)}
 
@@ -72,7 +73,7 @@ def _evidence(items, read_bytes):
         lines = data.decode('utf-8-sig').splitlines()
         n = integer(ref.get('line'), 'evidence.line')
         excerpt = string(ref.get('contains'), 'evidence.contains')
-        if n <= len(lines) and len(re.findall(r'\w', excerpt)) >= 3 and excerpt in lines[n - 1]:
+        if n <= len(lines) and len(re.findall(r'\w', excerpt)) >= 3 and contains(lines[n - 1], excerpt):
             matched.append(lines[n - 1])
             digests.append(sha(data))
     return matched, digests
@@ -84,7 +85,7 @@ def _reported(ref, docs):
     n = integer(ref.get('line'), 'reported.line')
     excerpt = string(ref.get('contains'), 'reported.contains')
     lines = docs[key].text.splitlines() if key in docs else []
-    if n <= len(lines) and len(re.findall(r'\w', excerpt)) >= 3 and excerpt in lines[n - 1]:
+    if n <= len(lines) and len(re.findall(r'\w', excerpt)) >= 3 and contains(lines[n - 1], excerpt):
         return docs[key].locate(n)
     return None
 

@@ -9,6 +9,7 @@ import re
 from statistics import median
 
 from rh3.core import finding, ident, integer, obj, rows, sha, string, strings
+from rh3.humanize import prose_lines
 from rh3.semantics import END, compare, signature
 
 _PLAIN = {'.md', '.markdown', '.txt'}
@@ -347,8 +348,9 @@ def _protected(text, terms):
 
 
 def _edits(doc, language, terms):
+    eligible = {no for no, _ in prose_lines(doc.text)}
     for block, locked in _paragraphs(doc.text):
-        if locked or any(line.startswith(('    ', '\t')) for _, _, line in block):
+        if locked or any(n not in eligible for n, _, _ in block):
             continue
         if _protected(' '.join(line for _, _, line in block), terms):
             continue

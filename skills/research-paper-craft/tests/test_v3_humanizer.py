@@ -7,6 +7,77 @@ from rh3.humanize import edit, inspect_style
 
 
 class HumanizerTests(unittest.TestCase):
+    def test_academic_checks_give_line_specific_advice_not_automatic_edits(self):
+        for code, sentence in (
+            ('PROOF', 'Our results prove that the system works.'),
+            ('PROOF', 'ผลการทดลองพิสูจน์ว่าระบบนี้ได้ผล'),
+            ('MAGNITUDE', 'Our method substantially outperforms the baseline.'),
+            ('NOVELTY', 'This is the first-ever study of virtual maps.'),
+            ('CITATIONS', 'Similar work [1][2][3][4].'),
+        ):
+            with self.subTest(code=code, sentence=sentence):
+                text = 'We recorded each attempt.\n' + sentence
+                result = edit(text, 'review')
+                self.assertIn('prose:line 2: ACADEMIC_' + code, result['output'])
+                self.assertEqual(edit(text)['output'], text)
+                self.assertFalse(result['changed_lines'])
+
+    def test_no_academic_warning_for_defensible_phrasing(self):
+        for text in (
+            'We prove the following theorem by induction.',
+            'These results suggest a possible effect.',
+            'Our method substantially outperforms the baseline by 3 points.',
+            'We do not claim that the results prove the hypothesis.',
+            'Aim 1: We will develop a model to test whether noise predicts delay.',
+            'The sample was collected in May.',
+            'The vector is $v = [1,2,3,4]$.',
+            'ผลการทดลองบ่งชี้ว่าความล่าช้าอาจลดลง',
+            '> Our results prove this.',
+            '## References\nOur results prove this.',
+            '```\nOur results prove this.\n```',
+        ):
+            with self.subTest(text=text):
+                self.assertNotIn('ACADEMIC_', edit(text, 'review', genre='proposal')['output'])
+
+    def test_proxy_is_not_an_outcome(self):
+        for before, after in (
+            ('Users opened the video.', 'Users preferred the video.'),
+            ('ผู้เข้าร่วมเปิดวิดีโอ', 'ผู้เข้าร่วมชอบวิดีโอ'),
+        ):
+            self.assertIn('INFERENCE_CHANGED', edit(before, 'review', candidate=after)['output'])
+            self.assertNotIn('INFERENCE_CHANGED', edit(before, 'review', candidate=before)['output'])
+
+    def test_proposal_review_thai_and_candidate_boundaries(self):
+        text = 'วัตถุประสงค์ที่ 1 เพื่อพัฒนาเครื่องมือ\nหากวัตถุประสงค์ที่ 1 สำเร็จ เราจะสร้างผลกระทบในวงกว้าง'
+        report = edit('Draft', 'review', candidate=text, genre='proposal')['output']
+        for code in ('AIM', 'DEPENDENCY', 'FEASIBILITY'):
+            self.assertIn('ACADEMIC_' + code, report)
+            self.assertNotIn('ACADEMIC_' + code, edit(text, 'review')['output'])
+        self.assertIn('ACADEMIC_FEASIBILITY', edit(text, 'edits', genre='proposal')['output'])
+        self.assertEqual(text, edit(text, genre='proposal')['output'])
+        with self.assertRaises(ValueError):
+            edit(text, genre='unknown')
+
+    def test_local_evidence_must_belong_to_the_comparison(self):
+        for line in (
+            'Method B substantially outperforms A [17].',
+            'Our method substantially outperforms the baseline. The test took 3 seconds.',
+            'ระบบของเราดีกว่าวิธีเดิมอย่างมาก',
+        ):
+            self.assertIn('ACADEMIC_MAGNITUDE', edit(line, 'review')['output'])
+        self.assertNotIn('ACADEMIC_', edit('The claim was “our results prove it”.', 'review')['output'])
+
+    def test_quoted_html_and_subsequent_prose(self):
+        literal = 'The tag is `<blockquote>`.\n'
+        self.assertIn('ACADEMIC_PROOF', edit(literal + 'The data prove X.', 'review')['output'])
+        self.assertEqual(edit(literal + 'We utilized a scale.')['output'], literal + 'We used a scale.')
+        self.assertNotIn('ACADEMIC_', edit('Use `the data prove x` as a test.', 'review')['output'])
+        quoted = (
+            '<BLOCKQUOTE cite="src">\n<blockquote>Nested</blockquote>\nWe utilized a scale.\n</BLOCKQUOTE>'
+        )
+        self.assertEqual(edit(quoted + '\nWe utilized a scale.')['output'], quoted + '\nWe used a scale.')
+        self.assertEqual(edit('<blockquote>\nWe utilized a scale.')['changed_lines'], [])
+
     def test_structural_protection_and_local_copyedits(self):
         for chunk in (
             r'\begin{verbatim}' + '\nWe utilized a pool.\n' + r'\end{verbatim}',

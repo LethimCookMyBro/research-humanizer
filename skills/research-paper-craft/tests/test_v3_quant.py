@@ -199,6 +199,23 @@ class NumericalAudit(unittest.TestCase):
             with self.subTest(changes=changes), self.assertRaises(ValueError):
                 run({"id": "m", "op": "sum", "values": [3], **changes})
 
+    def test_reverse_percent_and_majority_language(self):
+        for line in ('75% (3 of 10 participants)', '75% (3 จาก 10 คน)'):
+            self.assertEqual(quant.check_text(line)[0]['code'], 'PROSE_PERCENT')
+        for line in (
+            '30% (3 of 10)',
+            '95% (3 of 10, adjusted)',
+            '≤ 75% (3 of 10)',
+            'Most people succeeded: 3 of 4 participants (75%).',
+            'Most people enrolled. Only 2 of 4 participants (50%) finished.',
+        ):
+            self.assertFalse(quant.check_text(line))
+        for line in (
+            'Most participants succeeded: 2 of 4 participants (50%).',
+            'ผู้เข้าร่วมส่วนใหญ่ 2 จาก 4 คน คิดเป็น 50%',
+        ):
+            self.assertIn('PROSE_MAJORITY', {f['code'] for f in quant.check_text(line)})
+
     def test_text_has_explicit_context_and_rounding(self):
         findings = quant.check_text(
             "8 จาก 20 คน คิดเป็น 60%\n8 of 20 (60%)\n๒ จาก ๓ คน คิดเป็น ๖๖.๗%\n2 out of 3 participants (67%)"

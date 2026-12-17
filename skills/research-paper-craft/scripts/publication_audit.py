@@ -37,6 +37,12 @@ def parser():
     )
     style.add_argument('source', type=Path)
     style.add_argument('--mode', choices=('clean', 'edits', 'review'), default='clean')
+    style.add_argument(
+        '--genre',
+        choices=('paper', 'proposal'),
+        default='paper',
+        help='proposal adds checks for aims, dependencies and feasibility',
+    )
     style.add_argument('--candidate', type=Path, help='check another proposed text in review mode only')
     style.add_argument(
         '--lock', action='append', default=[], help='preserve lines containing this literal term'
@@ -118,7 +124,11 @@ def _style(args):
         return extract(path.name, Files(path.parent)(path.name))[0]
 
     result = humanize.edit(
-        prose(args.source), args.mode, prose(args.candidate) if args.candidate else None, args.lock
+        prose(args.source),
+        args.mode,
+        prose(args.candidate) if args.candidate else None,
+        args.lock,
+        genre=args.genre,
     )
     sys.stdout.write(result['output'])
 

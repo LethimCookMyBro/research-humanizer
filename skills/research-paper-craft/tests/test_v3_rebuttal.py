@@ -10,6 +10,14 @@ from rh3.rebuttal import audit
 
 
 class RebuttalTests(unittest.TestCase):
+    def test_reason_cannot_claim_an_unverified_change(self):
+        self.decision.update(status='declined', reason='We already added the mean.')
+        report = self.audit()
+        self.assertIn('REBUTTAL_OVERCLAIM', {r['code'] for r in report['findings']})
+        self.assertNotIn('We already added the mean.', report['draft'])
+        self.decision['reason'] = 'The added complexity would obscure the result.'
+        self.assertIn(self.decision['reason'], self.audit()['draft'])
+
     def test_excerpt_must_overlap_changed_text(self):
         self.docs['main'].before = 'Overview\nThe mean was 9.\nLimitations apply.'
         self.docs['main'].text = 'Overview\nThe mean was 8.\nLimitations apply.'

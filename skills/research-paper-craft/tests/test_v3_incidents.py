@@ -56,6 +56,9 @@ class IncidentTests(unittest.TestCase):
         )
         for line, safe in [
             ('Sorter 1.3 and Other 1.4 matched.', False),
+            ('Sorter v1.3 and Other-Sorter v1.4 matched.', False),
+            ('Sorter v1.3 and Other.Sorter v1.4 matched.', False),
+            ('Sorter v1.3 and Other+Sorter v1.4 matched.', False),
             ('Sorter v1.3 and v1.4 matched.', True),
             ('Sorter 1.3 and 1.4 matched.', True),
             ('Sorter v1.3 and Sorter v1.4 matched.', True),

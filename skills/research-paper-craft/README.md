@@ -1,4 +1,4 @@
-# Research Paper Craft 3.0.0
+# Research Paper Craft 3.1.0
 
 The skill inside Research Humanizer. Start with SKILL.md. Load one language and only the guidance needed for the current task. The core stays under 1,000 English whitespace-delimited words. Detailed Word, scientific and language rules are task-loaded.
 
@@ -16,7 +16,7 @@ Full-paper mode, ARS handoff and a Claude research-full command, literature/venu
 
 Optional author voice profile, minimal-edit and stop rules, before/after claim review, source-bound examples, whole-paper coherence checks, real-first figure provenance and explicit checker coverage. Five historical text-checker regressions are fixed. Independent model quality and native Word execution are not established.
 
-## Publication audit · 3.0.0 Preview
+## Publication audit · 3.1.0 Preview
 
 [Guide and 24 capabilities / คู่มือและความสามารถทั้ง 24 ด้าน](references/v3-guide.md) · [Humanizer 5](references/v3-writing.md) · [Blind comparisons](references/v3-benchmark.md)
 

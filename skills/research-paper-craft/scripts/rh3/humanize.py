@@ -8,8 +8,9 @@ from __future__ import annotations
 
 import re
 
+from lint_manuscript import mask_inline
 from rh3.core import finding, string, strings
-from rh3.semantics import compare
+from rh3.semantics import CITATION, QUOTE, clauses, compare
 
 CUES = {
     1: (
@@ -90,6 +91,75 @@ CUES = {
     26: (r'\bas you already know\b|อย่างที่ทุกคนทราบกันดี', 'Retain definitions that this readership needs.'),
 }
 PATTERNS = {n: re.compile(pattern, re.I) for n, (pattern, _) in CUES.items()}
+ACADEMIC = {
+    'PROOF': (
+        r'\b(?:results?|findings?|data|experiments?|studies|study) (?:conclusively )?proves?\b'
+        r'(?! (?:the )?(?:theorem|lemma|proposition)\b)|(?:ผลการทดลอง|ผลการวิจัย|ผลลัพธ์|ข้อมูล)(?:นี้)?\s*พิสูจน์ว่า',
+        'Check whether the design supports proof or a narrower inference. Retain uncertainty.',
+    ),
+    'NOVELTY': (
+        r'\bfirst[- ]ever\b|\bthe first (?:study|work|paper|method|approach|system) to\b'
+        r'|เป็น(?:งานวิจัย|การศึกษา|วิธี)(?:ชิ้น)?แรก(?:ที่|ของโลก)|เป็นครั้งแรกของโลก',
+        'Compare the closest prior work. Specify the scope of priority and keep qualifications.',
+    ),
+    'MAGNITUDE': (
+        r'\b(?:substantially|dramatically|greatly) outperform(?:s|ed)?\b'
+        r'|(?:ดีกว่า|เหนือกว่า)[^.!?]{0,50}อย่าง(?:มาก|ชัดเจน)',
+        'Locate the metric, comparator and measured difference, or narrow the comparison.',
+    ),
+    'CITATIONS': (
+        r'\[\s*\d+(?:\s*(?:[,;]|\](?:\s*,)?\s*\[)\s*\d+){3}\s*[,;\]]',
+        'Check which claim each source supports. Keep grouped references for the same claim.',
+    ),
+}
+PROPOSAL = ACADEMIC | {
+    'AIM': (
+        r'^\s*(?:(?:specific )?aim\b(?:\s*\d+)?(?:\s*[.:-])?\s*(?:we will |(?:is )?to )?'
+        r'(?:use|apply|develop|perform|conduct|implement)\b'
+        r'|วัตถุประสงค์(?:ที่)?(?:\s*\d+)?(?:\s*[.:-])?\s*(?:เพื่อ)?(?:ใช้|พัฒนา|ประยุกต์ใช้|ดำเนินการ))'
+        r'(?![^.!?]{0,180}(?:\bto (?:test|assess|determine|evaluate|measure|compare)\b|เพื่อ(?:ทดสอบ|ประเมิน|วัด|เปรียบเทียบ)))',
+        'If the aim only names a method, state the question or outcome it will address.',
+    ),
+    'DEPENDENCY': (
+        r'\baim \d+ (?:depends on|is contingent (?:on|upon)|requires) (?:the success of )?aim \d+\b'
+        r'|\bif aim \d+ succeeds\b|หากวัตถุประสงค์(?:ที่)?\s*\d+\s*สำเร็จ'
+        r'|วัตถุประสงค์(?:ที่)?\s*\d+\s*ขึ้นอยู่กับ(?:ความสำเร็จของ)?วัตถุประสงค์',
+        'Explain what can proceed if the earlier aim falls short and how that decision will be made.',
+    ),
+    'FEASIBILITY': (
+        r'\b(?:(?:transform|revolutioni[sz]e) the field|have (?:a )?(?:major|broad|transformative) impact)\b'
+        r'|พลิกโฉมวงการ|สร้างผลกระทบในวงกว้าง',
+        'Identify the beneficiary, a feasible milestone and how progress would be assessed.',
+    ),
+}
+EFFECT_SIZE = re.compile(
+    r'\bby\s+[+-]?\d|\d\s*(?:%|percent|points?|ms\b|seconds?|จุดร้อยละ|เปอร์เซ็นต์|วินาที)|ร้อยละ\s*\d', re.I
+)
+
+
+def _academic(line, location, genre):
+    rules = PROPOSAL if genre == 'proposal' else ACADEMIC
+    prose = QUOTE.sub(' ', re.sub(r'`[^`]*`|\$[^$]*\$', ' ', line))
+    for code, (pattern, action) in rules.items():
+        if not re.search(pattern, prose, re.I):
+            continue
+        if code in ('PROOF', 'MAGNITUDE'):
+            for _, clause in clauses(prose):
+                match = re.search(pattern, clause, re.I)
+                if not match:
+                    continue
+                if code == 'PROOF' and re.search(
+                    r'\b(?:not|cannot|whether)\b|ไม่อาจ|ไม่ได้', clause[: match.start()], re.I
+                ):
+                    continue
+                if code == 'MAGNITUDE' and EFFECT_SIZE.search(CITATION.sub('', clause)):
+                    continue
+                break
+            else:
+                continue
+        yield finding('ACADEMIC_' + code, 'suggestion', location, 'Academic writing check.', action)
+
+
 RULES = (
     (re.compile(r'\b[Ii]n order to\b'), lambda m: 'To' if m[0][0].isupper() else 'to'),
     (re.compile(r'\butili[sz]ed\b'), lambda m: 'used'),
@@ -128,8 +198,10 @@ def _region(line, closing):
     return closing
 
 
-def _lines(text):
+def prose_lines(text):
+    """Eligible lines shared by the copyeditor, style audit and compression pass."""
     front = references = False
+    blockquotes = 0
     fence = closing = None
     content = text.splitlines()
     for no, line in enumerate(content, 1):
@@ -148,6 +220,13 @@ def _lines(text):
         if start:
             fence = start[1]
             continue
+        in_quote = bool(blockquotes)
+        tags = mask_inline(line) if 'blockquote' in line.casefold() else ''
+        for tag in re.finditer(r'<(/?)blockquote(?=[\s>])', tags, re.I):
+            blockquotes = max(0, blockquotes + (-1 if tag[1] else 1))
+            in_quote = True
+        if in_quote:
+            continue
         underlined = no < len(content) and SETEXT.fullmatch(content[no])
         if HEADING.match(stripped) or underlined:
             references = stripped.lstrip('# ').casefold() in ('references', 'bibliography', 'เอกสารอ้างอิง')
@@ -159,10 +238,12 @@ def _lines(text):
             yield no, line
 
 
-def inspect_style(text, key='prose'):
+def inspect_style(text, key='prose', *, genre='paper'):
+    if genre not in ('paper', 'proposal'):
+        raise ValueError('choose paper or proposal')
     alerts = []
     title = ''
-    for no, line in _lines(text):
+    for no, line in prose_lines(text):
         if len(line) > 32000:
             raise ValueError('split very long prose lines before style review')
         location = f'{key}:line {no}'
@@ -178,6 +259,7 @@ def inspect_style(text, key='prose'):
             )
         heading = HEADING.match(line)
         title = heading[1].casefold() if heading else ''
+        alerts.extend(_academic(line, location, genre))
         for number, pattern in PATTERNS.items():
             if pattern.search(line):
                 alerts.append(
@@ -194,7 +276,7 @@ def inspect_style(text, key='prose'):
 
 def _propose(text, locked):
     lines, changed = text.splitlines(keepends=True), []
-    for no, line in _lines(text):
+    for no, line in prose_lines(text):
         if MARKUP.search(line) or any(term in line for term in locked):
             continue
         proposed = line
@@ -209,7 +291,7 @@ def _propose(text, locked):
     return result, changed
 
 
-def edit(text, mode='clean', candidate=None, locked_terms=()):
+def edit(text, mode='clean', candidate=None, locked_terms=(), *, genre='paper'):
     string(text, 'prose')
     if mode not in ('clean', 'edits', 'review'):
         raise ValueError('choose clean, edits or review')
@@ -217,7 +299,7 @@ def edit(text, mode='clean', candidate=None, locked_terms=()):
     if candidate is not None and mode != 'review':
         raise ValueError('external candidates require review mode')
     if mode == 'review':
-        findings = inspect_style(text if candidate is None else candidate)
+        findings = inspect_style(text if candidate is None else candidate, genre=genre)
         if candidate is not None:
             findings += compare(text, candidate, locked)['findings']
         output = '\n'.join(f'{f["location"]}: {f["code"]} — {f["action"]}' for f in findings)
@@ -227,8 +309,14 @@ def edit(text, mode='clean', candidate=None, locked_terms=()):
             findings=findings,
         )
     result, changed = _propose(text, locked)
+    findings = inspect_style(result, genre=genre)
     output = result
     if mode == 'edits':
         notes = [f'line {n}: shortened wording without changing protected items.' for n in changed]
+        notes.extend(
+            f'{f["location"]}: {f["code"]} — {f["action"]}'
+            for f in findings
+            if f['code'].startswith('ACADEMIC_')
+        )
         output = result.rstrip('\r\n') + '\n\n' + ('\n'.join(notes) or 'No edits needed.')
-    return dict(output=output, changed_lines=changed, findings=inspect_style(result))
+    return dict(output=output, changed_lines=changed, findings=findings)

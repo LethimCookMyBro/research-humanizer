@@ -10,6 +10,11 @@ from rh3.evidence import audit
 
 
 class LineageTests(unittest.TestCase):
+    def test_locator_must_not_match_the_end_of_another_number(self):
+        self.docs['paper'].text = 'We dropped 13 records.\nThis is limited to one cohort.'
+        self.nodes[5]['contains'] = '3 records'
+        self.assertIn('EVIDENCE_LOCATOR', {item['code'] for item in self.report()['findings']})
+
     def test_blank_document_line_is_not_provenance(self):
         self.docs['paper'].text += '\n   \n'
         self.nodes[0] = dict(id='source', kind='raw', document='paper', line=3)

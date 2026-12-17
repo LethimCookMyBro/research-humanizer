@@ -2,7 +2,7 @@
 name: research-paper-craft
 description: Draft, humanize or audit Thai and English research papers. Use with ars-full, publication checks, reviewer replies, evidence, figures, equations, venues and Word DOCX.
 metadata:
-  version: "3.0.0"
+  version: "3.1.0"
   languages: "th,en"
 ---
 
@@ -31,6 +31,8 @@ For ars-full load ARS integration. Never duplicate or simulate execution.
 - Never claim source inspection, execution, reproduction, or page inspection without evidence. Report unavailable tools and pending checks. Do not promise publication acceptance or AI-detector evasion.
 
 ## Manuscript voice
+
+Use [academic checks](references/v3-writing.md) for claims and citations. For a grant proposal, distinguish planned work from preliminary results and test each aim for feasibility and dependencies. For a paper, trace each conclusion to its result. Preserve justified uncertainty, exact quotations and null findings.
 
 Load punctuation review with writing. Check each drafted section for clause load, quotation balance and suspicious Unicode. Preserve notation. A threshold is not a quota.
 

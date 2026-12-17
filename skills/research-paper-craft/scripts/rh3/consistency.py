@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections import defaultdict
+from decimal import Decimal
 import re
 
 from rh3.core import finding, ident, index, obj, strings
@@ -117,6 +118,8 @@ def _value(tail):
     except ValueError:
         return None, None, 'Unsupported numeric precision or exponent'
     token = SUFFIX.match(tail[m.end() :])
+    if token and re.match(r'[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]', tail[m.end() + token.end() :]):
+        return None, None, 'Check the superscript in this unit'
     u = NORMALIZE.get(token[1], token[1]) if token else None
     if prefix and u and prefix != u:
         return None, None, 'Conflicting leading and trailing units'
@@ -147,13 +150,19 @@ def _review(name, occurrences, row, required, checks, findings):
     if 'unit' in row:
         unit(target)
     expected = number(row['expected'], 'expected') if 'expected' in row else None
+    check = None
     if 'check' in row:
         if expected is not None:
             raise ValueError('use a quant check or an expected value, not both')
         check = checks.get(ident(row['check'], 'check'))
         if check and check['rounded'] is not None and not isinstance(check['rounded'], list):
             target = target or check['report_unit']
-            expected = _convert(number(check['rounded'], 'quant result'), check['report_unit'], target)
+            value = (
+                Decimal(check['rounded_decimal'])
+                if 'rounded_decimal' in check
+                else number(check['rounded'], 'quant result')
+            )
+            expected = _convert(value, check['report_unit'], target)
         if expected is None:
             findings.append(
                 finding(
@@ -179,6 +188,22 @@ def _review(name, occurrences, row, required, checks, findings):
     categories = defaultdict(set)
     for key, where, text, end in occurrences:
         category = _signals(text)
+        if (
+            check
+            and check.get('op') == 'percent'
+            and 'n' in check
+            and category.get('COUNTED_UNIT') == 'person'
+            and not check.get('participants_any_match', {}).get('same_share')
+        ):
+            findings.append(
+                finding(
+                    'FACT_DENOMINATOR',
+                    'review',
+                    where,
+                    f'{name}: this percentage counts observations, but the sentence mentions people.',
+                    'Check for one row per person or recompute using distinct eligible IDs.',
+                )
+            )
         for k, value in category.items():
             categories[k].add(value)
         raw, src, reason = _value(text[end:])

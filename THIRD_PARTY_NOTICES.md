@@ -1,5 +1,9 @@
 # Third-party notices
 
+## Academic editing reference
+
+The paper and proposal checks take ideas from [Academic Humanizer](https://github.com/AIScientists-Dev/academic-humanizer/blob/4055cde3ef36c60e2deffde5eb73a50bc0d27c64/SKILL.md) (skill metadata 0.3.3, [MIT](https://github.com/AIScientists-Dev/academic-humanizer/blob/4055cde3ef36c60e2deffde5eb73a50bc0d27c64/LICENSE), © 2026 AIScientists-Dev). The bilingual detectors, tests and guidance here are independent implementations. No upstream skill is installed or executed.
+
 ## Humanizer v5 compatibility
 
 The 3.0.0 workflow adapts [Humanizer v5.0.0](https://github.com/blader/humanizer/releases/tag/v5.0.0) by Siqi Chen, MIT, inspected 14 December 2026. [Source at the inspected commit](https://github.com/blader/humanizer/blob/a7d8ee075f06e624024beac0d4485b179a5e16ab/SKILL.md) · [MIT notice](licenses/humanizer-MIT.txt). The license blob is unchanged. Research-specific prose checks, safe output modes and Thai examples are maintained here; they do not install the upstream plugin. The older source record below is preserved.

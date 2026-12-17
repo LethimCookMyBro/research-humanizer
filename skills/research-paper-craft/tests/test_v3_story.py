@@ -133,6 +133,59 @@ class OutlineTests(unittest.TestCase):
         self.assertNotIn("STORY_PROMISE_REVIEW", codes(run(intro + "Rainfall showed no association.")))
         self.assertNotIn("STORY_PROMISE_REVIEW", codes(run("A local edit without a research question.")))
 
+    def test_count_direction_in_both_languages(self):
+        for left in range(5):
+            for right in range(5):
+                for direction, en, th in (
+                    (-1, "Fewer", "น้อยกว่า"),
+                    (0, "The same number of", "เท่ากับ"),
+                    (1, "More", "มากกว่า"),
+                ):
+                    tail = "after training than after rest" if direction else "after either outcome"
+                    for text in (
+                        f"# Results\nAfter training, {left} of 4 users completed the task. "
+                        f"After rest, {right} of 4 users completed the task.\n# Conclusion\n"
+                        f"{en} users completed the task {tail}.",
+                        f"# ผลการวิจัย\nหลังฝึก ผู้เข้าร่วมทำงานเสร็จ {left} จาก 4 คน "
+                        f"หลังพัก ผู้เข้าร่วมทำงานเสร็จ {right} จาก 4 คน\n# บทสรุป\n"
+                        f"จำนวนผู้ทำงานเสร็จหลังฝึก{th}จำนวนผู้ทำงานเสร็จหลังพัก",
+                    ):
+                        expected = direction != (left > right) - (left < right)
+                        self.assertEqual("STORY_COUNT_CONFLICT" in codes(run(text)), expected, text)
+
+    def test_count_direction_requires_unambiguous_matching_conditions(self):
+        result = "# Results\nIn A, 2 of 5 people returned.\nIn B, 4 of 5 people returned."
+        answer = "Fewer people returned in B than in A."
+
+        def conflict(body, claim):
+            return "STORY_COUNT_CONFLICT" in codes(run(body + "\n# Conclusion\n" + claim))
+
+        self.assertTrue(conflict(result, answer))
+        self.assertTrue(conflict(result, answer.replace(" in B", "\nin B")))
+        self.assertFalse(conflict(result, "It was not the case that\n" + answer))
+        self.assertFalse(conflict(result, "More people returned in A\nthan in C."))
+        self.assertFalse(
+            conflict(
+                "# ผลการวิจัย\nหลังฝึก ผู้ป่วยทำงานเสร็จ 2 จาก 4 คน หลังพัก ผู้ใช้ทำงานเสร็จ 3 จาก 4 คน",
+                "จำนวนผู้ทำงานเสร็จหลังฝึกมากกว่าจำนวนผู้ทำงานเสร็จหลังพัก",
+            )
+        )
+        self.assertFalse(conflict(result, answer.replace("Fewer", "More")))
+        for claim in (
+            "Fewer people returned in B than in C.",
+            "Fewer people left in B than in A.",
+            "Fewer people returned in B than in A?",
+            "It is unclear whether fewer people returned in B.",
+        ):
+            self.assertFalse(conflict(result, claim))
+        for body in (
+            result.replace("4 of 5", "4 of 6"),
+            result.replace("4 of 5", "7 of 5"),
+            result + "\nIn A, 5 of 5 people returned.",
+            result.replace("In A", "In B"),
+        ):
+            self.assertFalse(conflict(body, answer))
+
     def test_abrupt_jump_and_loss_of_intermediate_bridge_are_different_findings(self):
         first = "Frost permanently damages orchard trees."
         bridge = "Orchard trees need sensors that measure soil moisture."

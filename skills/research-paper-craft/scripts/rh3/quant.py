@@ -3,6 +3,7 @@
 import csv
 from decimal import Decimal, ROUND_HALF_UP, localcontext
 from fractions import Fraction
+from itertools import chain
 import io
 import re
 from statistics import NormalDist
@@ -11,13 +12,15 @@ from rh3.core import finding, ident, obj, rows, string
 from rh3.equations import audit_equations, number, numeric_json, unit
 
 
-_PROPORTION = re.compile(
-    r"(?<![\w.,/+\-–—−])(?P<n>\d{1,12})"
+_START = r"(?<![\w.,/+\-–—−])"
+_PART = (
+    r"(?P<n>\d{1,12})"
     r"(?:[ \t]+(?:out[ \t]+of|of)[ \t]+|[ \t]*จาก[ \t]*)"
     r"(?P<total>\d{1,12})(?:[ \t]+(?:cases|participants|patients|samples|respondents)|[ \t]*(?:คน|ราย|ครั้ง))?"
-    r"[ \t]*(?P<marker>\(|คิดเป็น)[ \t]*(?P<pct>\d{1,3}(?:\.\d{1,8})?)[ \t]*%[ \t]*",
-    re.IGNORECASE,
 )
+_PCT = r"(?P<pct>\d{1,3}(?:\.\d{1,8})?)[ \t]*%"
+_PROPORTION = re.compile(_START + _PART + r"\s*(?P<marker>\(|คิดเป็น)\s*" + _PCT + r"\s*", re.I)
+_PERCENT_FIRST = re.compile(_START + _PCT + r"\s*\(\s*" + _PART + r"\s*\)", re.I)
 
 
 def check_text(text):
@@ -26,11 +29,15 @@ def check_text(text):
         raise ValueError("text must be a string")
     findings = []
     for line_no, line in enumerate(text.splitlines(), 1):
-        for match in _PROPORTION.finditer(line):
-            if match["marker"] == "(" and line[match.end() : match.end() + 1] != ")":
+        for match in chain(_PROPORTION.finditer(line), _PERCENT_FIRST.finditer(line)):
+            if (
+                match.re is _PROPORTION
+                and match["marker"] == "("
+                and line[match.end() : match.end() + 1] != ")"
+            ):
                 continue  # e.g. a confidence level, not a share
             if re.search(
-                r"(?:at least|at most|about|to|ประมาณ|ถึง|[<>~≈–—−-])\s*$",
+                r"(?:at least|at most|about|to|ประมาณ|ถึง|[<>≤≥~≈–—−-])\s*$",
                 line[max(0, match.start() - 16) : match.start()],
                 re.I,
             ):
@@ -42,6 +49,20 @@ def check_text(text):
             elif n > total or pct > 100:
                 code, message = "PERCENT_RANGE", "The stated share exceeds the stated whole."
             else:
+                if 2 * n <= total and re.search(
+                    r"(?:\bmost (?:participants|patients|people|respondents)\b|ผู้เข้าร่วมส่วนใหญ่)[^.!?;]{0,70}$",
+                    line[max(0, match.start() - 100) : match.start()],
+                    re.I,
+                ):
+                    findings.append(
+                        finding(
+                            "PROSE_MAJORITY",
+                            "review",
+                            f"line {line_no}, column {match.start() + 1}",
+                            f"{n} of {total} is not a majority.",
+                            "Check that the wording describes this same subset and denominator.",
+                        )
+                    )
                 # Admit either tie convention at the last printed place.
                 exact = Fraction(n * 100, total)
                 places = len(match["pct"].partition(".")[2])
@@ -86,7 +107,7 @@ _FIXED_UNITS = {
 }
 
 
-def _source(c, read_bytes):
+def _source(c, read_bytes, result):
     if "values" in c:
         if {"csv", "column", "where"} & c.keys():
             raise ValueError("choose inline values or a CSV source, not both")
@@ -119,12 +140,26 @@ def _source(c, read_bytes):
             raise ValueError("CSV needs unique nonempty headers and all requested columns")
         filters = [(head.index(k), v) for k, v in where.items()]
         index = head.index(column)
+        # Cross-check a person claim separately; the declared calculation still counts rows.
+        ids = [j for j, name in enumerate(head) if name.casefold() in ("participant", "participant_id")]
+        check_people = c["op"] == "percent" and "equals" in c and len(ids) == 1 and index not in ids
+        people, matched = set(), set()
         values = []
         for i, row in enumerate(reader, 1):
             if i > 100_000 or len(row) != len(head):
                 raise ValueError("CSV has more than 100000 rows or an inconsistent row width")
             if all(row[j] == target for j, target in filters):
                 values.append(row[index])
+                if check_people:
+                    person = row[ids[0]]
+                    if not person.strip() or person != person.strip() or not row[index].strip():
+                        check_people = False
+                    else:
+                        people.add(person)
+                        if row[index] == c["equals"]:
+                            matched.add(person)
+        if check_people and people:
+            result["participants_any_match"] = {"matched": len(matched), "total": len(people)}
         return values
     except (UnicodeError, csv.Error) as exc:
         raise ValueError("expected well-formed UTF-8 CSV") from exc
@@ -177,7 +212,7 @@ def _compute(c, row, read_bytes):
         policy = c.get("missing", "error")
         if policy not in ("error", "omit"):
             raise ValueError("missing must be error or omit")
-        source = _source(c, read_bytes)
+        source = _source(c, read_bytes, row)
         values = []
         for v in source:
             if v is None or isinstance(v, str) and not v.strip():
@@ -193,6 +228,8 @@ def _compute(c, row, read_bytes):
         target = string(c["equals"], "equals")
         a = Decimal(sum(str(v) == target for v in values))
         b = Decimal(len(values))
+        if people := row.get("participants_any_match"):
+            people["same_share"] = a * people["total"] == b * people["matched"]
     elif op in _CHANGES:
         before = number(c.get("before"), "before")
         after = number(c.get("after"), "after")
@@ -287,6 +324,7 @@ def _check(c, read_bytes, findings):
     row.update(
         computed=display(raw),
         rounded=display(rounded),
+        rounded_decimal=[str(v) for v in rounded] if len(rounded) > 1 else str(rounded[0]),
         status="computed",
         unrounded_decimal=[str(v) for v in raw] if len(raw) > 1 else str(raw[0]),
     )

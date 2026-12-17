@@ -1,5 +1,17 @@
 # Story and terminology · โครงเรื่องและคำศัพท์
 
+**Count comparisons.** A lexical link locates an answer; it does not validate its direction.
+With Results and Conclusion headings, the story audit checks recognized parallel counts
+for the same action and population wording in two distinct conditions with equal denominators.
+For example, “After practice, 2 of 4 people finished. After rest, 2 of 4 people finished.”
+conflicts with “More people finished after practice than after rest.”
+`STORY_COUNT_CONFLICT` points to the conclusion and both results. Inspect
+`modules.story.count_comparisons` in JSON: an empty list means no supported comparison,
+not agreement. Different denominators, estimates, significance, and paraphrases need manual review.
+
+ตัวอย่าง: “หลังฝึก ผู้เข้าร่วมทำงานเสร็จ 2 จาก 4 คน หลังพัก ผู้เข้าร่วมทำงานเสร็จ 2 จาก 4 คน”
+ขัดกับ “จำนวนผู้ทำงานเสร็จหลังฝึกมากกว่าจำนวนผู้ทำงานเสร็จหลังพัก” ระบบชี้ตำแหน่งโดยไม่แก้ข้อความ
+
 Use `"story": "story.json"` or inline the [synthetic example](../examples/v3/story.json). The optional `document` selects a registered document ID, defaulting to the first. The source is read-only. Keep the reverse outline and glossary private.
 
 - **Outline.** Each paragraph has a location, inferred role, topics, evidence signals and its link to the preceding passage. A missing lexical link calls for reading both sentences, not adding filler. With a registered `before` version, the check also finds removed links between unique, unchanged sentences, including cuts within paragraphs.

@@ -21,6 +21,24 @@ Use [Humanizer v5.0.0](https://github.com/blader/humanizer/releases/tag/v5.0.0) 
 
 งานแก้สำนวนส่งฉบับเดียว งานขอดูการแก้ให้ตามด้วยเหตุผลสั้น ๆ งานรีวิวให้ข้อสังเกตอย่างเดียว ไม่แก้ไฟล์ คงคำพูดแบบตรงตัว ผลลบ ข้อยกเว้น และศัพท์ที่จำเป็น ตรวจประโยคก่อนและหลัง ห้ามเติมข้อเท็จจริงจากตัวอย่างสำนวนของคนอื่น
 
+## Academic claims and proposals / ตรวจข้ออ้างและข้อเสนอขอทุน
+
+Set `--genre proposal` for a grant application, or `"role": "proposal"` on that document in a project audit. Other roles receive paper checks. Both languages use the same rule IDs. `review` returns advice only. `edits` includes the advice after the copyedit. `clean` never silently changes a research claim in response to these cues.
+
+| Cue after `ACADEMIC_` | Review action |
+|---|---|
+| `PROOF` | Does the evidence justify proof, or only an observation? Keep actual formal proofs. |
+| `NOVELTY` | Compare the nearest earlier study and define the scope. Do not invent priority. |
+| `MAGNITUDE` | Give the metric, baseline and observed difference if available. A citation number is not an effect size. |
+| `CITATIONS` | Check long numeric clusters claim by claim. Keep legitimate groups and all reference keys. |
+| `AIM` (proposal) | What will the proposed method test or deliver? |
+| `DEPENDENCY` (proposal) | If an earlier aim fails, what is still feasible? Preserve genuine dependencies. |
+| `FEASIBILITY` (proposal) | Who benefits, by which milestone, and how will the team assess it? |
+
+These are local wording cues, not verification. Check the surrounding passage, cited work and current funding call. Leave well-supported claims, first-person prose, useful passive constructions and technical terms alone. Keep planned, preliminary and observed findings separate. Use approved prior writing for voice, never for new facts.
+
+ตัวอย่างสมมติ ถ้าข้อมูลบอกแค่ว่าเปิดคู่มือ ให้รายงานว่าเปิด ไม่สรุปว่าอ่านเข้าใจหรือชอบ ถ้าข้อเสนอเขียนเพียง “วัตถุประสงค์ที่ 1 พัฒนาเครื่องมือ” ให้ถามว่าจะประเมินอะไรและเทียบกับอะไร ไม่เติมตัวเลขขึ้นเอง คำแนะนำเป็นจุดให้ตรวจ ไม่ใช่คำสั่งให้ตัดคำอ้างอิงหรือข้อจำกัด
+
 ## Local checks / คำสั่ง
 
 From the skill directory:
@@ -28,6 +46,7 @@ From the skill directory:
 ```bash
 python -B scripts/publication_audit.py humanize examples/v3/style.txt
 python -B scripts/publication_audit.py humanize examples/v3/style.txt --mode edits
+python -B scripts/publication_audit.py humanize examples/v3/style.txt --mode review --genre proposal
 python -B scripts/publication_audit.py humanize examples/v3/before.md --mode review --candidate examples/v3/paper.md
 ```
 

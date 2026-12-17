@@ -12,6 +12,37 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class MeaningTests(unittest.TestCase):
+    def test_only_whole_group_observations_can_move_together(self):
+        for left, join, right in (
+            ('Group A had 10 events', ' and ', 'group B had 20 events'),
+            ('Site North recorded 10 visits', ' and ', 'site South recorded 20 visits'),
+            ('ทีมฟ้ารายงาน 10 เหตุการณ์', ' ส่วน', 'ทีมทองรายงาน 20 เหตุการณ์'),
+        ):
+            original, reverse = left + join + right, right + join + left
+            self.assertFalse(self.codes(original, reverse))
+            self.assertIn('SEMANTIC_ATTACHMENT', self.codes(original, reverse.replace('20', '30')))
+            self.assertIn('SEMANTIC_ATTACHMENT', self.codes(original, reverse + ' later'))
+
+    def test_unsourced_design_upgrade(self):
+        self.assertIn(
+            'DESIGN_CHANGED', self.codes('We measured latency.', 'We measured latency in a controlled study.')
+        )
+        self.assertFalse(self.codes('We controlled for age.', 'Age was controlled for.'))
+
+    def test_leading_thai_percent_and_group_labels(self):
+        self.assertIn('MEASUREMENT_CHANGED', self.codes('เพิ่มขึ้นร้อยละ 20', 'เพิ่มขึ้น 20 คะแนน'))
+        self.assertNotIn('MEASUREMENT_CHANGED', self.codes('เพิ่มขึ้นร้อยละ 20', 'เพิ่มขึ้น 20 เปอร์เซ็นต์'))
+        self.assertEqual(signature('20 จุดร้อยละ')['MEASUREMENT'], ['pp'])
+        for source, candidate in (
+            (
+                'Group A had 10 events and group B had 20 events.',
+                'Group B had 10 events and group A had 20 events.',
+            ),
+            ('กลุ่ม ก พบ 10 ครั้ง ส่วนกลุ่ม ข พบ 20 ครั้ง', 'กลุ่ม ข พบ 10 ครั้ง ส่วนกลุ่ม ก พบ 20 ครั้ง'),
+        ):
+            self.assertIn('SEMANTIC_ATTACHMENT', self.codes(source, candidate))
+            self.assertFalse(self.codes(source.replace('20', '10'), candidate.replace('20', '10')))
+
     def test_thai_points_and_legacy_locations(self):
         self.assertIn('MEASUREMENT_CHANGED', self.codes('เพิ่มขึ้น 20 จุดร้อยละ', 'เพิ่มขึ้น 20 ร้อยละ'))
         change = compare('Header\nThe time was 12 s.', 'Header\nThe time was 21 s.')

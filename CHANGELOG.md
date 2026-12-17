@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.1.0 Preview, 2026-12-17
+
+- Compare supported English and Thai count conclusions with the two cited conditions, including ties and reversed order. Report both result locations without rewriting the source.
+- Avoid attachment alarms for intact group–value pairs changing order. Cross-check row shares against distinct participants with any matching outcome when complete IDs are available.
+- Add four academic writing review cues and three proposal-specific cues, preserve quoted passages, and tighten evidence, meaning and rebuttal checks. See the [release notes](docs/releases/v3.1.0.md).
+
 ## 3.0.0 Preview, 2026-12-15
 
 - Add an offline-first publication audit, ten review lenses, local HTML and Markdown reports, and [24 executable capabilities](skills/research-paper-craft/references/v3-guide.md). The five existing scripts are unchanged.

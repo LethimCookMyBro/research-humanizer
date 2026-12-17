@@ -4,7 +4,7 @@
 
 **Clear research writing. Traceable claims. Real evidence.**
 
-[![Version](https://img.shields.io/badge/version-3.0.0-2563eb?style=flat-square)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-3.1.0-2563eb?style=flat-square)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-0f766e?style=flat-square)](LICENSE)
 [![Languages](https://img.shields.io/badge/guides-English%20%2B%20Thai-475569?style=flat-square)](skills/research-paper-craft/SKILL.md)
 [![Status](https://img.shields.io/badge/status-preview-b45309?style=flat-square)](docs/KNOWN_ISSUES.md)
@@ -14,15 +14,17 @@
 [Install](#install) · [Use](#use) · [Scope](#scope) · [Validation](#validation)
 
 
-**[เว็บไซต์โครงการ](https://research-humanizer.vercel.app/th/)** · [Release v3.0.0](https://github.com/LethimCookMyBro/research-humanizer/releases/tag/v3.0.0)
+**[เว็บไซต์โครงการ](https://research-humanizer.vercel.app/th/)** · [Release v3.1.0](https://github.com/LethimCookMyBro/research-humanizer/releases/tag/v3.1.0)
 
 </div>
 
-## v3.0.0 Preview · จากข้อมูลต้นทางถึงบทสรุป
+## v3.1.0 Preview · จากข้อมูลต้นทางถึงบทสรุป
 
 ลองตรวจทั้งงานด้วยคำสั่งเดียว ตัวอย่างมีข้อมูลผ่าน 3 จาก 4 ครั้ง แต่บทคัดย่อเขียนว่า 80% ระบบคำนวณใหม่ ชี้ตำแหน่งที่ไม่ตรงกัน และบอกว่าต้องตรวจรูปกับข้อความไหนซ้ำเมื่อเปลี่ยนวิธีวิเคราะห์
 
-[คู่มือทั้ง 24 ด้าน](skills/research-paper-craft/references/v3-guide.md) · [โหมดปรับสำนวน Humanizer 5](skills/research-paper-craft/references/v3-writing.md) · [บันทึกรุ่น](docs/releases/v3.0.0.md)
+[คู่มือทั้ง 24 ด้าน](skills/research-paper-craft/references/v3-guide.md) · [โหมดปรับสำนวน Humanizer 5](skills/research-paper-craft/references/v3-writing.md) · [บันทึกรุ่น](docs/releases/v3.1.0.md)
+
+ในซอร์สชุดนี้ ใช้ `humanize draft.md --mode review` เพื่อตรวจข้ออ้างและการอ้างอิง เพิ่ม `--genre proposal` เพื่อตรวจเป้าหมาย การพึ่งพากันระหว่างเป้าหมาย และความเป็นไปได้ของข้อเสนอขอทุน [ตัวอย่างและข้อจำกัด](skills/research-paper-craft/references/v3-writing.md)
 
 ```bash
 python -B skills/research-paper-craft/scripts/publication_audit.py --demo --report-dir review-demo

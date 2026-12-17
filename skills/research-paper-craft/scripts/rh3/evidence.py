@@ -7,6 +7,7 @@ import json
 import re
 
 from rh3.core import finding, ident, index, integer, load_json, obj, sha, string, strings
+from rh3.literature_text import contains
 
 SOURCES = {'raw', 'literature', 'observation', 'protocol', 'proof', 'record'}
 KINDS = SOURCES | {
@@ -48,7 +49,7 @@ def _binding(row, docs, read_bytes, lines):
         value = lines[key][number - 1]
         ok = bool(value.strip())
         if 'contains' in row:
-            ok = string(row['contains'], 'contains') in value and ok
+            ok = contains(value, string(row['contains'], 'contains')) and ok
         digest = sha(value.encode('utf-8'))
     elif 'line' in row or 'contains' in row:
         raise ValueError('node line and contains require a document')

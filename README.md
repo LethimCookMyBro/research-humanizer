@@ -4,7 +4,7 @@
 
 **Clear research writing. Traceable claims. Real evidence.**
 
-[![Version](https://img.shields.io/badge/version-3.0.0-2563eb?style=flat-square)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-3.1.0-2563eb?style=flat-square)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-0f766e?style=flat-square)](LICENSE)
 [![Languages](https://img.shields.io/badge/guides-English%20%2B%20Thai-475569?style=flat-square)](skills/research-paper-craft/SKILL.md)
 [![Status](https://img.shields.io/badge/status-preview-b45309?style=flat-square)](docs/KNOWN_ISSUES.md)
@@ -14,15 +14,17 @@
 [Install](#install) · [Use](#use) · [Scope](#scope) · [Validation](#validation)
 
 
-**[Project website](https://research-humanizer.vercel.app/)** · [Release v3.0.0](https://github.com/LethimCookMyBro/research-humanizer/releases/tag/v3.0.0)
+**[Project website](https://research-humanizer.vercel.app/)** · [Release v3.1.0](https://github.com/LethimCookMyBro/research-humanizer/releases/tag/v3.1.0)
 
 </div>
 
-## v3.0.0 Preview · From source data to the conclusion
+## v3.1.0 Preview · From source data to the conclusion
 
 The example reports 80% in an abstract. The CSV shows 3 successes out of 4. One command recomputes the value, locates conflicting statements and traces which figures and claims need review if the analysis changes.
 
-[All 24 capabilities](skills/research-paper-craft/references/v3-guide.md) · [Humanizer 5 modes](skills/research-paper-craft/references/v3-writing.md) · [Release notes](docs/releases/v3.0.0.md)
+[All 24 capabilities](skills/research-paper-craft/references/v3-guide.md) · [Humanizer 5 modes](skills/research-paper-craft/references/v3-writing.md) · [Release notes](docs/releases/v3.1.0.md)
+
+In this checkout, `humanize draft.md --mode review` checks claims and citations. Add `--genre proposal` to review aims, dependencies and feasibility. [Examples and limitations](skills/research-paper-craft/references/v3-writing.md).
 
 ```bash
 python -B skills/research-paper-craft/scripts/publication_audit.py --demo --report-dir review-demo

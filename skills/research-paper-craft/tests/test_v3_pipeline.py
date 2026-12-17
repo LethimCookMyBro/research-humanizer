@@ -14,6 +14,23 @@ DEMO = ROOT / 'examples/v3'
 
 
 class PipelineTests(unittest.TestCase):
+    def test_equal_counts_block_a_directional_claim_in_json_and_html(self):
+        self.draft.write_text(
+            '# Results\nAfter practice, 2 of 4 people finished. After rest, 2 of 4 people finished.\n'
+            '# Conclusion\nMore people finished after practice.',
+            encoding='utf-8',
+        )
+        folder = self.tmp / 'comparison'
+        out = self.execute(self.configure(), '--json', '--fail-on-findings', '--report-dir', folder, status=1)
+        report = json.loads(out.stdout)
+        self.assertEqual(report['status'], 'blocked')
+        check = report['modules']['story']['count_comparisons'][0]
+        self.assertEqual(check['counts'], [2, 2])
+        self.assertEqual(check['status'], 'conflict')
+        self.assertIn('line 4', check['answer'])
+        self.assertIn('line 2', check['support'][0])
+        self.assertIn('STORY_COUNT_CONFLICT', (folder / 'index.html').read_text(encoding='utf-8'))
+
     def test_thai_controls_and_evidence_jump_only_with_available_tables(self):
         for source, demo in [('--demo', True), (self.draft, False)]:
             dest = self.tmp / ('with' if demo else 'without')
@@ -85,7 +102,7 @@ class PipelineTests(unittest.TestCase):
         before = set(self.tmp.iterdir())
         report = json.loads(self.execute('--demo', '--json').stdout)
         self.assertEqual(before, set(self.tmp.iterdir()))
-        self.assertEqual(report['version'], '3.0.0')
+        self.assertEqual(report['version'], '3.1.0')
         self.assertEqual(len(report['reviewers']), 10)
         self.assertEqual(report['status'], 'blocked')
         self.assertFalse(report['ready_to_submit'])
@@ -203,6 +220,23 @@ class PipelineTests(unittest.TestCase):
         self.assertNotIn('line 1', result.stdout)
         self.assertIn('line 1', self.execute('humanize', source, '--mode', 'edits').stdout)
         self.assertIn('VOICE_V5_', self.execute('humanize', source, '--mode', 'review').stdout)
+
+    def test_proposal_checks_cli_and_project(self):
+        self.draft.write_text(
+            'Aim 1: Develop a model.\nAim 2 depends on the success of Aim 1.', encoding='utf-8'
+        )
+        original = self.draft.read_bytes()
+        self.assertNotIn('ACADEMIC_AIM', self.execute('humanize', self.draft, '--mode', 'review').stdout)
+        output = self.execute('humanize', self.draft, '--genre', 'proposal', '--mode', 'review').stdout
+        doc = dict(id='plan', role='proposal', path='paper.md')
+        report = json.loads(self.execute(self.configure(documents=[doc]), '--json').stdout)
+        for n, code in enumerate(('ACADEMIC_AIM', 'ACADEMIC_DEPENDENCY'), 1):
+            self.assertIn(f'prose:line {n}: {code}', output)
+            finding = next(f for f in report['findings'] if f['code'] == code)
+            self.assertEqual(finding['location'], f'plan:line {n}')
+            self.assertEqual(finding['severity'], 'suggestion')
+        self.assertEqual(original, self.draft.read_bytes())
+        self.execute('humanize', self.draft, '--genre', 'other', status=2)
 
     def test_approved_project_rules_roundtrip(self):
         rule = self.tmp / 'rule.json'

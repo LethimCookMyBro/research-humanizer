@@ -105,7 +105,7 @@ class SafeguardContracts(unittest.TestCase):
         expected['lint_manuscript.py']='038ec13ecc94ed3f252ad9973885cfec97e6f74867b16fd1af5ab38b05a769ca'
         self.assertEqual(expected['review_revision.py'],'03f7dbe8e8f229c94924ee29b38a7151cd82b389c7b9e77916fb3ff1032494d6')
         expected['review_revision.py']='cf5fc8848e8f620ead6c582b03b51efcdde19899aa72d11c25fe55d05c5aba3c'
-        expected['publication_audit.py']='8e833c83d122d5b9e59d1d6b92ed5d32c4273d6cc7b5d7fd9dbeebfe6c7a24f2'
+        expected['publication_audit.py']='e9f17ca3275bcebf168a3d1b9ae6d53604d9f2df86c6fc76866f08c0a4a4c274'
         actual={path.name:hashlib.sha256(path.read_bytes()).hexdigest() for path in (S/'scripts').glob('*.py')}
         self.assertEqual(actual,expected)
     def test_new_rule_fingerprints(self):

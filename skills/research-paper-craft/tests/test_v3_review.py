@@ -45,6 +45,32 @@ Contact research@example.org.
         self.assertNotIn('probability', report['risk'])
         self.assertEqual(report['status'], 'blocked')
 
+    def test_local_negation_first_and_second_sentence(self):
+        for gap in (' ', '\n'):
+            report = self.assess(
+                'No data were missing.' + gap + 'Noise caused errors.', design='observational'
+            )
+            self.assertIn('REVIEW_CAUSAL', {r['code'] for r in report['findings']})
+        for sample in ('We did not conduct a randomized trial.', 'เราไม่ได้สุ่มจัดกลุ่ม'):
+            self.assertFalse(self.assess(sample, design='observational')['findings'])
+        result = self.assess('No participants withdrew after randomized assignment.', design='observational')
+        self.assertIn('REVIEW_DESIGN', {r['code'] for r in result['findings']})
+
+    def test_scientific_probability_notation(self):
+        self.assertFalse(self.assess('p < 0.5 x 10^{-3}')['findings'])
+        for example, invalid in (
+            ('3 x 10^{2}', True),
+            ('2 × 10⁻⁴', False),
+            ('2 × 10^-4', False),
+            ('2e-4', False),
+            ('−0.1', True),
+            ('1.1 × 10²', True),
+            ('2 × 10⁻¹', False),
+        ):
+            with self.subTest(example=example):
+                rows = self.assess('p = ' + example + '.')['findings']
+                self.assertEqual('REVIEW_P_RANGE' in {r['code'] for r in rows}, invalid)
+
     def test_adequate_context_and_negative_causal_language(self):
         self.assertFalse(
             self.assess(

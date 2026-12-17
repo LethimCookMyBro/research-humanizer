@@ -7,6 +7,7 @@ from decimal import Decimal
 import re
 
 from rh3.core import SEVERITIES, finding, obj, strings
+from rh3.semantics import clauses
 
 LENSES = {
     'science': ('Would a weaker inference also explain the evidence?', ('consistency', 'semantics')),
@@ -29,7 +30,30 @@ LENSES = {
 
 CAUSAL = re.compile(r'\b(?:causes?|caused|led to|resulted in|prevents?)\b|ทำให้|ส่งผลให้|เป็นสาเหตุ', re.I)
 NEGATED = re.compile(r'\b(?:not|cannot|no|unclear|whether|might|could)\b|ไม่|อาจ', re.I)
-P_VALUE = re.compile(r'(?<!\w)p\s*([<=>≤≥])\s*(-?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d{1,3})?)(?![\dEe])', re.I)
+ASSIGNMENT = re.compile(r'\brandomi[sz]ed\s+(?:assignment|allocation|trial)\b|สุ่มจัดกลุ่ม', re.I)
+NO_ASSIGNMENT = re.compile(
+    r'(?:\b(?:no|not|never|without)\s+(?:(?:conduct|use|perform|a|any|the)\s+){0,3}|'
+    r'ไม่(?:ได้)?(?:ทำการ|มีการ)?\s*)$',
+    re.I,
+)
+P_VALUE = re.compile(
+    r'(?<!\w)p\s*([<=>≤≥])\s*([−+-]?(?:\d+(?:\.\d+)?|\.\d+))'
+    r'(?:(?:e|\s*[×x*]\s*10\s*(?:\^\s*(?P<brace>\{)?|(?=[⁺⁻⁰¹²³⁴⁵⁶⁷⁸⁹])))'
+    r'(?P<exp>[+−⁻⁺-]?[0-9⁰¹²³⁴⁵⁶⁷⁸⁹]{1,3})(?(brace)\}))?'
+    r'(?!\.\d|[\dEe⁰¹²³⁴⁵⁶⁷⁸⁹]|\s*[×x*]\s*10)',
+    re.I,
+)
+EXPONENT = str.maketrans('−⁻⁺⁰¹²³⁴⁵⁶⁷⁸⁹', '--+0123456789')
+
+
+def _asserted(pattern, text, negated=NEGATED):
+    for _, clause in clauses(text):
+        for match in pattern.finditer(clause):
+            if not negated.search(clause[max(0, match.start() - 50) : match.start()]):
+                return True
+    return False
+
+
 FIGURE = re.compile(r'(?<![A-Za-zก-๙])(?:fig(?:ure)?\.?|รูปที่|ภาพที่)\s*(\d+)', re.I)
 RULES = (
     (
@@ -105,18 +129,16 @@ def assess(spec, docs):
                 if regex.search(text):
                     add(role, code, severity, location, message, action)
             if design in ('observational', 'descriptive'):
-                for match in CAUSAL.finditer(text):
-                    if not NEGATED.search(text[max(0, match.start() - 50) : match.start()]):
-                        add(
-                            'science',
-                            'CAUSAL',
-                            'major',
-                            location,
-                            'Causal wording in a non-experimental design.',
-                            'Identify the causal assumptions and analysis, or describe the association.',
-                        )
-                        break
-                if re.search(r'\brandomi[sz]ed\s+(?:assignment|allocation|trial)\b|สุ่มจัดกลุ่ม', text, re.I):
+                if _asserted(CAUSAL, text):
+                    add(
+                        'science',
+                        'CAUSAL',
+                        'major',
+                        location,
+                        'Causal wording in a non-experimental design.',
+                        'Identify the causal assumptions and analysis, or describe the association.',
+                    )
+                if _asserted(ASSIGNMENT, text, NO_ASSIGNMENT):
                     add(
                         'methods',
                         'DESIGN',
@@ -126,7 +148,7 @@ def assess(spec, docs):
                         'Check the allocation protocol and distinguish selection from assignment.',
                     )
             for m in P_VALUE.finditer(text):
-                p = Decimal(m[2])
+                p = Decimal((m[2] + 'e' + (m['exp'] or '0')).translate(EXPONENT))
                 if not 0 <= p <= 1 or (m[1] == '<' and p == 0) or (m[1] == '>' and p == 1):
                     add(
                         'statistics',

@@ -142,7 +142,16 @@ def audit(spec, read_bytes, docs):
                     'Check the before copy and cite exact changed lines. Verify deletions manually.',
                 )
             )
-        if not loc and DONE.search(response):
+        claimed = reason and any(
+            re.search(
+                r'\b(?:we|i|have|has|was|were|already)\s*$', reason[max(0, m.start() - 32) : m.start()], re.I
+            )
+            or m[0].endswith('แล้ว')
+            for m in DONE.finditer(reason)
+        )
+        if not loc and (DONE.search(response) or claimed):
+            if claimed:
+                reason = None
             findings.append(
                 finding(
                     'REBUTTAL_OVERCLAIM',

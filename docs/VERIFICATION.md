@@ -1,5 +1,11 @@
 # Verification record
 
+## v3.1.0 Preview, 17 December 2026
+
+Synthetic, local comparison grid: 150 count conclusions (two languages × 5 × 5 count pairs × three directions); 72 group permutations (six phrasings × three value pairs × four moves); 100 unit checks (50 event datasets × two units). Before the fix, 100 contradictory answers were missed, 12 intact reorderings were flagged and 12 equal participant shares prompted review. After the fix, the expected flags matched across all 322 variants. They are regression cases selected after observing failures, not independent estimates of accuracy.
+
+Run the packaged tests in `test_v3_story.py`, `test_v3_semantics.py`, `test_v3_consistency.py` and `test_v3_pipeline.py` for the bilingual count matrix, adversarial controls and CLI checks. No research manuscript is part of these tests.
+
 ## v3.0.0 Preview, 15 December 2026
 
 The [24-capability guide](../skills/research-paper-craft/references/v3-guide.md) maps inputs to executable checks and outputs. All verification used synthetic material, including generated Office and PDF fixtures. No researcher manuscript or participant data was needed. The five earlier standalone scripts are unchanged from `724ec82`.

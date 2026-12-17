@@ -339,6 +339,87 @@ def _outline(doc, body, concepts, note):
     return result
 
 
+_EN_COUNT = re.compile(
+    r"((?:after|before|during|in|under) [^,.;!?]{1,80}), (\d{1,12}) (?:out )?of (\d{1,12}) "
+    r"((?:people|participants|patients|users|respondents) [^,.;!?]{1,120})"
+)
+_TH_COUNT = re.compile(
+    r"(?:^|(?<=คน) |(?<=\.) )((?:หลัง|ก่อน|ระหว่าง|ในกลุ่ม)\S{1,80}) "
+    r"(ผู้เข้าร่วม|ผู้ใช้|ผู้ป่วย)(\S{1,100}) (\d{1,12}) จาก (\d{1,12}) คน(?=$|[ .])"
+)
+
+
+def _count_claims(action, a, b, thai):
+    if thai:
+        for word, sign in (("มากกว่า", 1), ("น้อยกว่า", -1), ("เท่ากับ", 0)):
+            yield action + a + word + action + b, sign
+        return
+    for word, sign in (("more", 1), ("fewer", -1)):
+        base = f"{word} {action} {a}"
+        yield base + " than " + b, sign
+        if a.split()[0] == b.split()[0]:
+            yield base, sign
+    # An unordered tie has just one reading, regardless of result order.
+    if a.startswith("after ") and b.startswith("after ") and a < b:
+        yield f"the same number of {action} after either outcome", 0
+
+
+def _count_comparisons(body, doc, note):
+    """Only compare a unique pair of parallel counts. Do not infer rates or significance."""
+    observations = defaultdict(list)
+    answers = defaultdict(list)
+    for p in body:
+        if p.role not in ("finding", "answer"):
+            continue
+        # A wrapped line is not a new assertion: keep negations and comparison targets.
+        flat, end, line = p.plain.replace("\n", " "), 0, p.start
+        for sentence in p.sentences:
+            start = flat.index(sentence, end)
+            line += p.plain.count("\n", end, start)
+            where = doc.locate(line)
+            end = start + len(sentence)
+            line += p.plain.count("\n", start, end)
+            text = " ".join(sentence.casefold().split()).rstrip(".;")
+            if p.role == "answer":
+                answers[text].append(where)
+                continue
+            if m := _EN_COUNT.fullmatch(text):
+                observations[m[4]].append((m[1], int(m[2]), int(m[3]), where, "en"))
+            for m in _TH_COUNT.finditer(text):
+                observations["จำนวนผู้" + m[3]].append((m[1], int(m[4]), int(m[5]), where, m[2]))
+
+    checks = []
+    for action, pair in observations.items():
+        if len(pair) != 2 or pair[0][4] != pair[1][4]:
+            continue
+        for (a, x, total, first, subject), (b, y, other, second, _) in (pair, pair[::-1]):
+            if a == b or total != other or not total or max(x, y) > total:
+                continue
+            for claim, sign in _count_claims(action, a, b, subject != "en"):
+                for location in answers.get(claim, ()):
+                    conflict = sign != (x > y) - (x < y)
+                    checks.append(
+                        dict(
+                            answer=location,
+                            support=[first, second],
+                            counts=[x, y],
+                            denominator=total,
+                            status="conflict" if conflict else "consistent",
+                        )
+                    )
+                    if conflict:
+                        direction = {-1: "fewer", 0: "equal", 1: "more"}[sign]
+                        note(
+                            "STORY_COUNT_CONFLICT",
+                            location,
+                            f"Conclusion says {direction}, but "
+                            f"{a}: {x}/{total} ({first}); {b}: {y}/{total} ({second}).",
+                            "Check the outcome, comparison order and counts before revising the conclusion.",
+                            "major",
+                        )
+    return checks
+
+
 def _promises(spec, body, doc, concepts, note):
     main = [p for p in body if p.role not in ("caption", "summary")]
     introduction = [p for p in main if p.section == "introduction"]
@@ -697,15 +778,18 @@ def audit(spec, docs):
     records = {entry[0]["term"]: _declared(entry, body, doc, early, note) for entry in glossary}
     _acronyms(body, doc, abbreviations, known, records, note)
     promises = _promises(spec, body, doc, concepts, note)
+    comparisons = _count_comparisons(body, doc, note)
     outline = _outline(doc, body, concepts, note)
     return dict(
         document=key,
         outline=outline,
         promises=promises,
+        count_comparisons=comparisons,
         terms=list(records.values()),
         findings=findings,
         limits=[
             "Literal anchors and shared words do not verify causality, premise or answer.",
+            "Only recognized two-condition counts with equal denominators are compared. No match means unchecked.",
             "Paragraph boundaries and Thai fragments are approximate. Inspect transitions in context.",
             "Uppercase candidates, not a field dictionary. Early paragraphs are not page numbers.",
         ],

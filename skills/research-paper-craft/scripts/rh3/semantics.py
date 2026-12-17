@@ -34,6 +34,8 @@ CONCEPTS = {
         'pilot': r'\bpilot\b|นำร่อง',
     },
     'INFERENCE': {
+        'preference': r'\b(?:prefer(?:s|red|ring)?|preferences?)\b|ชื่นชอบ|(?<!รับผิด)ชอบ(?:ดู|ใช้|อ่าน|วิดีโอ|รูปภาพ|เอกสาร)',
+        'proof': r'\b(?:proves?|proved|proven)\b|พิสูจน์ว่า',
         'association': r'\b(?:associat(?:ed|ion)|correlat(?:ed|ion)|linked|related)\b|สัมพันธ์|เกี่ยวข้อง',
         'causal': r'\b(?:caus(?:e[sd]?|al|ing)|led to|drives?|drove|produc(?:es?|ed)|resulted in|due to|because of)\b|ทำให้|เป็นผลจาก|ส่งผลให้|ก่อให้เกิด',
         'descriptive': r'\bdescriptive(?:ly)?\b|เชิงพรรณนา',
@@ -48,6 +50,7 @@ CONCEPTS = {
         'annually': r'\b(?:annually|yearly|per year)\b|รายปี|ต่อปี',
     },
     'DESIGN': {
+        'controlled': r'\bcontrolled (?:study|experiment|trial)\b|การทดลองแบบมีกลุ่มควบคุม',
         'random': r'\brandomi[sz]ed\b|สุ่มจัด',
         'observational': r'\bobservational\b|เชิงสังเกต',
         'simulated': r'\b(?:simulated|synthetic)\b|จำลอง',
@@ -66,8 +69,9 @@ PATTERNS = {
 UNITS = re.compile(
     r'(?<=\d)\s*(?P<unit>percentage points?|percent(?:age)?|จุดร้อยละ|ร้อยละ|จุดเปอร์เซ็นต์|เปอร์เซ็นต์|%|‰|'
     r'ppm|pp|[kMGmunµμ]?(?:[WVJAgmsLN]|Hz|Pa|B|Wh|bps)|hours?|minutes?|days?|weeks?|months?|years?|'
-    r'°[CF]|วัน|สัปดาห์|เดือน|ปี|วินาที|นาที|ชั่วโมง)(?![A-Za-z])'
+    r'°[CF]|วัน|สัปดาห์|เดือน|ปี|วินาที|นาที|ชั่วโมง)(?![A-Za-z])|(?<!จุด)ร้อยละ(?=\s*\d)'
 )
+GROUP = re.compile(r'\b(?:group|team|site|cohort)\s+[a-z][\w-]*|(?:กลุ่ม|ทีม|สาขา)\s*[ก-๙A-Za-z]+', re.I)
 CITATION = re.compile(review_revision.PATTERNS['CITATION_CHANGED'])
 NUMBER = re.compile(review_revision.PATTERNS['NUMBER_CHANGED'], re.I)
 VERSION = re.compile(r'(?i)(?:\bv(?:er(?:sion)?)?\.?|เวอร์ชัน|เวอร์ชั่น|รุ่น)\s*(\d+(?:\.\d+)+(?:-[a-z0-9]+)?)')
@@ -81,7 +85,7 @@ TOPIC = re.compile(r'[a-z]+|[\u0e00-\u0e7f]+')
 STOP = set('a an the to of or on in and was were is it this by there as had from these for with'.split())
 ACTIONS = {
     'COUNTED_UNIT': 'Check what was counted, not just the number.',
-    'INFERENCE': 'Match causal language to the study design and evidence.',
+    'INFERENCE': 'Check whether the evidence supports preference, proof or causation rather than observation.',
     'MEASUREMENT': 'Check unit, scale and denominator against the source.',
     'CAVEAT': 'Restore any material boundary, exclusion or limitation.',
     'DIRECTION': 'Compare direction and reference group with the original estimate.',
@@ -110,7 +114,7 @@ def signature(text):
     fields['NUMBER'] = NUMBER.findall(prose)
     fields['MEASUREMENT'] = []
     for m in UNITS.finditer(prose):
-        unit = m['unit']
+        unit = m['unit'] or m[0]
         if unit in ('จุดเปอร์เซ็นต์', 'จุดร้อยละ', 'percentage point', 'percentage points'):
             unit = 'pp'
         elif unit in ('เปอร์เซ็นต์', 'ร้อยละ', 'percent', 'percentage'):
@@ -137,12 +141,26 @@ def _index(text):
         # Keep single-letter group labels even when they spell an article.
         words.update(re.findall(r'\b[A-Z]\b', clause))
         fields = signature(clause)
+        if len(set(fields.get('NUMBER', ()))) > 1:
+            labels = [label.casefold() for label in GROUP.findall(clause)]
+            if len(labels) >= 2:
+                fields['GROUP_ORDER'] = labels
         for name, regex in QUALIFIERS.items():
             values = [m.group().casefold() for m in regex.finditer(clause)]
             if values:
                 fields[name] = values
         result.append(Clause(no, line, clause, words, fields))
     return result
+
+
+def _group_pair(text):
+    # Only commute complete observations, never a list of names followed by a list of values.
+    parts = re.split(r' and | ส่วน', ' '.join(text.casefold().rstrip('.').split()))
+    if len(parts) == 2 and all(
+        GROUP.match(part) and len(GROUP.findall(part)) == len(NUMBER.findall(part)) == 1 for part in parts
+    ):
+        return sorted(parts)
+    return None
 
 
 def _changed(old, new):
@@ -251,6 +269,12 @@ def compare(before, after, locked_terms=(), key='revision'):
         shifts = sorted(
             k for k in old_values.keys() | new_values.keys() if old_values.get(k, []) != new_values.get(k, [])
         )
+        if (
+            'GROUP_ORDER' in shifts
+            and (pair := _group_pair(previous.text))
+            and pair == _group_pair(current.text)
+        ):
+            shifts = [k for k in shifts if k not in ('GROUP_ORDER', 'NUMBER')]
         if shifts:
             where = (
                 f'{key}: before line {previous.line} clause {previous.no} → '

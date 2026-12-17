@@ -11,6 +11,7 @@ from unittest.mock import patch
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 from rh3 import literature
 from rh3.literature_crossref import lookup
+from rh3.literature_text import contains
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -27,6 +28,12 @@ def record(**kwargs):
 
 
 class Literature(unittest.TestCase):
+    def test_numeric_locator_keeps_the_comparator(self):
+        for prefix in ('< ', '≤\t', '≥  ', '− ', '1', '0.'):
+            self.assertFalse(contains(prefix + '5% failed', '5% failed'))
+        self.assertTrue(contains('< 5% failed. Then 5% failed.', '5% failed'))
+        self.assertTrue(contains('We found ≤ 5% failed.', '≤ 5% failed'))
+
     def test_never_match_a_suffix_of_a_decimal_or_signed_quantity(self):
         text = '5% of samples failed'
         self.citation.update(claim=text, quote=text)

@@ -26,7 +26,7 @@ from rh3 import (
 from rh3.core import finding, load_json, obj, relative, rows, sha, string, strings
 from rh3.documents import read_documents
 
-VERSION = '3.0.0'
+VERSION = '3.1.0'
 SECTIONS = {
     'quant',
     'visual',
@@ -159,7 +159,9 @@ def _text(docs, files, locked, collect):
                 )
             )
         collect('lint', dict(findings=alerts, status=lint['status']), doc.id)
-        collect('style', dict(findings=humanize.inspect_style(doc.text, doc.id), upstream='5.0.0'), doc.id)
+        genre = 'proposal' if doc.role.casefold() == 'proposal' else 'paper'
+        cues = humanize.inspect_style(doc.text, doc.id, genre=genre)
+        collect('style', dict(findings=cues, upstream='5.0.0', genre=genre), doc.id)
     return incomplete
 
 

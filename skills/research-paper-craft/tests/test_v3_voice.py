@@ -301,6 +301,12 @@ class VoiceTests(unittest.TestCase):
                 self.compress(text, target_words=1, emit_candidate=True)
                 self.assertFalse(self.renders)
 
+    def test_no_compression_in_multiline_quotes(self):
+        for left, right in (("'", "'"), ('‘', '’'), ('<blockquote>', '</blockquote>')):
+            text = f'The manual reads {left}Start here.\n\nWe sort boxes. We sort boxes.\n\nThen stop.{right}'
+            self.compress(text, target_words=1, emit_candidate=True)
+            self.assertFalse(self.renders)
+
     def test_project_locks_protect_the_whole_paragraph(self):
         spec = {'document': 'paper', 'compression': {'target_words': 3, 'emit_candidate': True}}
         doc = document('We sort boxes. We sort boxes.')

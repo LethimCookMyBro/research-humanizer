@@ -28,4 +28,12 @@ def contains(text, term):
         left += r'(?<!\d[.,])(?<![+−\-±/<>≤≥])'
     if term[-1].isdigit():
         right += r'(?![.,]\d|[%‰/])'
-    return bool(re.search(left + re.escape(term) + right, text))
+    for match in re.finditer(left + re.escape(term) + right, text):
+        if term[0].isdigit():
+            pos = match.start()
+            while pos and text[pos - 1].isspace():
+                pos -= 1
+            if pos and text[pos - 1] in '+−-±/<>≤≥':
+                continue
+        return True
+    return False

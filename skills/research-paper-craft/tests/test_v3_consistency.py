@@ -8,6 +8,49 @@ from rh3.documents import read_documents
 
 
 class ConsistencyTests(unittest.TestCase):
+    def test_independent_distinct_person_check_requires_complete_unambiguous_ids(self):
+        from rh3 import quant
+
+        spec = [dict(id='rate', aliases=['Rate'], unit='%', check='rows')]
+        source = 'participant,result\nalice,yes\nalice,no\nbob,yes\nbob,no\n'
+        for data, warn in (
+            (source, True),
+            (source.replace('bob,yes', 'alice,yes'), False),
+            (source.replace('participant', 'site'), True),
+            (source.replace('bob,yes', ',yes'), True),
+            (source.replace('alice,yes', 'carol,yes').replace('bob,yes', 'dave,yes'), False),
+        ):
+            checks = quant.audit(
+                {'checks': [dict(id='rows', op='percent', csv='raw.csv', column='result', equals='yes')]},
+                lambda _: data.encode(),
+            )['results']
+            self.assertNotIn('alice', str(checks))
+            self.assertEqual(
+                'FACT_DENOMINATOR' in self.codes('Rate was 50% of people.', metrics=spec, quant=checks), warn
+            )
+
+    def test_superscript_does_not_silently_match_and_rounding_preserves_decimal(self):
+        from rh3 import quant
+
+        speed = [dict(id='speed', aliases=['Speed'], unit='m/s', expected=3)]
+        self.assertIn('FACT_AMBIGUOUS', self.codes('Speed was 3 m/s².', metrics=speed))
+        value = '123.456789012345678'
+        audit = quant.audit(
+            {'checks': [dict(id='d', op='mean', values=[value], unit='ms', decimals=15)]}, None
+        )
+        kwargs = dict(metrics=[dict(id='d', aliases=['Delay'], unit='ms', check='d')], quant=audit['results'])
+        self.assertFalse(self.codes(f'Delay was {value} ms.', **kwargs))
+        self.assertIn('FACT_SOURCE_CONFLICT', self.codes('Delay was 123.456789012345679 ms.', **kwargs))
+
+    def test_row_percentage_is_not_a_unique_participant_rate(self):
+        spec = [dict(id='rate', aliases=['Rate'], unit='%', check='rows')]
+        check = dict(id='rows', op='percent', rounded=75, report_unit='%', n=4)
+        for text in ('Rate was 75% of participants.', 'Rate 75% ของผู้เข้าร่วม'):
+            self.assertIn('FACT_DENOMINATOR', self.codes(text, metrics=spec, quant=[check]))
+        self.assertFalse(self.codes('Rate was 75% of events.', metrics=spec, quant=[check]))
+        del check['n']
+        self.assertFalse(self.codes('Rate was 75% of participants.', metrics=spec, quant=[check]))
+
     def test_percentage_points_and_scalar_bounds(self):
         metric = [dict(id='rate', aliases=['ผลต่าง'], unit='pp', expected=20)]
         self.assertFalse(self.codes('ผลต่าง 20 จุดร้อยละ', metrics=metric))

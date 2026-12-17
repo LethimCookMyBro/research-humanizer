@@ -1,5 +1,19 @@
 # Numerical and equation audit / ตรวจตัวเลขและสมการ
 
+For CSV `percent` with `equals`, one unambiguous `participant` or `participant_id` header
+and complete filtered IDs and outcomes enable a second check. `participants_any_match`
+counts distinct IDs with at least one matching row, not first attempts or all attempts.
+Only aggregate counts and exact share agreement are returned. Equal shares avoid a
+denominator warning even when IDs repeat; they do not establish that the study intended
+this definition. Missing IDs, incomplete outcomes or ambiguous headers leave the warning
+in place. The original row calculation is unchanged.
+
+เกณฑ์ตรวจซ้ำคือมีอย่างน้อยหนึ่งแถวที่ตรงเงื่อนไขต่อรหัสคน หากงานใช้ครั้งแรกหรือทุกครั้ง ให้คำนวณตามเกณฑ์ของงานแยกต่างหาก
+
+For `percent` based on matching rows, confirm whether each row represents a different person. `FACT_DENOMINATOR` asks for that check, not an automatic conversion. For example, three failures in four events can involve one of two participants. The checker compares adjacent forms such as `3 of 4 (75%)` and `75% (3 of 4)`. `PROSE_MAJORITY` asks whether a nearby majority claim refers to the same subset. Scalar checks retain `rounded_decimal` for exact comparisons; `rounded` remains the numeric display value.
+
+จำนวนครั้งไม่ใช่จำนวนคน ตรวจหน่วยนับก่อนรายงานสัดส่วน การตรวจสมการรองรับนิพจน์สเกลาร์ที่ระบุเท่านั้น ตรวจดัชนี ชนิดของตัวแปร ข้อสมมติ และเหตุผลของการตัดพจน์กับผู้เชี่ยวชาญต่างหาก
+
 Use the [synthetic section](../examples/v3/quant.json) as the value of `quant`, with its [CSV](../examples/v3/quant-data.csv) in the same project directory. The intentional mismatch is `checks.success`. Batch A contains 3 successes in 4 rows, or 75%, not 80%. The file is an audit input, not manuscript evidence.
 
 ตัวอย่างนี้เป็นข้อมูลจำลอง ใส่ไฟล์ JSON ในส่วน `quant` โดยวาง CSV ไว้ใต้รากโปรเจกต์เดียวกัน ผลที่ตั้งใจให้ตรวจพบคือกลุ่ม A สำเร็จ 3 จาก 4 ครั้ง คิดเป็น 75% ไม่ใช่ 80% ตัวตรวจอ่านเฉพาะข้อมูลที่ระบุและไม่แก้ต้นฉบับ
