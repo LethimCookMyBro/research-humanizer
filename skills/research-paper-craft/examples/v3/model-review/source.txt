@@ -1,0 +1,4 @@
+Among 24 seedlings in one greenhouse, 12 sprouted by day 7 [1]. No other sites were observed.
+The outage log lists 5 failed requests among 200 attempts [2]. It contains no account identifiers.
+The trial recorded 7 of 20 samples above the detection limit [3]. Repeat measurements were not collected.
+Students chose which class to attend. Attendance correlated with higher scores [4].

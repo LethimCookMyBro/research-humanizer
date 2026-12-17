@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "documents": [
+    {
+      "id": "claims",
+      "role": "paper",
+      "path": "claims.txt"
+    },
+    {
+      "id": "source",
+      "role": "source",
+      "path": "source.txt"
+    }
+  ],
+  "evidence": {
+    "nodes": [
+      {
+        "id": "s1",
+        "kind": "observation",
+        "document": "source",
+        "line": 1
+      },
+      {
+        "id": "c1",
+        "kind": "claim",
+        "document": "claims",
+        "line": 1,
+        "depends_on": [
+          "s1"
+        ]
+      },
+      {
+        "id": "s2",
+        "kind": "observation",
+        "document": "source",
+        "line": 2
+      },
+      {
+        "id": "c2",
+        "kind": "claim",
+        "document": "claims",
+        "line": 2,
+        "depends_on": [
+          "s2"
+        ]
+      },
+      {
+        "id": "s3",
+        "kind": "observation",
+        "document": "source",
+        "line": 3
+      },
+      {
+        "id": "c3",
+        "kind": "claim",
+        "document": "claims",
+        "line": 3,
+        "depends_on": [
+          "s3"
+        ]
+      },
+      {
+        "id": "s4",
+        "kind": "observation",
+        "document": "source",
+        "line": 4
+      },
+      {
+        "id": "c4",
+        "kind": "claim",
+        "document": "claims",
+        "line": 4,
+        "depends_on": [
+          "s4"
+        ]
+      }
+    ],
+    "model_review": true
+  }
+}

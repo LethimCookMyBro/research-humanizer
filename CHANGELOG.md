@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.2.0 Preview, 2026-12-17
+
+- Separate counts and shares for unequal denominators. Compare named rates on common exposures and check declared significance against p-values and matched confidence intervals.
+- Pair local evidence checks with a host LLM review packet. Bind replies to the evidence snapshot, exact claim text and source IDs. Reject stale replies or proposed edits.
+- Move historical summaries out of both README introductions. Add a screenshot of the actual offline demo, a two-line Quick Start and expandable prompts. [Release notes](docs/releases/v3.2.0.md).
+
 ## 3.1.0 Preview, 2026-12-17
 
 - Compare supported English and Thai count conclusions with the two cited conditions, including ties and reversed order. Report both result locations without rewriting the source.

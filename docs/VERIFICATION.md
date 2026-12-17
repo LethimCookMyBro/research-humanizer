@@ -1,5 +1,12 @@
 # Verification record
 
+## v3.2.0 Preview, 17 December 2026
+
+- The synthetic matrix checked 888 English and Thai statements about counts and proportions with unequal denominators (592 reversed or false ties, 296 consistent), 588 significance cases varying alpha and p-value bounds, and 48 difference/ratio interval cases. Expected outcomes matched in all 1,524 variants. This is targeted regression coverage, not independent accuracy across disciplines.
+- One host model reviewed the [four synthetic evidence pairs](../skills/research-paper-craft/examples/v3/model-review/project.json). It distinguished a supported observation, unavailable distinct users, a conflicting sample count and a causal overclaim. Import preserved the unresolved state. Tests also reject altered numbers, changed references, unrecognized fields and stale replies. This does not measure reviewer reliability or verify third-party model identity.
+- The README screenshot is an actual local Chrome render with the NUMBER_MISMATCH filter. Run Quick Start in a clean copy to reproduce it. The publication checks are offline; no manuscript or real participant data was used.
+- Repeat the packaged suites from the repository root: `python -B -m unittest discover -s tests` and `python -B -m unittest discover -s skills/research-paper-craft/tests`. See the [model review guide](../skills/research-paper-craft/references/v3-model-review.md) for the separate host step.
+
 ## v3.1.0 Preview, 17 December 2026
 
 Synthetic, local comparison grid: 150 count conclusions (two languages × 5 × 5 count pairs × three directions); 72 group permutations (six phrasings × three value pairs × four moves); 100 unit checks (50 event datasets × two units). Before the fix, 100 contradictory answers were missed, 12 intact reorderings were flagged and 12 equal participant shares prompted review. After the fix, the expected flags matched across all 322 variants. They are regression cases selected after observing failures, not independent estimates of accuracy.

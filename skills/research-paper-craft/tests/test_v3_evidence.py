@@ -10,6 +10,36 @@ from rh3.evidence import audit
 
 
 class LineageTests(unittest.TestCase):
+    def test_same_document_via_an_alias_is_not_independent_support(self):
+        self.docs = read_documents(
+            [
+                dict(id='a', role='paper', path='data/test.md'),
+                dict(id='b', role='source', path=r'data\test.md'),
+            ],
+            lambda _: b'Same text.',
+        )
+        self.spec = dict(
+            model_review=True,
+            nodes=[
+                dict(id='obs', kind='observation', document='b', line=1),
+                dict(id='claim', kind='claim', document='a', line=1, depends_on=['obs']),
+            ],
+        )
+        self.assertEqual(self.report()['model_review']['unbound'], ['claim'])
+
+    def test_model_review_never_exports_invalid_or_self_referential_claims(self):
+        for line in (1, 99):
+            self.spec = dict(
+                model_review=True,
+                nodes=[
+                    dict(id='obs', kind='observation', document='paper', line=1),
+                    dict(id='claim', kind='claim', document='paper', line=line, depends_on=['obs']),
+                ],
+            )
+            result = self.report()
+            self.assertEqual(result['model_review']['unbound'], ['claim'])
+            self.assertEqual(result['renders']['model-review.json']['claims'], {})
+
     def test_locator_must_not_match_the_end_of_another_number(self):
         self.docs['paper'].text = 'We dropped 13 records.\nThis is limited to one cohort.'
         self.nodes[5]['contains'] = '3 records'

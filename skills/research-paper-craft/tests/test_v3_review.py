@@ -71,6 +71,64 @@ Contact research@example.org.
                 rows = self.assess('p = ' + example + '.')['findings']
                 self.assertEqual('REVIEW_P_RANGE' in {r['code'] for r in rows}, invalid)
 
+    def test_significance_direction_and_declared_threshold(self):
+        for text in (
+            'Statistically significant (p = .08, α = .05).',
+            'Not significant at alpha = .1 (p <= .05).',
+            'No statistically significant difference (p < 2 × 10⁻², alpha = .02).',
+            'แตกต่างอย่างมีนัยสำคัญทางสถิติ (p >= .08, α = .01)',
+            'ไม่พบความแตกต่างอย่างมีนัยสำคัญทางสถิติ (p ≤ .001, α = .05)',
+            'ไม่มีนัยสำคัญทางสถิติ (p = 3e-3, α = .01)',
+        ):
+            with self.subTest(text=text):
+                rows = self.assess(text)['findings']
+                self.assertEqual(
+                    [(r['code'], r['severity']) for r in rows], [('REVIEW_P_SIGNIFICANCE', 'major')]
+                )
+
+    def test_threshold_probes_are_not_test_results(self):
+        for text in (
+            'The result was statistically significant (p > .05).',
+            'The result was non-significant (p < .05).',
+            'ผลไม่แตกต่างกันอย่างมีนัยสำคัญทางสถิติ (p = .003)',
+        ):
+            with self.subTest(text=text):
+                (row,) = self.assess(text)['findings']
+                self.assertEqual((row['code'], row['severity']), ('REVIEW_P_SIGNIFICANCE', 'review'))
+                self.assertIn('0.05', row['message'])
+
+    def test_no_cross_endpoint_inference_or_ambiguous_bounds(self):
+        for text in (
+            'The difference was significant (p = .08, alpha = .10).',
+            'We chose alpha = .01.\nThe difference was not significant (p = .02).',
+            'No outliers were removed, and results were statistically significant (p = .03).',
+            'We did not infer equivalence (p = .7).',
+            'ไม่พบผลอย่างมีนัยสำคัญทางสถิติ (p > .05)',
+            'No significant difference (p = .03, α = .01).',
+            'Significant (p = .05).',
+            'Not significant (p ≤ .05).',
+            'Significant (p ≥ .05).',
+            'No significant effect (p < .20).',
+            'Significant (p > .01).',
+            'A was significant (p < .01); B was not significant (p = .3).',
+            'No effect on A. For B, p = .31.',
+            'No difference was detected (p = .26).',
+            'The effects cannot be treated as equivalent (p = .32).',
+            'There was no statistically significant difference (p = .11).',
+            'It is unclear whether the effect is significant (p = .25).',
+            'The effect was clinically significant (p = .19).',
+            'The two groups were not equivalent (p = .25).',
+            'ไม่แตกต่างอย่างมีนัยสำคัญทางสถิติ (p ≥ .07)',
+            'ผลมีนัยสำคัญทางคลินิก (p = .24)',
+        ):
+            with self.subTest(text=text):
+                self.assertFalse(self.assess(text)['findings'])
+
+    def test_range_checks_still_run_for_multiple_results(self):
+        for op, bad in (('<=', '−.2'), ('>=', '1.2')):
+            rows = self.assess(f'p = .3 and p {op} {bad}.')['findings']
+            self.assertEqual([r['code'] for r in rows], ['REVIEW_P_RANGE'])
+
     def test_adequate_context_and_negative_causal_language(self):
         self.assertFalse(
             self.assess(

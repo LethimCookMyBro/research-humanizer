@@ -14,6 +14,52 @@ DEMO = ROOT / 'examples/v3'
 
 
 class PipelineTests(unittest.TestCase):
+    def test_model_review_binds_claim_and_source_without_overriding_local_checks(self):
+        source = 'Six observations in one sample [1].'
+        claim = 'All 10 studies establish a causal effect [2].'
+        self.draft.write_text(source + '\n' + claim, encoding='utf-8')
+        (self.tmp / 'old.md').write_text(source + '\n' + claim.replace('[2]', '[1]'), encoding='utf-8')
+        nodes = [
+            dict(id='sample', kind='observation', document='paper', line=1),
+            dict(id='result', kind='claim', document='paper', line=2, depends_on=['sample']),
+        ]
+        config = dict(nodes=nodes, model_review=True)
+        documents = [dict(id='paper', role='paper', path='paper.md', before='old.md')]
+        folder = self.tmp / 'packet'
+        path = self.configure(evidence=config, documents=documents)
+        first = self.execute(path, '--json', '--report-dir', folder, status=2)
+        self.assertTrue(json.loads(first.stdout)['incomplete'])
+        packet = json.loads((folder / 'model-review.json').read_bytes())
+        self.assertEqual(packet['claims']['result']['text'], claim)
+        self.assertEqual(packet['sources']['sample']['text'], source)
+        config['model_review'] = 'reply.json'
+        path = self.configure(evidence=config, documents=documents)
+
+        def check(status=0, **updates):
+            row = dict(
+                id='result', claim=claim, sources=['sample'], verdict='overclaim', reason='Limited sample.'
+            )
+            row.update(updates)
+            reply = dict(packet_sha256=packet['packet_sha256'], reviews=[row])
+            (self.tmp / 'reply.json').write_text(json.dumps(reply), encoding='utf-8')
+            return self.execute(path, '--json', status=status)
+
+        self.assertIn('MODEL_OVERCLAIM', check().stdout)
+        ok = json.loads(check(verdict='supported').stdout)
+        self.assertTrue(any('CITATION' in f['code'] for f in ok['findings']))
+        self.assertFalse(ok['ready_to_submit'])
+        for change in (
+            dict(claim=claim.replace('10', '100')),
+            dict(claim=claim.replace('[2]', '[1]')),
+            dict(sources=['wrong']),
+            dict(rewrite='new'),
+            dict(verdict='accept'),
+        ):
+            self.assertIn('incomplete:', check(2, **change).stderr.lower())
+        self.assertEqual(self.draft.read_text(encoding='utf-8'), source + '\n' + claim)
+        self.draft.write_text(source.replace('Six', 'Ten') + '\n' + claim, encoding='utf-8')
+        self.assertIn('stale', check(2).stderr.lower())
+
     def test_equal_counts_block_a_directional_claim_in_json_and_html(self):
         self.draft.write_text(
             '# Results\nAfter practice, 2 of 4 people finished. After rest, 2 of 4 people finished.\n'
@@ -102,7 +148,7 @@ class PipelineTests(unittest.TestCase):
         before = set(self.tmp.iterdir())
         report = json.loads(self.execute('--demo', '--json').stdout)
         self.assertEqual(before, set(self.tmp.iterdir()))
-        self.assertEqual(report['version'], '3.1.0')
+        self.assertEqual(report['version'], '3.2.0')
         self.assertEqual(len(report['reviewers']), 10)
         self.assertEqual(report['status'], 'blocked')
         self.assertFalse(report['ready_to_submit'])

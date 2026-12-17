@@ -153,6 +153,58 @@ class OutlineTests(unittest.TestCase):
                         expected = direction != (left > right) - (left < right)
                         self.assertEqual("STORY_COUNT_CONFLICT" in codes(run(text)), expected, text)
 
+    def test_counts_and_shares_can_point_in_opposite_directions(self):
+        data = "# Results\nIn A, 3 of 10 samples passed. In B, 2 of 4 samples passed.\n# Conclusion\n"
+        for claim, basis, conflict in (
+            ("More samples passed in A than in B.", "count", False),
+            ("Fewer samples passed in A than in B.", "count", True),
+            ("The same number of samples passed in A and in B.", "count", True),
+            ("A higher percentage of samples passed in A than in B.", "proportion", True),
+            ("A lower share of samples passed in A than in B.", "proportion", False),
+            ("The same proportion of samples passed in A and B.", "proportion", True),
+        ):
+            with self.subTest(claim=claim):
+                report = run(data + claim)
+                (check,) = report["count_comparisons"]
+                self.assertEqual(check["basis"], basis)
+                self.assertEqual(check["denominators"], [10, 4])
+                self.assertIsNone(check["denominator"])
+                self.assertEqual(check["status"], "conflict" if conflict else "consistent")
+                self.assertEqual(f"STORY_{basis.upper()}_CONFLICT" in codes(report), conflict)
+
+    def test_share_ties_and_near_ties_do_not_use_rounded_rates(self):
+        claim = "# Conclusion\nThe same proportion of devices failed in A and in B."
+        for x, n, y, d, conflict in (
+            (3, 9, 1, 3, False),
+            (999999999998, 999999999999, 999999999997, 999999999998, True),
+        ):
+            report = run(
+                f"# Results\nIn A, {x} of {n} devices failed. In B, {y} of {d} devices failed.\n" + claim
+            )
+            (check,) = report["count_comparisons"]
+            self.assertEqual(check["status"], "conflict" if conflict else "consistent")
+
+    def test_thai_count_vs_share_and_unsupported_readings(self):
+        data = "# ผลการวิจัย\nหลังฝึก ผู้เข้าร่วมทำงานเสร็จ 3 จาก 10 คน หลังพัก ผู้เข้าร่วมทำงานเสร็จ 2 จาก 4 คน\n# บทสรุป\n"
+        for prefix, word, conflict in (
+            ("จำนวน", "มากกว่า", False),
+            ("สัดส่วน", "สูงกว่า", True),
+            ("ร้อยละ", "ต่ำกว่า", False),
+            ("เปอร์เซ็นต์", "เท่ากับ", True),
+        ):
+            report = run(data + f"{prefix}ผู้ทำงานเสร็จหลังฝึก{word}{prefix}ผู้ทำงานเสร็จหลังพัก")
+            (check,) = report["count_comparisons"]
+            self.assertEqual(check["status"], "conflict" if conflict else "consistent")
+        samples = "# ผลการวิจัย\nในกลุ่มก ตัวอย่างผ่าน 3 จาก 10 ชิ้น ในกลุ่มข ตัวอย่างผ่าน 2 จาก 4 ชิ้น\n# บทสรุป\n"
+        claim = "สัดส่วนตัวอย่างผ่านในกลุ่มกสูงกว่าสัดส่วนตัวอย่างผ่านในกลุ่มข"
+        self.assertIn("STORY_PROPORTION_CONFLICT", codes(run(samples + claim)))
+        full = "สัดส่วนผู้เข้าร่วมทำงานเสร็จหลังฝึกสูงกว่าสัดส่วนผู้เข้าร่วมทำงานเสร็จหลังพัก"
+        self.assertIn("STORY_PROPORTION_CONFLICT", codes(run(data + full)))
+        self.assertFalse(run(samples.replace("4 ชิ้น", "4 ชิ้น ไม่ใช่ผลจริง") + claim)["count_comparisons"])
+        self.assertFalse(run(samples.replace("4 ชิ้น", "4 ชุด") + claim)["count_comparisons"])
+        self.assertFalse(run(samples + claim + "อย่างมีนัยสำคัญ")["count_comparisons"])
+        self.assertFalse(run(samples.replace("2 จาก 4", "0 จาก 0") + claim)["count_comparisons"])
+
     def test_count_direction_requires_unambiguous_matching_conditions(self):
         result = "# Results\nIn A, 2 of 5 people returned.\nIn B, 4 of 5 people returned."
         answer = "Fewer people returned in B than in A."
@@ -178,8 +230,9 @@ class OutlineTests(unittest.TestCase):
             "It is unclear whether fewer people returned in B.",
         ):
             self.assertFalse(conflict(result, claim))
+        self.assertTrue(conflict(result.replace("4 of 5", "4 of 6"), answer))
         for body in (
-            result.replace("4 of 5", "4 of 6"),
+            result.replace("4 of 5", "0 of 0"),
             result.replace("4 of 5", "7 of 5"),
             result + "\nIn A, 5 of 5 people returned.",
             result.replace("In A", "In B"),

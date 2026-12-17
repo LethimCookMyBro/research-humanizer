@@ -8,7 +8,7 @@ import io
 import re
 from statistics import NormalDist
 
-from rh3.core import finding, ident, obj, rows, string
+from rh3.core import finding, ident, index, obj, rows, string
 from rh3.equations import audit_equations, number, numeric_json, unit
 
 
@@ -333,12 +333,15 @@ def _check(c, read_bytes, findings):
             row["status"] = "match"
         else:
             row["status"] = "mismatch"
+            calculation = f"{op} gives {row['rounded']} {dest}, not {reported}."
+            if op == "percent" and dest == "%":
+                calculation = f"Reported {reported}%; source: {row['numerator']}/{row['denominator']} = {row['rounded']}%."
             findings.append(
                 finding(
                     "NUMBER_MISMATCH",
                     "major",
                     loc,
-                    f"{op} gives {row['rounded']} {dest}, not {reported}.",
+                    calculation,
                     "Recheck the source, denominator, precision and all reported occurrences.",
                 )
             )
@@ -351,9 +354,128 @@ def round_half_up(value, decimals):
         return value.quantize(Decimal(1).scaleb(-decimals), rounding=ROUND_HALF_UP)
 
 
+def _comparison(key, item, checks, findings):
+    loc = "comparisons." + key
+    basis = item.get("basis")
+    fields = {"id", "left", "right", "basis", "direction"}
+    if basis == "rate":
+        fields.add("exposure_unit")
+        string(item.get("exposure_unit"), loc + ".exposure_unit")
+    obj(item, loc, fields)
+    left, right = (ident(item.get(k), loc + "." + k) for k in ("left", "right"))
+    if left == right or not {left, right} <= checks.keys():
+        raise ValueError(f"{loc}: link two distinct check IDs")
+    if basis not in ("count", "proportion", "rate") or item.get("direction") not in (
+        "higher",
+        "lower",
+        "equal",
+    ):
+        raise ValueError(f"{loc}: specify count/proportion/rate and higher/lower/equal")
+    values = []
+    for name in (left, right):
+        spec, row = checks[name]
+        if row["op"] != ("ratio" if basis == "rate" else "percent"):
+            raise ValueError(
+                f"{loc}: link ratio checks for rates or percent checks for counts and proportions"
+            )
+        if row["status"] == "not_checked":
+            break
+        # CSV percentages expose integer counts. For exposures retain the original decimal literals.
+        source = spec if basis == "rate" else row
+        a, b = (number(source[k], loc) for k in ("numerator", "denominator"))
+        if a < 0 or b <= 0:
+            break
+        values.append(Fraction(a) if basis == "count" else Fraction(a) / Fraction(b))
+    observed = None
+    if len(values) == 2:
+        x, y = values
+        observed = "higher" if x > y else "lower" if x < y else "equal"
+    if observed != item["direction"]:
+        findings.append(
+            finding(
+                "COMPARISON_DIRECTION" if observed else "COMPARISON_UNRESOLVED",
+                "major",
+                loc,
+                f"{basis}: {left} versus {right} is {observed or 'unresolved'}, reported {item['direction']}.",
+                "Verify check IDs, populations, denominators and common exposure units.",
+            )
+        )
+    return dict(**item, observed=observed)
+
+
+def _contrast(key, item, findings):
+    """Check a declared two-sided contrast, never infer the test from two group intervals."""
+    loc = "contrasts." + key
+    obj(
+        item,
+        loc,
+        {"id", "measure", "estimate", "ci", "confidence", "alpha", "p", "significant", "matched_two_sided"},
+    )
+    measure = item.get("measure")
+    claim = item.get("significant")
+    matched = item.get("matched_two_sided", False)
+    if measure not in ("difference", "ratio") or type(claim) is not bool or type(matched) is not bool:
+        raise ValueError(f"{loc}: specify difference/ratio and boolean decisions")
+    bounds = item.get("ci")
+    if not isinstance(bounds, list) or len(bounds) != 2:
+        raise ValueError(f"{loc}: expected ci [lower, upper]")
+    low, high = (number(n, loc) for n in bounds)
+    estimate, alpha, confidence = (number(item.get(n), loc) for n in ("estimate", "alpha", "confidence"))
+    null = 1 if measure == "ratio" else 0
+    if low > high or (null == 1 and min(low, estimate) <= 0) or not (0 < alpha < 1 and 0 < confidence < 1):
+        raise ValueError(f"{loc}: invalid interval, effect scale, confidence or alpha")
+    issues = []
+
+    def flag(code, message):
+        issues.append(code)
+        findings.append(
+            finding(
+                "CONTRAST_" + code,
+                "review",
+                loc,
+                message,
+                "Verify the unrounded estimate, null value, test, sidedness and any adjustment.",
+            )
+        )
+
+    if not low <= estimate <= high:
+        flag("ESTIMATE", "Point estimate lies outside the supplied interval. Check method and scale.")
+    ci_decision = p_decision = None
+    if matched and low < high and confidence == 1 - alpha and null not in (low, high):
+        ci_decision = high < null or low > null
+        if ci_decision != claim:
+            flag(
+                "CI",
+                f"Reported significance conflicts with the matched interval [{low}, {high}] at null {null}.",
+            )
+    if "p" in item:
+        p = number(item["p"], loc)
+        if not 0 <= p <= 1:
+            raise ValueError(f"{loc}: p must be between zero and one")
+        if p != alpha:
+            p_decision = p < alpha
+            if p_decision != claim:
+                flag("P", f"Reported significance conflicts with p={p} versus alpha={alpha}.")
+            if ci_decision is not None and p_decision != ci_decision:
+                flag(
+                    "DISAGREE",
+                    "The supplied p-value and matched confidence interval give different decisions.",
+                )
+    if ci_decision is None or ("p" in item and p_decision is None):
+        flag("UNRESOLVED", "Boundary, unmatched method or different confidence level. Review manually.")
+    return dict(
+        id=key,
+        null=null,
+        reported_significant=claim,
+        ci_excludes_null=ci_decision,
+        p_below_alpha=p_decision,
+        issues=issues,
+    )
+
+
 def audit(spec, read_bytes):
     """Audit a small quant section. File access belongs solely to the caller."""
-    obj(spec, "quant", {"checks", "symbols", "equations", "references"})
+    obj(spec, "quant", {"checks", "symbols", "equations", "references", "contrasts", "comparisons"})
     checks = rows(spec.get("checks", []), "checks", 128)
     if len({ident(c.get("id")) for c in checks}) != len(checks):
         raise ValueError("duplicate check id")
@@ -362,14 +484,24 @@ def audit(spec, read_bytes):
         # Align every allowed literal from 1e-129 to 1e129 plus a 100000-row carry.
         ctx.prec = 280
         results = [_check(c, read_bytes, findings) for c in checks]
+        by_id = {c["id"]: (c, row) for c, row in zip(checks, results, strict=True)}
+        comparisons = [
+            _comparison(k, c, by_id, findings)
+            for k, c in index(spec.get("comparisons", []), "comparisons", 128).items()
+        ]
+        contrasts = [
+            _contrast(k, c, findings) for k, c in index(spec.get("contrasts", []), "contrasts", 128).items()
+        ]
         registry, equations = audit_equations(spec, findings, read_bytes)
-    if not (checks or registry or equations or spec.get('references')):
+    if not (checks or contrasts or registry or equations or spec.get('references')):
         raise ValueError('empty quant section: supply checks, equations, symbols or references')
     vectors = [v for eq in equations for v in eq["vectors"]]
     statuses = [r["status"] for r in results]
     return {
         "findings": findings,
         "results": results,
+        "contrasts": contrasts,
+        "comparisons": comparisons,
         "symbols": registry,
         "equations": equations,
         "coverage": {

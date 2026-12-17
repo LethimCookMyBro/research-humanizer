@@ -26,6 +26,69 @@ def codes(result):
 
 
 class NumericalAudit(unittest.TestCase):
+    def test_direction_from_declared_checks_uses_unrounded_values(self):
+        a = dict(id="north", op="percent", values=["ok"] * 3 + ["no"] * 7, equals="ok")
+        b = dict(id="south", op="percent", numerator=2, denominator=4)
+        item = dict(id="yield", left="north", right="south", direction="higher")
+        self.assertFalse(codes(run(a, b, comparisons=[dict(item, basis="count")])))
+        self.assertIn("COMPARISON_DIRECTION", codes(run(a, b, comparisons=[dict(item, basis="proportion")])))
+        rate = dict(item, basis="rate", exposure_unit="machine hours")
+        a = dict(id="north", op="ratio", numerator=3, denominator="2.99999999999999999", decimals=2)
+        b = dict(id="south", op="ratio", numerator=1, denominator=1)
+        self.assertFalse(codes(run(a, b, comparisons=[rate])))
+        self.assertIn("COMPARISON_UNRESOLVED", codes(run(a, dict(b, denominator=0), comparisons=[rate])))
+        for bad in (dict(rate, right="north"), dict(rate, left="unknown"), dict(item, basis="rate")):
+            with self.assertRaises(ValueError):
+                run(a, b, comparisons=[bad])
+
+    def test_declared_contrast_distinguishes_ratio_and_difference(self):
+        base = dict(
+            id="cost",
+            estimate=1.1,
+            ci=[0.9, 1.2],
+            confidence=0.95,
+            significant=True,
+            alpha=0.05,
+            matched_two_sided=True,
+        )
+        for measure, expected in (("ratio", {"CONTRAST_CI"}), ("difference", set())):
+            self.assertEqual(codes(run(contrasts=[dict(base, measure=measure)])), expected)
+        for changes in (
+            dict(ci=[1, 1.2]),
+            dict(ci=[1.1, 1.1]),
+            dict(confidence=0.90),
+            dict(matched_two_sided=False),
+        ):
+            result = run(contrasts=[dict(base, measure="ratio", **changes)])
+            self.assertEqual(codes(result), {"CONTRAST_UNRESOLVED"})
+        result = run(contrasts=[dict(base, measure="difference", p=0.23)])
+        self.assertIn("CONTRAST_P", codes(result))
+        self.assertIn("CONTRAST_DISAGREE", codes(result))
+
+    def test_invalid_contrast_never_becomes_a_pass(self):
+        base = dict(
+            id="life",
+            measure="ratio",
+            estimate=0.8,
+            ci=[0.6, 0.9],
+            alpha=0.05,
+            confidence=0.95,
+            significant=True,
+            matched_two_sided=True,
+        )
+        for changes in (
+            dict(ci=[2, 1]),
+            dict(estimate=-1),
+            dict(ci=[0, 1]),
+            dict(p=1.1),
+            dict(significant="true"),
+            dict(alpha=0),
+            dict(measure="unknown"),
+        ):
+            with self.assertRaises(ValueError):
+                run(contrasts=[{**base, **changes}])
+        self.assertEqual(codes(run(contrasts=[dict(base, estimate=0.94)])), {"CONTRAST_ESTIMATE"})
+
     def test_empty_quant_does_not_claim_to_have_checked_numbers(self):
         with self.assertRaisesRegex(ValueError, 'empty quant'):
             run()

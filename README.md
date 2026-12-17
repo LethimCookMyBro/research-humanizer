@@ -2,66 +2,40 @@
 
 # Research Humanizer
 
-**Clear research writing. Traceable claims. Real evidence.**
+Check the numbers behind a paper, then revise it in Claude Code or Codex.
 
-[![Version](https://img.shields.io/badge/version-3.1.0-2563eb?style=flat-square)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-3.2.0-2563eb?style=flat-square)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-0f766e?style=flat-square)](LICENSE)
 [![Languages](https://img.shields.io/badge/guides-English%20%2B%20Thai-475569?style=flat-square)](skills/research-paper-craft/SKILL.md)
 [![Status](https://img.shields.io/badge/status-preview-b45309?style=flat-square)](docs/KNOWN_ISSUES.md)
 
 <a href="README.md">English</a> · <a href="README%28TH%29.md">ภาษาไทย</a>
 
-[Install](#install) · [Use](#use) · [Scope](#scope) · [Validation](#validation)
+[Quick Start](#quick-start) · [Install](#install) · [Use](#use) · [Scope](#scope) · [Validation](#validation)
 
-
-**[Project website](https://research-humanizer.vercel.app/)** · [Release v3.1.0](https://github.com/LethimCookMyBro/research-humanizer/releases/tag/v3.1.0)
+**[Project website](https://research-humanizer.vercel.app/)** · [Release v3.2.0](https://github.com/LethimCookMyBro/research-humanizer/releases/tag/v3.2.0)
 
 </div>
 
-## v3.1.0 Preview · From source data to the conclusion
+**The abstract says 80%. The CSV shows 3 out of 4, or 75%.** Here's how the local report flags the mismatch in a sample paper.
 
-The example reports 80% in an abstract. The CSV shows 3 successes out of 4. One command recomputes the value, locates conflicting statements and traces which figures and claims need review if the analysis changes.
+![Offline demo report comparing the abstract’s 80% with the 75% computed from the CSV](docs/images/review-demo.png)
 
-[All 24 capabilities](skills/research-paper-craft/references/v3-guide.md) · [Humanizer 5 modes](skills/research-paper-craft/references/v3-writing.md) · [Release notes](docs/releases/v3.1.0.md)
+<a id="quick-start"></a>
+## Quick Start
 
-In this checkout, `humanize draft.md --mode review` checks claims and citations. Add `--genre proposal` to review aims, dependencies and feasibility. [Examples and limitations](skills/research-paper-craft/references/v3-writing.md).
+Run the demo from the repository root with Python 3.10+. No plugin or manuscript needed.
 
 ```bash
-python -B skills/research-paper-craft/scripts/publication_audit.py --demo --report-dir review-demo
-python -B skills/research-paper-craft/scripts/publication_audit.py benchmark regression
+cd skills/research-paper-craft
+python -B scripts/publication_audit.py --demo --report-dir ../../review-demo
 ```
 
-Open `review-demo/index.html` locally. Filter by priority or reviewer lens. The demo deliberately contains blockers. Use Python 3.10+ and a new output directory. It reads only synthetic fixtures and does not edit originals.
+Open `review-demo/index.html` at the repository root. The demo contains deliberate errors. Choose a new output directory for each run.
 
-Run selected equation, visual, citation, venue and response checks across disciplines. Keep routine housekeeping in private notes. Surface material deviations and uncertain comparisons for the author. No rejection probabilities or publication guarantees.
+**v3.2.0 Preview** distinguishes counts from proportions when group sizes differ and flags potential conflicts in statistical significance claims. [Release notes](docs/releases/v3.2.0.md) · [Audit guide](skills/research-paper-craft/references/v3-guide.md)
 
-<details>
-<summary>Earlier releases</summary>
-
-**2.5.0 Preview.** Catch possible swaps of values, units, negation and citations even when the counts match. Review printed question labels and check figure, table and bookmark references in a saved Word file without editing it. [Try synthetic examples](skills/research-paper-craft/README.md#synthetic-demo) · [Release notes](docs/releases/v2.5.0.md).
-
-**2.4.0 Preview.** Compare recorded labels, callouts and category styles across figures. Check the declared keys and counts for linked findings and compare the file you plan to send with the reviewed export. [How to run the checks](skills/research-paper-craft/README.md#reviewed-export) · [Release notes](docs/releases/v2.4.0.md).
-
-**2.3.6 Preview.** Strengthens R57 with a reader-order narrative check, explicit paragraph and section bridges, continuity after shortening, an evidence-grounded payoff and a conclusion that answers the opening question. No invented drama or mandatory plot. [Release notes](docs/releases/v2.3.6.md).
-
-**2.3.5 Preview.** Adds cross-disciplinary publication craft: a coherent research story, natural question phrasing, early definitions of author-defined terms, necessary and explained equations, consistent visual encodings, caption and panel cross-references, and provenance-aware use of real images and licensed illustrations. [Guide](skills/research-paper-craft/references/publication-craft.en.md) · [Release notes](docs/releases/v2.3.5.md).
-
-**2.3.4 Preview.** Adds evidence-grounded openings, information-preserving concision, scoped feedback and revision checks, study-version and measurement safeguards, cross-artifact consistency, and verified delivery guidance to the existing skill. All 72 supplied lessons map to scoped instructions. The five runtime auditors remain unchanged. [Upgrade report](docs/UPGRADE-v2.3.4.md) · [Release notes](docs/releases/v2.3.4.md).
-
-**2.3.3.** It adds scoped research-gap, originality, impact and RQ/evidence review to the existing skill. Language-only humanizing stays lightweight. [Upgrade notes](docs/releases/v2.3.3.md) · [Architecture audit](docs/plans/v2.3.3-architecture-audit.md). [Release and downloads](https://github.com/LethimCookMyBro/research-humanizer/releases/tag/v2.3.3).
-
-**2.3.2** closes the seven retained punctuation-probe misses and adds contextual quotation and Unicode checks. It preserves scientific notation and never rewrites inputs automatically. [Patch notes](docs/releases/v2.3.2.md) · [Executed checks](docs/VERIFICATION.md).
-
-</details>
-
-Research Humanizer is an academic writing skill and full-paper research companion for Claude Code and Codex. Pair it with ARS `ars-full` to apply research-specific humanizing from the first draft through literature, metrics, figures and final document checks. Use it for different researchers and fields, with private author context when available. Revision and read-only audit modes remain available.
-
-> [!IMPORTANT]
-> Missing originals? Ask the researcher. A plausible sentence, a synthetic lab image or an attractive curve is not evidence.
-
-**2.3.0** adds full-paper mode, an ARS coordinator, mandatory literature/venue reconnaissance, metric-to-data planning and scoped author context. Existing humanizing, graph, equation, evidence and Word safeguards remain. [Integration and limits](docs/INTEGRATION.md) · [2.3.0 release notes](docs/releases/v2.3.0.md).
-
-**2.3.1 punctuation patch** reviews comma-heavy sentences and symbolic shorthand without deleting scientific notation. New findings are advisory. [Punctuation guide](skills/research-paper-craft/references/punctuation.en.md) · [Release notes](docs/releases/v2.3.1.md)
+For wording that rules can miss, [review each claim with the host LLM](skills/research-paper-craft/references/v3-model-review.md). It reads selected excerpts, returns verdicts and cannot overwrite text or dismiss Python flags.
 
 <a id="install"></a>
 ## Install
@@ -78,7 +52,7 @@ Run inside Claude Code, one line at a time.
 Then invoke the skill in the requested mode.
 
 ```text
-/research-humanizer:research-paper-craft Draft a full paper from these materials. Apply the research style from the first paragraph and ask for missing evidence.
+/research-humanizer:research-paper-craft Audit draft.md without editing.
 ```
 
 ### Codex CLI
@@ -90,7 +64,7 @@ codex plugin marketplace add LethimCookMyBro/research-humanizer
 codex plugin add research-humanizer@research-humanizer
 ```
 
-Start a new session and use `/plugins` to check installation. Select `research-paper-craft` with `$` or ask Codex to use it. The plugin is named `research-humanizer`; its bundled skill is `research-paper-craft`. A compatible host with plugin support and Git is required. Python 3.10+ is optional for local checks. No hooks or MCP servers are added.
+Start a new session and use `/plugins` to check installation. Select `research-paper-craft` with `$` or ask Codex to use it. The plugin is named `research-humanizer`; its bundled skill is `research-paper-craft`. A compatible host with plugin support and Git is required. Only the local checks require Python 3.10+. No hooks or MCP servers are added.
 
 <details>
 <summary><strong>Update, migration and standalone installation</strong></summary>
@@ -120,19 +94,32 @@ Commands follow the [Claude plugin guide](https://code.claude.com/docs/en/discov
 <a id="use"></a>
 ## Use
 
+After installation, replace `draft.md` with your filename and send this prompt:
+
 ```text
-Use research-paper-craft on the files in this project.
-Use full-paper mode. Draft every applicable section, not only an outline.
-Inspect the actual study and search related papers, official venue instructions and metric definitions.
-Use accessible author-approved context without inventing memory.
-Apply the research style from the first draft and preserve accepted terminology.
-Compare changed claims with their sources, including scope and uncertainty.
-Use real originals for evidence images and verified data for graphs.
-Map overview components and arrows to the actual method.
-Ask me for missing study inputs. Do not substitute them.
-Keep the original Word document and edit a copy.
-Separate the manuscript from the verification report.
+Use research-paper-craft to audit draft.md.
+Flag unsupported claims with their locations. Do not edit the file.
 ```
+
+<details>
+<summary><strong>Full prompt for drafting a paper</strong></summary>
+
+```text
+Use research-paper-craft in full-paper mode.
+Draft each applicable section from the supplied study materials.
+Search primary studies and check the venue rules and metric definitions.
+Use only author-approved context. Preserve established terminology.
+Check each revised claim against its source, scope and uncertainty.
+Use original evidence images and verified data for graphs.
+Match every diagram component and arrow to the method.
+Ask me for missing inputs instead of inventing substitutes.
+Edit a copy of the Word document. Keep the original intact.
+Return the manuscript and verification report separately.
+```
+
+</details>
+
+For writing feedback, use [review mode](skills/research-paper-craft/references/v3-writing.md). Add `--genre proposal` for aims, dependencies and feasibility.
 
 ### Full paper with ARS
 
@@ -143,21 +130,23 @@ Install ARS separately in Claude Code. Its own license is **CC BY-NC 4.0**. Our 
 /plugin install academic-research-skills
 ```
 
-After both plugins are loaded, invoke the new coordinator in Claude Code.
+After both plugins are loaded, invoke the coordinator in Claude Code.
 
 ```text
-/research-humanizer:research-full Draft a full paper from this project's actual materials with ARS. Apply research-paper-craft from the first draft. Search primary papers, official venue requirements and metric definitions. Ask for missing originals and preserve ARS confirmation points.
+/research-humanizer:research-full Draft from my sources. Ask if any are missing.
 ```
 
-The existing `ars-full` entry can be used too.
+Alternatively, load `research-humanizer:research-paper-craft` first, then run `ars-full`.
 
 ```text
-/academic-research-skills:ars-full Draft the complete applicable manuscript. Load research-humanizer:research-paper-craft first and carry its full-paper, literature, style, real-image and Word-first contract to every writer, reviewer and formatter.
+/academic-research-skills:ars-full Use research-paper-craft throughout.
 ```
 
 The coordinator loads the actual installed ARS pipeline, not a copy of it. Missing ARS stops the ARS route. It is a **prompt-level adapter**, not an enforcement hook, and it preserves ARS's researcher confirmations. It does not submit a paper or fabricate a finished experiment from a topic.
 
 For Codex, install the upstream [ARS-Codex distribution](https://github.com/Imbad0202/academic-research-skills-codex) and select its installed `academic-research-suite` skill alongside `research-paper-craft`. Ask for ARS full-paper orchestration and our contract in the same request. Claude slash commands and hooks do not transfer automatically. See the [integration guide](skills/research-paper-craft/references/ars-integration.en.md) for the exact source versions, permissions and known conflicts.
+
+[ARS integration history](CHANGELOG.md#230-2026-11-17 "Full-paper support since v2.3.0")
 
 <details>
 <summary><strong>Without ARS or when revising only</strong></summary>
@@ -195,9 +184,7 @@ Guidance is task-loaded in one language. An ordinary paragraph edit does not loa
 <a id="validation"></a>
 ## Validation and limits
 
-Version 2.3.0 local checks pass **50 repository + 134 skill + 5 historical regression tests**. These are software and instruction contracts, not a model-quality benchmark.
-
-The 2.3.0 tests add full-paper and ARS instruction contracts plus synthetic record checks. These do not establish live ARS integration or whole-paper quality. The five historical text-checker regressions remain fixed. New tests cover revision signals, figure contracts, malformed inputs and path confinement. Full commands, counts and evidence are in [VERIFICATION.md](docs/VERIFICATION.md). Independent model quality, native Word repair and live host installation remain **not established**. The [24-case evaluation bank](evals/README.md) contains synthetic fixtures, not fabricated benchmark results.
+See [VERIFICATION.md](docs/VERIFICATION.md) for test commands, results and coverage. The [evaluation cases](evals/README.md) use synthetic data. Passing these checks does not establish writing quality, live ARS integration, native Word repair or installation in your host.
 
 | Tool | What it does not certify |
 | --- | --- |
@@ -224,4 +211,4 @@ ARS is separately installed under CC BY-NC 4.0. The inspected Aboudjem Humanizer
 
 ## Research reasoning review
 
-Use the same `research-paper-craft` skill. Request a Scientific Audit or Research Gap Review to inspect gap evidence, originality, impact, RQ alignment and finding support without editing the manuscript. In revise mode separate scientific proposals from language edits and obtain researcher approval for substantive changes. The optional extension of `audit_full_paper.py` checks declarations, not scientific truth. [Guide](skills/research-paper-craft/references/research-reasoning.en.md) · [Examples and compatibility](docs/UPGRADE-v2.3.3.md).
+Use the same `research-paper-craft` skill. Request a Scientific Audit or Research Gap Review to inspect gap evidence, originality, impact, RQ alignment and finding support without editing the manuscript. In revise mode separate scientific proposals from language edits and obtain researcher approval for substantive changes. The optional extension of `audit_full_paper.py` checks declarations, not scientific truth. [Guide](skills/research-paper-craft/references/research-reasoning.en.md).

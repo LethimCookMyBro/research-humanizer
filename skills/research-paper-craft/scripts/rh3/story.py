@@ -341,31 +341,48 @@ def _outline(doc, body, concepts, note):
 
 _EN_COUNT = re.compile(
     r"((?:after|before|during|in|under) [^,.;!?]{1,80}), (\d{1,12}) (?:out )?of (\d{1,12}) "
-    r"((?:people|participants|patients|users|respondents) [^,.;!?]{1,120})"
+    r"((?:people|participants|patients|users|respondents|students|workers|households|cases|"
+    r"samples|seeds|plants|animals|sites|devices|items|records|requests|trials|tests|transactions) [^,.;!?]{1,120})"
 )
 _TH_COUNT = re.compile(
-    r"(?:^|(?<=คน) |(?<=\.) )((?:หลัง|ก่อน|ระหว่าง|ในกลุ่ม)\S{1,80}) "
-    r"(ผู้เข้าร่วม|ผู้ใช้|ผู้ป่วย)(\S{1,100}) (\d{1,12}) จาก (\d{1,12}) คน(?=$|[ .])"
+    r"((?:หลัง|ก่อน|ระหว่าง|ในกลุ่ม)\S{1,80}) "
+    r"(ผู้เข้าร่วม|ผู้ใช้|ผู้ป่วย|นักเรียน|ตัวอย่าง|อุปกรณ์|เมล็ด|คำขอ|รายการ)(\S{1,100}) "
+    r"(\d{1,12}) จาก (\d{1,12}) (คน|ราย|ชิ้น|ชุด|เครื่อง|เมล็ด|รายการ|ตัวอย่าง)(?: |$)"
 )
 
 
-def _count_claims(action, a, b, thai):
-    if thai:
-        for word, sign in (("มากกว่า", 1), ("น้อยกว่า", -1), ("เท่ากับ", 0)):
-            yield action + a + word + action + b, sign
+def _count_claims(action, a, b, subject):
+    if subject:
+        names = [action]
+        if subject[0].startswith("ผู้"):
+            names.append(subject[0] + action.removeprefix("ผู้"))
+        for prefix in ("จำนวน", "สัดส่วน", "ร้อยละ", "เปอร์เซ็นต์"):
+            basis = "count" if prefix == "จำนวน" else "proportion"
+            for name in names:
+                phrase = prefix + name
+                for word, sign in (("มากกว่า", 1), ("น้อยกว่า", -1), ("สูงกว่า", 1), ("ต่ำกว่า", -1), ("เท่ากับ", 0)):
+                    yield phrase + a + word + phrase + b, sign, basis
         return
     for word, sign in (("more", 1), ("fewer", -1)):
         base = f"{word} {action} {a}"
-        yield base + " than " + b, sign
+        yield base + " than " + b, sign, "count"
         if a.split()[0] == b.split()[0]:
-            yield base, sign
-    # An unordered tie has just one reading, regardless of result order.
-    if a.startswith("after ") and b.startswith("after ") and a < b:
-        yield f"the same number of {action} after either outcome", 0
+            yield base, sign, "count"
+    for noun in ("number", "proportion", "percentage", "share"):
+        basis = "count" if noun == "number" else "proportion"
+        for word, sign in (("higher", 1), ("lower", -1)):
+            yield f"a {word} {noun} of {action} {a} than {b}", sign, basis
+        tie = f"the same {noun} of {action}"
+        yield f"{tie} {a} and {b}", 0, basis
+        if a.split()[0] == b.split()[0]:
+            yield f"{tie} {a} and {b.split(' ', 1)[1]}", 0, basis
+        # An unordered tie has just one reading, regardless of result order.
+        if a.startswith("after ") and b.startswith("after ") and a < b:
+            yield f"{tie} after either outcome", 0, basis
 
 
 def _count_comparisons(body, doc, note):
-    """Only compare a unique pair of parallel counts. Do not infer rates or significance."""
+    """Compare explicit count or share claims, not significance or exposure-adjusted rates."""
     observations = defaultdict(list)
     answers = defaultdict(list)
     for p in body:
@@ -384,37 +401,49 @@ def _count_comparisons(body, doc, note):
                 answers[text].append(where)
                 continue
             if m := _EN_COUNT.fullmatch(text):
-                observations[m[4]].append((m[1], int(m[2]), int(m[3]), where, "en"))
-            for m in _TH_COUNT.finditer(text):
-                observations["จำนวนผู้" + m[3]].append((m[1], int(m[4]), int(m[5]), where, m[2]))
+                observations[m[4]].append((m[1], int(m[2]), int(m[3]), where, None))
+                continue
+            pos, matches = 0, []
+            while m := _TH_COUNT.match(text, pos):
+                matches.append(m)
+                pos = m.end()
+            if pos != len(text):
+                continue
+            for m in matches:
+                subject = "ผู้" if m[2].startswith("ผู้") else m[2]
+                observations[subject + m[3]].append((m[1], int(m[4]), int(m[5]), where, (m[2], m[6])))
 
     checks = []
     for action, pair in observations.items():
         if len(pair) != 2 or pair[0][4] != pair[1][4]:
             continue
         for (a, x, total, first, subject), (b, y, other, second, _) in (pair, pair[::-1]):
-            if a == b or total != other or not total or max(x, y) > total:
+            if a == b or not total or not other or x > total or y > other:
                 continue
-            for claim, sign in _count_claims(action, a, b, subject != "en"):
+            for claim, sign, basis in _count_claims(action, a, b, subject):
                 for location in answers.get(claim, ()):
-                    conflict = sign != (x > y) - (x < y)
+                    # Cross-multiplication preserves exact ties without rounding reported percentages.
+                    delta = x - y if basis == "count" else x * other - y * total
+                    conflict = sign != (delta > 0) - (delta < 0)
                     checks.append(
                         dict(
                             answer=location,
                             support=[first, second],
                             counts=[x, y],
-                            denominator=total,
+                            basis=basis,
+                            denominators=[total, other],
+                            denominator=total if total == other else None,
                             status="conflict" if conflict else "consistent",
                         )
                     )
                     if conflict:
-                        direction = {-1: "fewer", 0: "equal", 1: "more"}[sign]
+                        direction = {-1: "lower", 0: "equal", 1: "higher"}[sign]
                         note(
-                            "STORY_COUNT_CONFLICT",
+                            f"STORY_{basis.upper()}_CONFLICT",
                             location,
-                            f"Conclusion says {direction}, but "
-                            f"{a}: {x}/{total} ({first}); {b}: {y}/{total} ({second}).",
-                            "Check the outcome, comparison order and counts before revising the conclusion.",
+                            f"The stated {basis} comparison ({direction}) conflicts with "
+                            f"{a}: {x}/{total} ({first}); {b}: {y}/{other} ({second}).",
+                            "Check what was counted, the denominators and comparison order.",
                             "major",
                         )
     return checks
@@ -789,7 +818,7 @@ def audit(spec, docs):
         findings=findings,
         limits=[
             "Literal anchors and shared words do not verify causality, premise or answer.",
-            "Only recognized two-condition counts with equal denominators are compared. No match means unchecked.",
+            "Only explicit counts and proportions in recognized pairs are compared. No match means unchecked.",
             "Paragraph boundaries and Thai fragments are approximate. Inspect transitions in context.",
             "Uppercase candidates, not a field dictionary. Early paragraphs are not page numbers.",
         ],

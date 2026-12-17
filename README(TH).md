@@ -2,66 +2,40 @@
 
 # Research Humanizer
 
-**Clear research writing. Traceable claims. Real evidence.**
+เทียบข้อสรุปกับข้อมูลต้นทาง แล้วปรับสำนวนบทความใน Claude Code หรือ Codex
 
-[![Version](https://img.shields.io/badge/version-3.1.0-2563eb?style=flat-square)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-3.2.0-2563eb?style=flat-square)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-0f766e?style=flat-square)](LICENSE)
 [![Languages](https://img.shields.io/badge/guides-English%20%2B%20Thai-475569?style=flat-square)](skills/research-paper-craft/SKILL.md)
 [![Status](https://img.shields.io/badge/status-preview-b45309?style=flat-square)](docs/KNOWN_ISSUES.md)
 
 <a href="README.md">English</a> · <a href="README%28TH%29.md">ภาษาไทย</a>
 
-[Install](#install) · [Use](#use) · [Scope](#scope) · [Validation](#validation)
+[ลองใช้](#quick-start) · [ติดตั้ง](#install) · [เริ่มใช้](#use) · [ขอบเขต](#scope) · [ผลการทดสอบ](#validation)
 
-
-**[เว็บไซต์โครงการ](https://research-humanizer.vercel.app/th/)** · [Release v3.1.0](https://github.com/LethimCookMyBro/research-humanizer/releases/tag/v3.1.0)
+**[เว็บไซต์โครงการ](https://research-humanizer.vercel.app/th/)** · [Release v3.2.0](https://github.com/LethimCookMyBro/research-humanizer/releases/tag/v3.2.0)
 
 </div>
 
-## v3.1.0 Preview · จากข้อมูลต้นทางถึงบทสรุป
+**บทคัดย่อระบุ 80% แต่ไฟล์ CSV บันทึกผลสำเร็จ 3 จาก 4 ครั้ง หรือ 75%** รายงานในเครื่องชี้ให้เห็นว่าตัวเลขขัดกันตรงไหน
 
-ลองตรวจทั้งงานด้วยคำสั่งเดียว ตัวอย่างมีข้อมูลผ่าน 3 จาก 4 ครั้ง แต่บทคัดย่อเขียนว่า 80% ระบบคำนวณใหม่ ชี้ตำแหน่งที่ไม่ตรงกัน และบอกว่าต้องตรวจรูปกับข้อความไหนซ้ำเมื่อเปลี่ยนวิธีวิเคราะห์
+![รายงานตัวอย่างเทียบค่า 80% ในบทคัดย่อกับค่า 75% ที่คำนวณจากไฟล์ CSV](docs/images/review-demo.png)
 
-[คู่มือทั้ง 24 ด้าน](skills/research-paper-craft/references/v3-guide.md) · [โหมดปรับสำนวน Humanizer 5](skills/research-paper-craft/references/v3-writing.md) · [บันทึกรุ่น](docs/releases/v3.1.0.md)
+<a id="quick-start"></a>
+## ลองใช้ทันที
 
-ในซอร์สชุดนี้ ใช้ `humanize draft.md --mode review` เพื่อตรวจข้ออ้างและการอ้างอิง เพิ่ม `--genre proposal` เพื่อตรวจเป้าหมาย การพึ่งพากันระหว่างเป้าหมาย และความเป็นไปได้ของข้อเสนอขอทุน [ตัวอย่างและข้อจำกัด](skills/research-paper-craft/references/v3-writing.md)
+รันจากโฟลเดอร์หลักของโปรเจกต์ด้วย Python 3.10 ขึ้นไป ใช้ข้อมูลจำลองได้โดยไม่ต้องติดตั้งปลั๊กอินหรือเตรียมบทความ
 
 ```bash
-python -B skills/research-paper-craft/scripts/publication_audit.py --demo --report-dir review-demo
-python -B skills/research-paper-craft/scripts/publication_audit.py benchmark regression
+cd skills/research-paper-craft
+python -B scripts/publication_audit.py --demo --report-dir ../../review-demo
 ```
 
-เปิด `review-demo/index.html` ในเครื่อง เลือกภาษาไทยแล้วกรองปัญหาตามความสำคัญ ตัวอย่างตั้งใจให้มีจุดต้องแก้ ใช้ Python 3.10 ขึ้นไปและโฟลเดอร์ปลายทางใหม่ ไม่อ่านงานส่วนตัว ไม่เขียนทับต้นฉบับ
+เปิด `review-demo/index.html` ในโฟลเดอร์หลักของโปรเจกต์ ตัวอย่างนี้ตั้งใจให้มีข้อผิดพลาด หากรันซ้ำให้เปลี่ยนชื่อโฟลเดอร์รายงาน
 
-ตรวจสมการ กราฟ แหล่งอ้างอิง เกณฑ์แหล่งตีพิมพ์และคำตอบผู้ประเมินได้จากไฟล์ที่ระบุเท่านั้น แยกบันทึกทั่วไปออกจากข้อจำกัดที่กระทบผล ออกแบบให้ใช้ได้หลายสาขา ไม่มีการคาดการณ์โอกาสตีพิมพ์
+**v3.2.0 Preview** แยกจำนวนออกจากสัดส่วนเมื่อกลุ่มมีขนาดต่างกัน และเตือนเมื่อข้อสรุปเรื่องนัยสำคัญทางสถิติอาจขัดกับผลที่รายงาน [บันทึกรุ่น](docs/releases/v3.2.0.md) · [คู่มือตรวจบทความ](skills/research-paper-craft/references/v3-guide.md)
 
-<details>
-<summary>รุ่นก่อนหน้า</summary>
-
-**2.5.0 รุ่น Preview** ตรวจว่าตัวเลข หน่วย คำปฏิเสธ หรือแหล่งอ้างอิงย้ายไปอยู่ผิดกลุ่มหรือไม่ แม้ยอดรวมเท่าเดิม เตือนเมื่อพบป้ายคำถามวิจัยในเนื้อหา และตรวจเลขรูป ตาราง กับปลายทางของฟิลด์ใน Word ได้โดยไม่แก้ไฟล์ [ลองด้วยข้อมูลจำลอง](skills/research-paper-craft/README.md#synthetic-demo) · [รายละเอียดรุ่น](docs/releases/v2.5.0.md)
-
-**2.4.0 รุ่น Preview** ตรวจเลขรูป ป้าย คำอธิบาย และสีของกลุ่มเดียวกันข้ามรูปจากทะเบียนที่กรอกไว้ ตรวจบันทึกคีย์และจำนวนหน่วยที่จับคู่ก่อนเชื่อมผล พร้อมเทียบไฟล์ที่จะส่งกับฉบับที่ตรวจแล้ว [วิธีใช้](skills/research-paper-craft/README.md#reviewed-export) · [รายละเอียดรุ่น](docs/releases/v2.4.0.md)
-
-**2.3.6 รุ่น Preview** เพิ่มการตรวจจุดต่อระหว่างย่อหน้าและหัวข้อ การปูเหตุผลก่อนเสนอวิธีหรือผล การรักษาความต่อเนื่องหลังย่อ และตอนจบที่ย้อนตอบคำถามเปิดเรื่องด้วยหลักฐานจริง ไม่สร้างเรื่องเพื่อความว้าว [รายละเอียดรุ่น](docs/releases/v2.3.6.md)
-
-**2.3.5 รุ่น Preview** เพิ่มการเล่าเรื่องวิจัยอย่างต่อเนื่อง คำถามวิจัยแบบประโยคธรรมชาติ ศัพท์ตรงสาขาและนิยามคำใหม่ตั้งแต่ต้น คำอธิบายสมการที่ใช้จริง ธีมภาพเดียวกัน เลขรูปและป้ายย่อยที่ถูกต้อง รวมถึงการแยกภาพหลักฐานจริงจากภาพประกอบที่มีสิทธิใช้ ใช้ได้ตามประเภทงานและสาขา [คู่มือ](skills/research-paper-craft/references/publication-craft.th.md) · [รายละเอียดรุ่น](docs/releases/v2.3.5.md)
-
-**2.3.4 รุ่น Preview** เพิ่มบทเปิดที่มีหลักฐาน ความกระชับโดยรักษาสาระ การตรวจรอยแก้ รุ่นที่ใช้จริง นิยามตัววัด ความตรงกันระหว่างบทความกับสื่อ และการส่งมอบอย่างตรวจสอบได้ใน skill เดิม เชื่อมบทเรียนทั้ง 72 ข้อกับข้อกำหนดตามบริบท สคริปต์ตรวจทั้งห้าตัวยังคงเดิม [รายงานอัปเกรด](docs/UPGRADE-v2.3.4.md) · [รายละเอียดรุ่น](docs/releases/v2.3.4.md)
-
-**2.3.3** เพิ่มการตรวจ Gap ความใหม่ Impact และเส้นทาง RQ กับหลักฐานใน Skill เดิม งานเกลาภาษาอย่างเดียวยังทำแบบเบาได้ [บันทึกอัปเกรด](docs/releases/v2.3.3.md) · [ตรวจโครงสร้างเดิม](docs/plans/v2.3.3-architecture-audit.md) [Release และไฟล์ดาวน์โหลด](https://github.com/LethimCookMyBro/research-humanizer/releases/tag/v2.3.3)
-
-**2.3.2** เพิ่มการตรวจจุด อัญประกาศ และอักขระแฝงตามบริบท ครอบคลุมกรณีที่หลุดทั้งเจ็ดข้อจากการตรวจเดิม โดยรักษาสูตรและไม่แก้ไฟล์อัตโนมัติ [สิ่งที่แก้](docs/releases/v2.3.2.md) · [ผลตรวจ](docs/VERIFICATION.md)
-
-</details>
-
-Skill สำหรับให้ AI ร่าง paper ทั้งฉบับใน Claude Code และ Codex ใช้คู่กับ `ars-full` ของ ARS เพื่อกำกับสำนวนวิจัยตั้งแต่ร่างแรก ผ่านการค้นงานอ้างอิง เลือก metric สร้างภาพ และตรวจไฟล์สุดท้าย ใช้ได้กับผู้วิจัยหลายคนและหลายสาขา พร้อมบริบทผู้เขียนแบบส่วนตัวเมื่อมี ยังใช้แก้ต้นฉบับหรือตรวจอย่างเดียวได้
-
-> [!IMPORTANT]
-> ขาดต้นฉบับต้องถามผู้วิจัย ประโยคที่ฟังน่าเชื่อ ภาพห้องทดลองที่สร้างขึ้น และเส้นกราฟที่ดูดี ใช้แทนหลักฐานไม่ได้
-
-**2.3.0** เพิ่ม full-paper ตัวประสาน ARS ขั้นค้นงานและแม่แบบ แผน metric ที่เชื่อมกับข้อมูลจริง และบริบทผู้เขียนแยกต่อโครงการ โดยเก็บกฎ Humanizer กราฟ สมการ หลักฐาน และ Word เดิมครบ [การเชื่อมระบบและข้อจำกัด](docs/INTEGRATION.md)
-
-**2.3.1** เพิ่มการตรวจลูกน้ำและสัญลักษณ์ตามบริบท แบ่งประโยคตามความหมายโดยรักษาสูตรและตัวเลข คำเตือนใหม่ต้องทบทวน ไม่ลบอัตโนมัติ [คู่มือเครื่องหมาย](skills/research-paper-craft/references/punctuation.th.md) · [บันทึกรุ่น](docs/releases/v2.3.1.md)
+ให้ [LLM อ่านข้ออ้างเทียบกับหลักฐาน](skills/research-paper-craft/references/v3-model-review.md) เพื่อตรวจสิ่งที่กฎอาจพลาด โมเดลส่งผลตรวจกลับโดยไม่เขียนทับต้นฉบับหรือยกเลิกคำเตือนของ Python
 
 <a id="install"></a>
 ## ติดตั้ง
@@ -78,7 +52,7 @@ Skill สำหรับให้ AI ร่าง paper ทั้งฉบับ
 จากนั้นเรียก skill
 
 ```text
-/research-humanizer:research-paper-craft ร่าง paper ทั้งฉบับจากข้อมูลนี้ ใช้สำนวนวิจัยตั้งแต่ย่อหน้าแรก และถามเมื่อขาดหลักฐาน
+/research-humanizer:research-paper-craft ตรวจ draft.md โดยไม่แก้ไฟล์
 ```
 
 ### Codex CLI
@@ -120,19 +94,32 @@ codex plugin marketplace upgrade research-humanizer
 <a id="use"></a>
 ## เริ่มใช้
 
+หลังติดตั้ง เปลี่ยน `draft.md` เป็นชื่อไฟล์ของคุณแล้วส่งคำสั่งนี้ในแชต
+
 ```text
-ใช้ research-paper-craft กับไฟล์ในโปรเจกต์นี้
-ใช้โหมด full-paper ร่างทุกส่วนที่เกี่ยวข้อง ไม่ใช่เพียงโครงร่าง
-ตรวจสิ่งที่ทำจริง แล้วค้นงานใกล้เคียง ข้อกำหนดแหล่งตีพิมพ์ และนิยามตัวชี้วัด
-ใช้บริบทสำนวนที่ผู้เขียนยอมรับและที่เข้าถึงได้จริง ห้ามแต่งความจำ
-เขียนตามสำนวนวิจัยตั้งแต่ร่างแรกและรักษาศัพท์ที่ตกลงไว้
-เทียบข้อกล่าวอ้างที่แก้กับแหล่งจริง รวมขอบเขตและความไม่แน่นอน
-ใช้ต้นฉบับจริงกับภาพหลักฐาน และข้อมูลที่ตรวจแล้วกับกราฟ
-ให้กล่องและลูกศรในภาพรวมตรงกับวิธีจริง
-ถามผมเมื่อข้อมูลของงานขาด ห้ามหาสิ่งอื่นแทนเอง
-เก็บ Word ต้นฉบับและแก้บนสำเนา
-แยกบทความออกจากรายงานตรวจ
+ใช้ research-paper-craft ตรวจ draft.md โดยไม่แก้ไฟล์
+ชี้ข้อสรุปที่ยังไม่มีหลักฐานรองรับพร้อมระบุตำแหน่ง
 ```
+
+<details>
+<summary><strong>คำสั่งฉบับเต็มสำหรับร่างบทความทั้งฉบับ</strong></summary>
+
+```text
+ใช้ research-paper-craft ในโหมด full-paper
+ร่างทุกส่วนที่เกี่ยวข้องจากหลักฐานที่ให้
+ค้นงานวิจัยต้นทาง ตรวจข้อกำหนดวารสารและนิยามตัวชี้วัด
+ใช้เฉพาะบริบทที่ผู้เขียนอนุมัติ รักษาศัพท์ที่ตกลงกันไว้
+เทียบข้อสรุปที่แก้กับแหล่งข้อมูล ทั้งขอบเขตและความไม่แน่นอน
+ใช้ภาพหลักฐานต้นฉบับและข้อมูลที่ตรวจแล้วสำหรับกราฟ
+ตรวจว่าองค์ประกอบและลูกศรในแผนภาพตรงกับวิธีวิจัย
+ถามฉันเมื่อข้อมูลขาด อย่าสร้างสิ่งอื่นมาทดแทน
+เก็บไฟล์ Word ต้นฉบับไว้และแก้บนสำเนา
+ส่งบทความแยกจากรายงานตรวจสอบ
+```
+
+</details>
+
+หากต้องการตรวจสำนวน ใช้ [โหมด review](skills/research-paper-craft/references/v3-writing.md) เพิ่ม `--genre proposal` เพื่อตรวจวัตถุประสงค์ ความเชื่อมโยง และความเป็นไปได้ของโครงการ
 
 ### ตัวอย่างการแก้ที่มีหน้าที่
 
@@ -144,7 +131,7 @@ codex plugin marketplace upgrade research-humanizer
 
 ข้ออ้างด้านประสิทธิภาพต้องถูกแจ้งว่ายังไม่มีหลักฐาน ไม่ถือว่าจริงเงียบ ๆ ประโยคที่ชัดอยู่แล้ว เช่น “ตัวบันทึกเก็บการกระทำและสถานะชิ้นงาน” คงไว้ได้
 
-### ร่างทั้ง paper ร่วมกับ ARS
+### ร่างบทความร่วมกับ ARS
 
 ติดตั้ง ARS แยกใน Claude Code ต้นทางใช้ **CC BY-NC 4.0** ส่วน MIT ของเราไม่เปลี่ยนสิทธิ dependency นั้น แพ็กเกจนี้ไม่คัดลอกหรือติดตั้ง ARS ให้เอง
 
@@ -153,21 +140,23 @@ codex plugin marketplace upgrade research-humanizer
 /plugin install academic-research-skills
 ```
 
-เมื่อโหลดทั้งสอง plugin แล้ว เรียกตัวประสานงานใหม่ใน Claude Code
+เมื่อโหลดทั้งสอง plugin แล้ว เรียกตัวประสานงานใน Claude Code
 
 ```text
-/research-humanizer:research-full ใช้ ARS ร่าง paper ทั้งฉบับจากสิ่งที่ทำจริงในโปรเจกต์ ใช้ research-paper-craft ตั้งแต่ร่างแรก ค้น paper ต้นทาง ข้อกำหนดแหล่งตีพิมพ์ และนิยาม metric ถามเมื่อขาดต้นฉบับและรักษาจุดยืนยันของ ARS
+/research-humanizer:research-full ร่างจากหลักฐานที่ให้ ถามเมื่อข้อมูลขาด
 ```
 
-หรือใช้จุดเริ่ม `ars-full` เดิม
+อีกวิธีคือโหลด `research-humanizer:research-paper-craft` ก่อน แล้วเรียก `ars-full`
 
 ```text
-/academic-research-skills:ars-full ร่างบทความให้ครบทุกส่วนที่เกี่ยวข้อง โหลด research-humanizer:research-paper-craft ก่อน แล้วส่งข้อกำหนด full-paper วรรณกรรม สำนวน ภาพจริง และ Word-first ให้ writer reviewer และ formatter ทุกตัว
+/academic-research-skills:ars-full ใช้ research-paper-craft ทุกขั้นตอน
 ```
 
 ตัวประสานงานโหลด ARS ที่ติดตั้งจริง ไม่ใช่สำเนาที่เขียนเลียนแบบ เมื่อไม่มี ARS ต้องหยุดส่วน ARS ระบบนี้เชื่อมผ่านคำสั่ง ไม่ใช่ hook บังคับ และยังรักษาจุดยืนยันของผู้วิจัย ไม่ส่งบทความเองหรือแต่งการทดลองให้เสร็จจากหัวข้อเพียงอย่างเดียว
 
 สำหรับ Codex ให้ติดตั้ง [ARS-Codex ของต้นทาง](https://github.com/Imbad0202/academic-research-skills-codex) แล้วเลือก `academic-research-suite` ที่ติดตั้งคู่กับ `research-paper-craft` ขอให้ใช้ ARS ทำ full-paper และใช้ข้อกำหนดของเราในคำขอเดียวกัน คำสั่งกับ hook ของ Claude ไม่ได้ย้ายมาใช้ตรง ๆ อ่าน [คู่มือใช้ร่วมกัน](skills/research-paper-craft/references/ars-integration.th.md) เพื่อดูรุ่นต้นทาง สิทธิ และข้อขัดแย้งที่ตรวจพบ
+
+[ประวัติการเชื่อมต่อ ARS](CHANGELOG.md#230-2026-11-17 "รองรับการร่างบทความทั้งฉบับตั้งแต่ v2.3.0")
 
 <details>
 <summary><strong>กรณีไม่ใช้ ARS หรือขอแก้ต้นฉบับอย่างเดียว</strong></summary>
@@ -195,9 +184,7 @@ codex plugin marketplace upgrade research-humanizer
 <a id="validation"></a>
 ## การทดสอบและข้อจำกัด
 
-รุ่น 2.3.0 ทดสอบในเครื่องผ่าน **50 ข้อของ repository + 134 ข้อของ skill + 5 กรณีบั๊กเดิม** เป็นการตรวจซอฟต์แวร์และคำสั่ง ไม่ใช่คะแนนคุณภาพการเขียนของ AI
-
-รุ่น 2.3.0 เพิ่มการทดสอบข้อกำหนด full-paper กับ ARS และบันทึกจำลอง ยังไม่ใช่ผลรัน ARS จริงหรือคะแนนคุณภาพทั้งบทความ กรณีผิดพลาดตัวตรวจข้อความเดิม 5 ข้อยังผ่านเหมือนเดิม เพิ่มการทดสอบสัญญาณการเปลี่ยนความหมาย ทะเบียนภาพ ข้อมูลรูปแบบผิด และการจำกัดตำแหน่งไฟล์ ดูคำสั่ง จำนวน และหลักฐานที่ [VERIFICATION.md](docs/VERIFICATION.md) คุณภาพจากโมเดลอิสระ การซ่อมผ่าน Word และการติดตั้งผ่าน host จริงยัง **ไม่ได้ยืนยัน** [ชุดประเมิน 24 กรณี](evals/README.md) เป็นข้อมูลจำลอง ไม่ใช่ผลคะแนนโมเดลที่แต่งขึ้น
+ดูคำสั่ง ผลทดสอบ และขอบเขตการตรวจใน [VERIFICATION.md](docs/VERIFICATION.md) [ชุดประเมิน](evals/README.md) ใช้ข้อมูลจำลอง ผลเหล่านี้ยังไม่ยืนยันคุณภาพการเขียน การเชื่อมต่อกับ ARS จริง การแก้เอกสารใน Word หรือการติดตั้งในเครื่องของคุณ
 
 | เครื่องมือ | สิ่งที่ยังไม่รับรอง |
 | --- | --- |
@@ -227,4 +214,4 @@ ARS ต้องติดตั้งแยกและใช้ CC BY-NC 4.0 �
 
 ## ตรวจเหตุผลวิจัย
 
-ใช้ `research-paper-craft` ตัวเดิม สั่ง Scientific Audit หรือ Research Gap Review เพื่อตรวจหลักฐานของ Gap ความใหม่ Impact ความตรงของ RQ และ Findings โดยไม่แก้ต้นฉบับ โหมด revise แยกข้อเสนอเชิงวิจัยจากการแก้ภาษาและต้องขออนุมัติก่อนเปลี่ยนสาระ ส่วนเสริมของ `audit_full_paper.py` ตรวจบันทึกที่ประกาศ ไม่ได้พิสูจน์ความจริงทางวิทยาศาสตร์ [คู่มือ](skills/research-paper-craft/references/research-reasoning.th.md) · [ตัวอย่างและความเข้ากันได้](docs/UPGRADE-v2.3.3.md)
+ใช้ `research-paper-craft` ตัวเดิม สั่ง Scientific Audit หรือ Research Gap Review เพื่อตรวจหลักฐานของ Gap ความใหม่ Impact ความตรงของ RQ และ Findings โดยไม่แก้ต้นฉบับ โหมด revise แยกข้อเสนอเชิงวิจัยจากการแก้ภาษาและต้องขออนุมัติก่อนเปลี่ยนสาระ ส่วนเสริมของ `audit_full_paper.py` ตรวจบันทึกที่ประกาศ ไม่ได้พิสูจน์ความจริงทางวิทยาศาสตร์ [คู่มือ](skills/research-paper-craft/references/research-reasoning.th.md)

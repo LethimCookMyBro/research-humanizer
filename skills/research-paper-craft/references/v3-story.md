@@ -2,12 +2,17 @@
 
 **Count comparisons.** A lexical link locates an answer; it does not validate its direction.
 With Results and Conclusion headings, the story audit checks recognized parallel counts
-for the same action and population wording in two distinct conditions with equal denominators.
+for the same action and population wording in two distinct conditions, even with different denominators.
+“In A, 3 of 10 samples passed. In B, 2 of 4 samples passed.” supports “More samples passed in A than in B.”
+but contradicts “A higher proportion of samples passed in A than in B.” Counts use numerators;
+shares use exact cross-products. `STORY_PROPORTION_CONFLICT` marks a reversed share or false tie.
+The record gives `basis` and both `denominators`; the older `denominator` is null for unequal groups.
 For example, “After practice, 2 of 4 people finished. After rest, 2 of 4 people finished.”
 conflicts with “More people finished after practice than after rest.”
 `STORY_COUNT_CONFLICT` points to the conclusion and both results. Inspect
 `modules.story.count_comparisons` in JSON: an empty list means no supported comparison,
-not agreement. Different denominators, estimates, significance, and paraphrases need manual review.
+not agreement. For unfamiliar nouns or rates per unit of exposure use [named comparisons](v3-quant.md).
+Counts alone cannot establish significance. Check paraphrases and the intended population manually.
 
 ตัวอย่าง: “หลังฝึก ผู้เข้าร่วมทำงานเสร็จ 2 จาก 4 คน หลังพัก ผู้เข้าร่วมทำงานเสร็จ 2 จาก 4 คน”
 ขัดกับ “จำนวนผู้ทำงานเสร็จหลังฝึกมากกว่าจำนวนผู้ทำงานเสร็จหลังพัก” ระบบชี้ตำแหน่งโดยไม่แก้ข้อความ

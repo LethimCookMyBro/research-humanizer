@@ -62,7 +62,7 @@ Each document has its own `id`, descriptive `role` and `path`. Add a cover lette
 |---|---|---|
 | 1 | Meaning / ตรวจความหมาย | `documents[].before` → clause transitions, counted units, uncertainty, direction, groups, citation placement |
 | 2 | Numbers / คำนวณซ้ำ | [quant](v3-quant.md) → CSV and inline estimates, denominators, rounding, confidence intervals |
-| 3 | Evidence / เส้นทางหลักฐาน | `evidence.nodes` → source hashes, ancestors and `lineage.dot` |
+| 3 | Evidence / เส้นทางหลักฐาน | `evidence.nodes` → source hashes, ancestors and `lineage.dot`; [host model review](v3-model-review.md) → read-only claim checks |
 | 4 | Contradictions / ข้อขัดแย้ง | `consistency.metrics` → matched assertions, converted units and conflicts |
 | 5 | Review / มุมมองผู้ประเมิน | `review` → ten rule-based lenses, challenges, links to actual flags |
 | 6 | Priority / ลำดับแก้ | `risk` → blocking IDs and count by severity, no invented rejection probability |

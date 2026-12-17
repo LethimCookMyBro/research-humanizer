@@ -36,14 +36,91 @@ NO_ASSIGNMENT = re.compile(
     r'ไม่(?:ได้)?(?:ทำการ|มีการ)?\s*)$',
     re.I,
 )
-P_VALUE = re.compile(
-    r'(?<!\w)p\s*([<=>≤≥])\s*([−+-]?(?:\d+(?:\.\d+)?|\.\d+))'
+_PROBABILITY = (
+    r'\s*([−+-]?(?:\d+(?:\.\d+)?|\.\d+))'
     r'(?:(?:e|\s*[×x*]\s*10\s*(?:\^\s*(?P<brace>\{)?|(?=[⁺⁻⁰¹²³⁴⁵⁶⁷⁸⁹])))'
     r'(?P<exp>[+−⁻⁺-]?[0-9⁰¹²³⁴⁵⁶⁷⁸⁹]{1,3})(?(brace)\}))?'
-    r'(?!\.\d|[\dEe⁰¹²³⁴⁵⁶⁷⁸⁹]|\s*[×x*]\s*10)',
+    r'(?!\.\d|[\dEe⁰¹²³⁴⁵⁶⁷⁸⁹]|\s*(?:[×x*]\s*10|%))'
+)
+P_VALUE = re.compile(r'(?<!\w)p\s*([<>]=?|[=≤≥])' + _PROBABILITY, re.I)
+ALPHA = re.compile(r'(?<!\w)(?:alpha|α)\s*(=)' + _PROBABILITY, re.I)
+THRESHOLD = re.compile(r'\balpha\b\s*(?:=|of\b|was\b|is\b|:)|α\s*(?:=|:)|%\s+level\b', re.I)
+EXPONENT = str.maketrans('−⁻⁺⁰¹²³⁴⁵⁶⁷⁸⁹', '--+0123456789')
+SIGNIFICANCE = re.compile(r'\b(?:non[- ]?)?significant(?:ly)?\b|(?:มี|เป็น)นัยสำคัญ(?!ทาง(?:คลินิก|ปฏิบัติ))', re.I)
+NOT_SIGNIFICANT = re.compile(
+    r"\b(?:not|no|without|never|failed to)\b|n[’']t\b|ไม่(?:ได้)?(?:พบ|แตกต่าง|มี|เป็น|ถึง)",
     re.I,
 )
-EXPONENT = str.maketrans('−⁻⁺⁰¹²³⁴⁵⁶⁷⁸⁹', '--+0123456789')
+UNCLEAR = re.compile(
+    r'\b(?:whether|unclear|cannot|might|could|if|clinically|practically|adjustment|correction|'
+    r'bonferroni|holm|fdr)\b|[?]|หรือไม่|อาจ|ไม่สามารถ|หลังปรับ',
+    re.I,
+)
+EQUIVALENCE = re.compile(
+    r'\b(?:no (?:difference|effect)(?! (?:was )?(?:detected|observed|found))|equivalent)\b|ไม่มีผล|เท่าเทียมกัน',
+    re.I,
+)
+
+
+def _probability(match):
+    return Decimal((match[2] + 'e' + (match['exp'] or '0')).translate(EXPONENT))
+
+
+def _statistics(text, location, add, threshold_mentioned):
+    for _, clause in clauses(text):
+        values = list(P_VALUE.finditer(clause))
+        for m in values:
+            p = _probability(m)
+            op = m[1]
+            if not 0 <= p <= 1 or (op == '<' and p == 0) or (op == '>' and p == 1):
+                add(
+                    'statistics',
+                    'P_RANGE',
+                    'critical',
+                    location,
+                    'Invalid probability statement.',
+                    'Recover the unrounded value and verify the test and inequality.',
+                )
+                continue
+            if len(values) != 1 or UNCLEAR.search(clause):
+                continue
+            declared = list(ALPHA.finditer(clause))
+            # Do not import an endpoint's alpha from a different clause or override it with a default.
+            if len(declared) > 1 or not declared and threshold_mentioned:
+                continue
+            alpha = _probability(declared[0]) if declared else Decimal('.05')
+            if not 0 < alpha < 1:
+                continue
+            # Equality may reflect rounding or a different decision rule. Require a strict separation.
+            below = op in ('=', '<', '≤', '<=') and (p < alpha or p == alpha and op == '<')
+            above = op in ('=', '>', '≥', '>=') and (p > alpha or p == alpha and op == '>')
+            if above and _asserted(EQUIVALENCE, clause):
+                add(
+                    'statistics',
+                    'NULL',
+                    'major',
+                    location,
+                    'Check whether the reported p-value is being used to claim equivalence.',
+                    'Check the interval and any prespecified equivalence test. Retain the null finding.',
+                )
+            cues = list(SIGNIFICANCE.finditer(clause))
+            if len(cues) != 1 or not (above or below):
+                continue
+            cue = cues[0]
+            context = clause[max(0, cue.start() - 42) : cue.end()].rsplit(',', 1)[-1]
+            negative = cue[0].lower().startswith('non') or NOT_SIGNIFICANT.search(context)
+            if (below and negative) or (above and not negative):
+                threshold = (
+                    f'declared α = {alpha}' if declared else '0.05 screening reference, not a declared α'
+                )
+                add(
+                    'statistics',
+                    'P_SIGNIFICANCE',
+                    'major' if declared else 'review',
+                    location,
+                    f'Check significance wording against {m[0]} ({threshold}).',
+                    'Verify the endpoint, unrounded p-value, prespecified threshold and adjustments.',
+                )
 
 
 def _asserted(pattern, text, negated=NEGATED):
@@ -123,6 +200,7 @@ def assess(spec, docs):
     for doc in docs.values():
         lines = doc.text.splitlines()
         figures = Counter(FIGURE.findall(doc.text))
+        threshold_mentioned = bool(THRESHOLD.search(doc.text))
         for no, text in enumerate(lines, 1):
             location = doc.locate(no)
             for role, code, severity, regex, message, action in RULES:
@@ -147,30 +225,8 @@ def assess(spec, docs):
                         'Assignment wording conflicts with the declared design.',
                         'Check the allocation protocol and distinguish selection from assignment.',
                     )
-            for m in P_VALUE.finditer(text):
-                p = Decimal((m[2] + 'e' + (m['exp'] or '0')).translate(EXPONENT))
-                if not 0 <= p <= 1 or (m[1] == '<' and p == 0) or (m[1] == '>' and p == 1):
-                    add(
-                        'statistics',
-                        'P_RANGE',
-                        'critical',
-                        location,
-                        'Invalid probability statement.',
-                        'Recover the unrounded value and verify the test and inequality.',
-                    )
-                elif (
-                    p >= Decimal('.05')
-                    and m[1] in ('=', '>', '≥')
-                    and re.search(r'\b(?:no (?:difference|effect)|equivalent)\b|ไม่มีผล|เท่าเทียมกัน', text, re.I)
-                ):
-                    add(
-                        'statistics',
-                        'NULL',
-                        'major',
-                        location,
-                        'A nonsignificant result may be presented as equivalence.',
-                        'Check the interval and any prespecified equivalence test. Retain the null finding.',
-                    )
+            if P_VALUE.search(text):
+                _statistics(text, location, add, threshold_mentioned)
             if any(term.casefold() in text.casefold() for term in terms):
                 add(
                     'domain',

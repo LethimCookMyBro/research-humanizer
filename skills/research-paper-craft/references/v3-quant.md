@@ -1,5 +1,48 @@
 # Numerical and equation audit / ตรวจตัวเลขและสมการ
 
+## Direction and inference / ทิศทางและนัยสำคัญ
+
+Use named checks for any field, including terms the prose scanner does not know.
+The JSON below is a `quant` section. It deliberately reverses the share and
+claims significance for a ratio whose matched interval includes 1.
+
+```json
+{
+  "checks": [
+    {"id":"A","op":"percent","numerator":3,"denominator":10},
+    {"id":"B","op":"percent","numerator":2,"denominator":4}
+  ],
+  "comparisons": [
+    {"id":"items","left":"A","right":"B","basis":"count","direction":"higher"},
+    {"id":"yield","left":"A","right":"B","basis":"proportion","direction":"higher"}
+  ],
+  "contrasts": [
+    {"id":"relative","measure":"ratio","estimate":1.1,"ci":[0.9,1.2],
+     "confidence":0.95,"alpha":0.05,"p":0.23,"significant":true,
+     "matched_two_sided":true}
+  ]
+}
+```
+
+- Direction is left relative to right: `higher`, `lower`, `equal`. For a rate use two
+  `ratio` checks with positive exposures, `basis: rate` and a common `exposure_unit`
+  such as machine hours. Convert units and align observation windows first.
+  The label does not perform conversion. Exact numeric strings avoid float rounding.
+- A conventional two-sided difference uses null 0 and a positive ratio uses 1.
+  Set `matched_two_sided` only for the same test, endpoint, adjustment and corresponding
+  confidence level (1 − alpha). Otherwise the interval decision stays unresolved.
+  A `p` is optional and must be an exact value for the declared decision, not a bound.
+  Do not enter one-sided tests, equivalence margins or separate group intervals here.
+- Text checks handle a single recognized p-value and significance cue per clause.
+  Write `α = .01` in the same clause when applicable. Without a declared threshold,
+  0.05 is a review cue only. Rounded equality or inconclusive bounds need manual review.
+  A p-value is not effect size, and nonsignificance is not proof of equivalence.
+  See [ASA principles](https://www.amstat.org/asa/files/pdfs/p-valuestatement.pdf)
+  and [Cochrane Handbook, chapter 15](https://www.cochrane.org/authors/handbooks-and-manuals/handbook/current/chapter-15).
+
+ตัวอย่างด้านบน 3/10 มีจำนวนมากกว่า 2/4 แต่คิดเป็น 30% เทียบกับ 50% จึงมีสัดส่วนต่ำกว่า
+การเทียบสัดส่วนไม่ใช่การทดสอบนัยสำคัญ ตรวจหน่วย ระยะสังเกต วิธีทดสอบ และการปรับหลายสมมติฐานแยกกัน
+
 For CSV `percent` with `equals`, one unambiguous `participant` or `participant_id` header
 and complete filtered IDs and outcomes enable a second check. `participants_any_match`
 counts distinct IDs with at least one matching row, not first attempts or all attempts.
