@@ -26,7 +26,7 @@ from rh3 import (
 from rh3.core import finding, load_json, obj, relative, rows, sha, string, strings
 from rh3.documents import read_documents
 
-VERSION = '3.5.0'
+VERSION = '3.6.0'
 REVIEW_LIMIT = 'Interpretation requires review of the original sources, figures and context.'
 SECTIONS = {
     'quant',

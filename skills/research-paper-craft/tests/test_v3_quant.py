@@ -279,6 +279,30 @@ class NumericalAudit(unittest.TestCase):
         ):
             self.assertIn('PROSE_MAJORITY', {f['code'] for f in quant.check_text(line)})
 
+    def test_majority_is_local_and_uses_counts(self):
+        for line in (
+            "A majority of samples passed: 2 of 4 (50%).",
+            "Most trials failed: 25% (1 of 4).",
+            "ตัวอย่างส่วนใหญ่ผ่าน: 2 จาก 4 (50%)",
+            "ผู้ป่วยส่วนใหญ่หาย 1 จาก 4 ราย คิดเป็น 25%",
+        ):
+            with self.subTest(line=line):
+                self.assertEqual([f["code"] for f in quant.check_text(line)], ["PROSE_MAJORITY"])
+        for line in (
+            "Most people agreed, but 2 of 4 (50%) withdrew.",
+            "Most patients recovered while 1 of 4 (25%) withdrew.",
+            "ผู้เข้าร่วมส่วนใหญ่เห็นด้วยแต่ 2 จาก 4 คน คิดเป็น 50% ถอนตัว",
+            "Not a majority of samples passed: 2 of 4 (50%).",
+            "ไม่ใช่กลุ่มตัวอย่างส่วนใหญ่: 2 จาก 4 (50%)",
+            "At most participants completed 2 of 4 (50%) tasks.",
+            "Most people agreed: 50%.",
+            "Most people agreed: 101 of 201 (50%).",
+        ):
+            with self.subTest(line=line):
+                self.assertFalse(quant.check_text(line))
+        findings = quant.check_text("Most people agreed but 2 of 4 (60%) withdrew.")
+        self.assertEqual([f["code"] for f in findings], ["PROSE_PERCENT"])
+
     def test_text_has_explicit_context_and_rounding(self):
         findings = quant.check_text(
             "8 จาก 20 คน คิดเป็น 60%\n8 of 20 (60%)\n๒ จาก ๓ คน คิดเป็น ๖๖.๗%\n2 out of 3 participants (67%)"

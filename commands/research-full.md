@@ -16,7 +16,7 @@ Keep ARS confirmation, integrity, privacy, and tool-consent gates. Pass source v
 
 Apply scientific humanizing during drafting. Load the punctuation review through the writing guide. Each writer and reviewer must check clause load and preserve necessary notation. Return a full source-bound manuscript when evidence supports it, not only an outline or rewritten abstract. Unknown study details remain marked and require researcher input. Never turn another paper's metrics or results into this study's observations. Review the saved artifact, figures, equations, anonymity and applicable native Word checks before assigning delivery status.
 
-Before delivery, compare the abstract and conclusions with the methods, results and figures in the final candidate. Recheck dependencies of every substantive edit. Never infer reviewer closure from a located line.
+Before delivery, compare the abstract and conclusions with the methods, results and figures in the final candidate. Recheck dependencies of every substantive edit. Repeat the first-reader check after final rendering. Recheck first uses, caption destinations and downstream equation references. Never infer reviewer closure or advisor acceptance from a located line.
 
 User request follows in `$ARGUMENTS`.
 

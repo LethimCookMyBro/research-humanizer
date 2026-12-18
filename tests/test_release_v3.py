@@ -40,6 +40,23 @@ class PublicationReleaseTests(unittest.TestCase):
         for task in ('Trace each question', 'Read the actual plot', 'Split reviewer requests'):
             self.assertIn(task, core)
 
+    def test_first_reader_routes_and_proof(self):
+        core = (S / 'SKILL.md').read_text(encoding='utf-8')
+        for rule in range(57, 62):
+            self.assertIn(f'R{rule}', core)
+        self.assertIn('v3-model-review.md#first-reader-check', core)
+        guide = (S / 'references/v3-model-review.md').read_text(encoding='utf-8')
+        for heading in ('## First-reader check', '### Challenge the strongest inference',
+                        '### Advisor evidence and sign-off'):
+            self.assertIn(heading, guide)
+        for name in ('publication-audit', 'research-full'):
+            self.assertIn('first-reader check', (ROOT / 'commands' / f'{name}.md').read_text(encoding='utf-8'))
+        proof = ROOT / 'evals/first-reader'
+        for name in ('cases', 'rubric', 'observed'):
+            numbers = re.findall(r'^(\d+)\. ', (proof / f'{name}.md').read_text(encoding='utf-8'), re.M)
+            self.assertEqual(numbers, list(map(str, range(1, 9))))
+        self.assertTrue((proof / 'proof.png').read_bytes().startswith(b'\x89PNG\r\n\x1a\n'))
+
     def test_file_checks_stay_offline(self):
         examples = S / 'examples/v3'
         for name in ('paper.md', 'project.json'):

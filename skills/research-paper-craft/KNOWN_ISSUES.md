@@ -1,6 +1,9 @@
-# Known limits in 3.5.0 Preview
+# Known limits in 3.6.0 Preview
 
 ## Publication audit
+
+- The first-reader pass requires the current assistant to inspect the supplied evidence. A readable caption does not establish image quality or placement. A transcript is not speaker verification. An implemented request does not establish acceptance.
+- Majority cues use adjacent counts and selected local wording. They do not resolve arbitrary subgroup scope, weights, translations or co-reference. Check the exact counts and proposition in context.
 
 - The skill reads the material available in the current session. Python does not call a model. The CLI cannot tell whether the host read a source or whether a passage supports a conclusion. Missing and inaccessible evidence remain unresolved.
 

@@ -4,7 +4,7 @@
 
 เทียบข้อสรุปกับข้อมูลต้นทาง แล้วปรับสำนวนบทความใน Claude Code หรือ Codex
 
-[![Version](https://img.shields.io/badge/version-3.5.0-2563eb?style=flat-square)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-3.6.0-2563eb?style=flat-square)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-0f766e?style=flat-square)](LICENSE)
 [![Languages](https://img.shields.io/badge/guides-English%20%2B%20Thai-475569?style=flat-square)](skills/research-paper-craft/SKILL.md)
 [![Status](https://img.shields.io/badge/status-preview-b45309?style=flat-square)](docs/KNOWN_ISSUES.md)
@@ -13,7 +13,7 @@
 
 [ลองใช้](#quick-start) · [ติดตั้ง](#install) · [เริ่มใช้](#use) · [ขอบเขต](#scope) · [ผลการทดสอบ](#validation)
 
-**[เว็บไซต์โครงการ](https://research-humanizer.vercel.app/th/)** · [Release v3.5.0](https://github.com/LethimCookMyBro/research-humanizer/releases/tag/v3.5.0)
+**[เว็บไซต์โครงการ](https://research-humanizer.vercel.app/th/)** · [Release v3.6.0](https://github.com/LethimCookMyBro/research-humanizer/releases/tag/v3.6.0)
 
 </div>
 
@@ -33,13 +33,13 @@ python -B scripts/publication_audit.py --demo --report-dir ../../review-demo
 
 เปิด `review-demo/index.html` ในโฟลเดอร์หลักของโปรเจกต์ ตัวอย่างนี้ตั้งใจให้มีข้อผิดพลาด หากรันซ้ำให้เปลี่ยนชื่อโฟลเดอร์รายงาน
 
-**v3.5.0 Preview** · [บันทึกรุ่น](docs/releases/v3.5.0.md) · [คู่มือตรวจบทความ](skills/research-paper-craft/references/v3-guide.md)
+**v3.6.0 Preview** · [บันทึกรุ่น](docs/releases/v3.6.0.md) · [คู่มือตรวจบทความ](skills/research-paper-craft/references/v3-guide.md)
 
 AI ในแชตจะ[อ่านข้ออ้างเทียบกับหลักฐาน](skills/research-paper-craft/references/v3-model-review.md) เอง วางข้อความหรือระบุไฟล์ได้เลย ไม่ต้องใช้โมเดลตัวที่สองหรือส่ง JSON ไปมา Python ช่วยเทียบตัวเลขและอ้างอิงในไฟล์ ส่วนเดโมออฟไลน์ด้านบนทดสอบเฉพาะสคริปต์ ไม่ได้ทดสอบ AI
 
 ลองสั่งว่า “ตรวจทีละข้ออ้างเทียบหลักฐาน เช็กแบบวิจัย สถิติ และภาพจริง
 หาคำอธิบายอื่นที่เป็นไปได้ แล้วบอกว่าคำขอผู้ประเมินข้อไหนยังแก้ไม่ครบ”
-[ผลทดลองกับ AI](evals/host-review/README.md)
+[ตัวอย่างตรวจงานจากมุมผู้อ่าน](evals/first-reader/README.md) · [ผลทดลองตรวจหลักฐาน](evals/host-review/README.md)
 
 <a id="install"></a>
 ## ติดตั้ง

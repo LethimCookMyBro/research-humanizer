@@ -53,7 +53,16 @@ in place. The original row calculation is unchanged.
 
 เกณฑ์ตรวจซ้ำคือมีอย่างน้อยหนึ่งแถวที่ตรงเงื่อนไขต่อรหัสคน หากงานใช้ครั้งแรกหรือทุกครั้ง ให้คำนวณตามเกณฑ์ของงานแยกต่างหาก
 
-For `percent` based on matching rows, confirm whether each row represents a different person. `FACT_DENOMINATOR` asks for that check, not an automatic conversion. For example, three failures in four events can involve one of two participants. The checker compares adjacent forms such as `3 of 4 (75%)` and `75% (3 of 4)`. `PROSE_MAJORITY` asks whether a nearby majority claim refers to the same subset. Scalar checks retain `rounded_decimal` for exact comparisons; `rounded` remains the numeric display value.
+For `percent` based on matching rows, confirm whether each row represents a different person. `FACT_DENOMINATOR` asks for that check, not an automatic conversion. For example, three failures in four events can involve one of two participants. The checker compares adjacent forms such as `3 of 4 (75%)` and `75% (3 of 4)`. Scalar checks retain `rounded_decimal` for exact comparisons; `rounded` remains the numeric display value.
+
+`PROSE_MAJORITY` flags wording such as “A majority of samples passed: 2 of 4 (50%).”
+It uses the counts, never a percentage alone. It looks for selected English or Thai
+subjects in the preceding 100 characters, at most 70 characters before the share.
+Commas, sentence breaks, intervening numbers and common conjunctions stop the scan.
+This is a review cue, not proof that the wording and count refer to the same subset.
+
+“ตัวอย่างส่วนใหญ่ผ่าน: 2 จาก 4 (50%)” ควรตรวจซ้ำ เพราะ 2 จาก 4 เท่ากับครึ่งหนึ่ง ไม่ใช่เกินครึ่ง
+ตัวตรวจจับเฉพาะบางสำนวนในข้อความใกล้กัน ไม่อนุมานจากร้อยละที่ปัดเศษเพียงอย่างเดียว
 
 จำนวนครั้งไม่ใช่จำนวนคน ตรวจหน่วยนับก่อนรายงานสัดส่วน การตรวจสมการรองรับนิพจน์สเกลาร์ที่ระบุเท่านั้น ตรวจดัชนี ชนิดของตัวแปร ข้อสมมติ และเหตุผลของการตัดพจน์กับผู้เชี่ยวชาญต่างหาก
 

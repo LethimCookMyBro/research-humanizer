@@ -1,4 +1,4 @@
-# Research Paper Craft 3.5.0
+# Research Paper Craft 3.6.0
 
 The skill inside Research Humanizer. Start with SKILL.md. Load one language and only the guidance needed for the current task. The core stays under 1,000 English whitespace-delimited words. Detailed Word, scientific and language rules are task-loaded.
 
@@ -16,7 +16,7 @@ Full-paper mode, ARS handoff and a Claude research-full command, literature/venu
 
 Optional author voice profile, minimal-edit and stop rules, before/after claim review, source-bound examples, whole-paper coherence checks, real-first figure provenance and explicit checker coverage. Five historical text-checker regressions are fixed. Independent model quality and native Word execution are not established.
 
-## Publication audit · 3.5.0 Preview
+## Publication audit · 3.6.0 Preview
 
 The AI in your session [reviews evidence](references/v3-model-review.md) directly. Python can check designated files. The skill does not start a second model.
 
@@ -144,6 +144,14 @@ Use the task-loaded [English guide](references/publication-craft.en.md) or [ค�
 ## Narrative continuity in 2.3.6
 
 R57 now checks paragraph and section boundaries, source-supported bridges, reverse-outline continuity after compression, and a supported payoff that answers the opening question. It does not require a dramatic plot or delay results for suspense. See [English guide](references/publication-craft.en.md) and [คู่มือไทย](references/publication-craft.th.md).
+
+## First-reader review
+
+Ask “Read this as a newcomer. Where would the argument or figure first lose you?”
+The [first-reader check](references/v3-model-review.md#first-reader-check) connects
+story, terms, equations, figures and sources in final reading order. For feedback,
+designate the relevant notes and artifact version. A suggestion, a change in a
+working copy and a confirmed acceptance are separate facts.
 
 ## Evidence review
 

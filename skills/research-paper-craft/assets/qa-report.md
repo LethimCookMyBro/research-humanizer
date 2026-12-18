@@ -13,6 +13,8 @@ Record the manuscript path, version or hash, data snapshot, code revision, resul
 | Check | Artifact or location | Evidence of operation | Status | Issue or action |
 | --- | --- | --- | --- | --- |
 | Authoritative sources and conflicts | Not recorded | Not recorded | Not checked | Establish source snapshot |
+| Feedback source | Not recorded | Not recorded | Not checked | Locate message, recording timestamp or image region. Distinguish direct request, paraphrase, suggestion and interpretation |
+| Implementation vs acceptance | Not recorded | Not recorded | Not checked | Check working copy, delivered version and decision separately. State what remains open |
 | Story after cuts | Not recorded | Not recorded | Not checked | Trace each question to the method, answer and limit. Read across paragraph boundaries |
 | Terms and equations | Not recorded | Not recorded | Not checked | Check first definition in reader order and downstream use in the analysis or proof |
 | Figure sequence and theme | Not recorded | Not recorded | Not checked | Compare figure, caption, callouts, panel keys and category styles on final pages |

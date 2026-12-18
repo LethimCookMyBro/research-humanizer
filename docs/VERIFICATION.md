@@ -1,5 +1,9 @@
 # Verification record
 
+## v3.6.0 Preview, 18 December 2026
+
+The [first-reader trial](../evals/first-reader/README.md) includes a rendered synthetic proof, separate criteria, the observed response and limitations. CLI tests exercise explicit majority cues, adverse clauses, negations, denominators and rounding. They do not certify the assistant's interpretation, caption placement or speaker attribution. Software publication does not close any underlying research project.
+
 ## v3.5.0 Preview, 18 December 2026
 
 The [synthetic host trial](../evals/host-review/README.md) records inputs, responses, checks, host and model for the current instructions. The previous spot check did not record enough metadata to reproduce it. No live manuscript, native Word or end-to-end ARS workflow was tested.

@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.6.0 Preview, 2026-12-18
+
+- Apply the relevant publication craft checks in final reading order. Recheck the opening, terminology, math, display references and visual provenance after changes.
+- Distinguish feedback, verified changes and actual acceptance. Challenge a strong conclusion with the observation that could change it.
+- Check additional English and Thai majority expressions against exact counts without carrying the cue into a different clause. [Release notes](docs/releases/v3.6.0.md).
+
 ## 3.5.0 Preview, 2026-12-18
 
 - Review claims and citations in chat. Check study design, statistics, competing explanations, figures, cross-section agreement and reviewer closure. [Host trial](evals/host-review/README.md).

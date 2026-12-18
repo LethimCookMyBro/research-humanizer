@@ -1,5 +1,7 @@
 # Evaluation protocol
 
+The [first-reader trial](first-reader/README.md) exercises the final reading order, display identity, competing explanations and sign-off decisions.
+
 See the [chat review benchmark](host-review/README.md) for the 12-case synthetic audit with a rendered plot. The developer comparisons below are not prerequisites for reviewing a manuscript.
 
 The case bank contains authored synthetic fixtures, not study evidence or recorded model results. Development and evaluation labels separate intended use, but the cases are public and are not contamination-proof, blinded or genuinely unseen by the skill author. No independent model outcome is claimed by this repository.

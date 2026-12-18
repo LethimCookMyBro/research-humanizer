@@ -21,6 +21,29 @@ _PART = (
 _PCT = r"(?P<pct>\d{1,3}(?:\.\d{1,8})?)[ \t]*%"
 _PROPORTION = re.compile(_START + _PART + r"\s*(?P<marker>\(|คิดเป็น)\s*" + _PCT + r"\s*", re.I)
 _PERCENT_FIRST = re.compile(_START + _PCT + r"\s*\(\s*" + _PART + r"\s*\)", re.I)
+_MAJORITY = re.compile(
+    r"\b(?:most(?:\s+of)?|(?:(?:a|the)\s+)?majority\s+of)\s+(?:the\s+)?"
+    r"(?:participants|patients|people|respondents|subjects|students|users|samples|cases|trials|"
+    r"studies|observations|responses|events)\b"
+    r"|(?:ผู้เข้าร่วม|ผู้ป่วย|ผู้ตอบแบบสอบถาม|ผู้ตอบ|นักเรียน|ผู้ใช้|กลุ่มตัวอย่าง|ตัวอย่าง|"
+    r"กรณี|การทดลอง|งานวิจัย|คน)\s*ส่วนใหญ่",
+    re.I,
+)
+
+
+def _majority_claim(prefix):
+    # Keep a colon introducing the share, but stop at another count or clause.
+    clause = re.split(
+        r"[\d%.,!?;]|\b(?:and|but|yet|while|whereas|although|however)\b|แต่|ขณะที่|ส่วนอีก|และ",
+        prefix,
+        flags=re.I,
+    )[-1]
+    cue = _MAJORITY.search(clause)
+    if cue is None or len(clause) - cue.end() > 70:
+        return False
+    return not re.search(
+        r"(?:\b(?:at|not|no)|n['’]t|ไม่ใช่|ไม่ใช่ว่า)\s*$", clause[: cue.start()], re.I
+    )
 
 
 def check_text(text):
@@ -49,11 +72,7 @@ def check_text(text):
             elif n > total or pct > 100:
                 code, message = "PERCENT_RANGE", "The stated share exceeds the stated whole."
             else:
-                if 2 * n <= total and re.search(
-                    r"(?:\bmost (?:participants|patients|people|respondents)\b|ผู้เข้าร่วมส่วนใหญ่)[^.!?;]{0,70}$",
-                    line[max(0, match.start() - 100) : match.start()],
-                    re.I,
-                ):
+                if 2 * n <= total and _majority_claim(line[max(0, match.start() - 100) : match.start()]):
                     findings.append(
                         finding(
                             "PROSE_MAJORITY",
