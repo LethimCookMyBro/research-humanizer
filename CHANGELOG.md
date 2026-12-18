@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.5.0 Preview, 2026-12-18
+
+- Review claims and citations in chat. Check study design, statistics, competing explanations, figures, cross-section agreement and reviewer closure. [Host trial](evals/host-review/README.md).
+- Retire the verdict import/export loop. File checks flag the same statement or previous draft offered as evidence. [Migration](docs/releases/v3.5.0.md).
+
 ## 3.4.0 Preview, 2026-12-18
 
 - The AI in the current session reads claims and evidence directly, even for pasted text without Python. Check argument, novelty, statistics, visuals, wording and reviewer requests against the actual material.

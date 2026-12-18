@@ -1,5 +1,10 @@
 # Verification record
 
+## v3.5.0 Preview, 18 December 2026
+
+The [synthetic host trial](../evals/host-review/README.md) records inputs, responses, checks, host and model for the current instructions. The previous spot check did not record enough metadata to reproduce it. No live manuscript, native Word or end-to-end ARS workflow was tested.
+The graph suite tests stale references, self-support, old draft aliases and rejection of the retired import option. A diagnostic is not a semantic verdict.
+
 ## v3.4.0 Preview, 18 December 2026
 
 [Current-session review](../skills/research-paper-craft/references/v3-model-review.md) is a skill instruction, not a Python inference step.
@@ -16,7 +21,7 @@ The retired local reviewer was tested on synthetic claims, missing evidence and 
 ## v3.2.0 Preview, 17 December 2026
 
 - The synthetic matrix checked 888 English and Thai statements about counts and proportions with unequal denominators (592 reversed or false ties, 296 consistent), 588 significance cases varying alpha and p-value bounds, and 48 difference/ratio interval cases. Expected outcomes matched in all 1,524 variants. This is targeted regression coverage, not independent accuracy across disciplines.
-- One host model reviewed the [four synthetic evidence pairs](../skills/research-paper-craft/examples/v3/model-review/project.json). It distinguished a supported observation, unavailable distinct users, a conflicting sample count and a causal overclaim. Import preserved the unresolved state. Tests also reject altered numbers, changed references, unrecognized fields and stale replies. This does not measure reviewer reliability or verify third-party model identity.
+- One host reviewed [four synthetic evidence pairs](https://github.com/LethimCookMyBro/research-humanizer/tree/v3.2.0/skills/research-paper-craft/examples/v3/model-review). This historical run does not measure reviewer reliability or verify third-party model identity.
 - The README screenshot is an actual local Chrome render with the NUMBER_MISMATCH filter. Run Quick Start in a clean copy to reproduce it. The publication checks are offline; no manuscript or real participant data was used.
 - Repeat the packaged suites from the repository root: `python -B -m unittest discover -s tests` and `python -B -m unittest discover -s skills/research-paper-craft/tests`. See the [model review guide](../skills/research-paper-craft/references/v3-model-review.md) for the separate host step.
 

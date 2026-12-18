@@ -26,7 +26,7 @@ from rh3 import (
 from rh3.core import finding, load_json, obj, relative, rows, sha, string, strings
 from rh3.documents import read_documents
 
-VERSION = '3.4.0'
+VERSION = '3.5.0'
 REVIEW_LIMIT = 'Interpretation requires review of the original sources, figures and context.'
 SECTIONS = {
     'quant',
@@ -214,7 +214,6 @@ def run(spec, files, *, online=False):
         collect('visual', visual.audit(configs['visual'], files))
     if 'evidence' in configs:
         collect('evidence', evidence.audit(configs['evidence'], files, docs))
-        incomplete |= modules['evidence'].get('model_review', {}).get('status') in ('pending', 'partial')
         renders['lineage.dot'] = modules['evidence'].pop('dot')
         renders['snapshot.json'] = modules['evidence']['snapshot']
     if docs:

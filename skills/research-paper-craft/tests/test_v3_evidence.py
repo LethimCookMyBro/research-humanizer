@@ -19,26 +19,29 @@ class LineageTests(unittest.TestCase):
             lambda _: b'Same text.',
         )
         self.spec = dict(
-            model_review=True,
             nodes=[
                 dict(id='obs', kind='observation', document='b', line=1),
                 dict(id='claim', kind='claim', document='a', line=1, depends_on=['obs']),
             ],
         )
-        self.assertEqual(self.report()['model_review']['unbound'], ['claim'])
+        self.assertIn('EVIDENCE_SELF_SUPPORT', {item['code'] for item in self.report()['findings']})
 
-    def test_model_review_never_exports_invalid_or_self_referential_claims(self):
-        for line in (1, 99):
-            self.spec = dict(
-                model_review=True,
-                nodes=[
-                    dict(id='obs', kind='observation', document='paper', line=1),
-                    dict(id='claim', kind='claim', document='paper', line=line, depends_on=['obs']),
-                ],
-            )
-            result = self.report()
-            self.assertEqual(result['model_review']['unbound'], ['claim'])
-            self.assertEqual(result['renders']['model-review.json']['claims'], {})
+    def test_self_support_and_stale_anchor_propagate_to_summary_without_exporting_text(self):
+        self.nodes[0] = dict(id='source', kind='raw', document='paper', line=1)
+        report = self.report()
+        locations = {f['location'] for f in report['findings'] if f['code'] == 'EVIDENCE_SELF_SUPPORT'}
+        self.assertIn('claim', locations)
+        self.assertIn('summary', report['impact']['claim'])
+        self.assertNotIn('The median was 9.', json.dumps(report))
+        self.nodes[0]['line'] = 99
+        report = self.report()
+        codes = {item['code'] for item in report['findings']}
+        self.assertTrue({'EVIDENCE_LOCATOR', 'EVIDENCE_UNBACKED'} <= codes)
+        self.assertIn('summary', report['impact']['source'])
+
+    def test_whole_draft_is_not_independent_source_by_path(self):
+        self.nodes[0]['path'] = 'report.md'
+        self.assertIn('EVIDENCE_SELF_SUPPORT', {item['code'] for item in self.report()['findings']})
 
     def test_locator_must_not_match_the_end_of_another_number(self):
         self.docs['paper'].text = 'We dropped 13 records.\nThis is limited to one cohort.'

@@ -8,6 +8,10 @@ Use explicit paths only. Never search a private folder for a manuscript or uploa
 
 For the 24 workflows below, use [these decision rules](v3-model-review.md#where-a-match-is-not-an-answer) for interpretation. `located` and `lexical_link` identify passages, not resolved requests or supported conclusions. Chart recommendations, outlines, compression candidates and reply drafts require your review before use.
 
+**Migration from 3.4 or earlier.** Remove the retired model review field from a copy of the project, keeping the evidence nodes. Unknown fields stop the audit (exit 2). Give sources directly to the current assistant. There is no reply file. A statement offered as its own evidence or a previous draft presented as a source triggers `EVIDENCE_SELF_SUPPORT`. Different hashes are not proof of independence.
+
+**ย้ายงานเดิม** ทำสำเนาไฟล์โครงการแล้วนำช่องคำตัดสินจากโมเดลออก คงรายการหลักฐานและความเชื่อมโยงไว้ ให้ AI อ่านเนื้อหาในแชตได้เลย ไม่ต้องส่งไฟล์คำตอบกลับไปให้สคริปต์
+
 ## Start small / เริ่มใช้งาน
 
 ```bash

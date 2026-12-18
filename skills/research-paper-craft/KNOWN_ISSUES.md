@@ -1,10 +1,10 @@
-# Known limits in 3.4.0 Preview
+# Known limits in 3.5.0 Preview
 
 ## Publication audit
 
 - The skill reads the material available in the current session. Python does not call a model. The CLI cannot tell whether the host read a source or whether a passage supports a conclusion. Missing and inaccessible evidence remain unresolved.
 
-- Count and share comparisons require recognized parallel results in two conditions. A p-value cue does not establish effect size or practical importance. Imported model reviews are advisory, not proof or authentication of the reviewer. An empty comparison list means unchecked. Verify subject identity and the intended participant aggregation independently.
+- Count and share comparisons require recognized parallel results in two conditions. A p-value cue does not establish effect size or practical importance. An empty comparison list means unchecked. Verify subject identity and the intended participant aggregation independently.
 
 - The v3 runner flags candidate conflicts on designated material, not all possible contradictions. Review negation, reference groups, pronouns, paraphrases, translation and cross-sentence argument by hand. Module coverage depends on the supplied scope. Unrun checks are not passes.
 - Arithmetic supports declared operations and units only. A restricted arithmetic expression or test vector cannot prove correspondence with deployed software. A valid path in an evidence graph is not proof of the transformation.

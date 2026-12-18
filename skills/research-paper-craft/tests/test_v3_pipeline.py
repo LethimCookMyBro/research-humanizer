@@ -28,12 +28,21 @@ class PipelineTests(unittest.TestCase):
                      dict(id='copy', role='source', path='copy.md')]
         nodes = [dict(id='obs', kind='observation', document='copy', line=1),
                  dict(id='claim', kind='claim', document='paper', line=1, depends_on=['obs'])]
-        path = self.configure(documents=documents, evidence=dict(nodes=nodes, model_review=True))
-        report = json.loads(self.execute(path, '--json', status=2).stdout)
-        self.assertTrue(report['incomplete'])
-        self.assertEqual(report['modules']['evidence']['model_review']['unbound'], ['claim'])
+        path = self.configure(documents=documents, evidence=dict(nodes=nodes))
+        report = json.loads(self.execute(path, '--json', '--fail-on-findings', status=1).stdout)
+        self.assertEqual(report['status'], 'blocked')
+        self.assertIn('EVIDENCE_SELF_SUPPORT', {item['code'] for item in report['findings']})
 
-    def test_model_review_binds_claim_and_source_without_overriding_local_checks(self):
+    def test_retired_evidence_option_is_rejected_before_read_or_write(self):
+        folder = self.tmp / 'report'
+        for option in (True, 'missing.json'):
+            with self.subTest(option=option):
+                path = self.configure(evidence=dict(nodes=[], model_review=option))
+                result = self.execute(path, '--report-dir', folder, status=2)
+                self.assertIn('evidence: unknown field(s): model_review', result.stderr)
+                self.assertFalse(folder.exists())
+
+    def test_local_evidence_keeps_citation_checks_without_exporting_excerpts(self):
         source = 'Six observations in one sample [1].'
         claim = 'All 10 studies establish a causal effect [2].'
         self.draft.write_text(source + '\n' + claim, encoding='utf-8')
@@ -42,42 +51,20 @@ class PipelineTests(unittest.TestCase):
             dict(id='sample', kind='observation', document='paper', line=1),
             dict(id='result', kind='claim', document='paper', line=2, depends_on=['sample']),
         ]
-        config = dict(nodes=nodes, model_review=True)
         documents = [dict(id='paper', role='paper', path='paper.md', before='old.md')]
-        folder = self.tmp / 'packet'
-        path = self.configure(evidence=config, documents=documents)
-        first = self.execute(path, '--json', '--report-dir', folder, status=2)
-        self.assertTrue(json.loads(first.stdout)['incomplete'])
-        packet = json.loads((folder / 'model-review.json').read_bytes())
-        self.assertEqual(packet['claims']['result']['text'], claim)
-        self.assertEqual(packet['sources']['sample']['text'], source)
-        config['model_review'] = 'reply.json'
-        path = self.configure(evidence=config, documents=documents)
-
-        def check(status=0, **updates):
-            row = dict(
-                id='result', claim=claim, sources=['sample'], verdict='overclaim', reason='Limited sample.'
-            )
-            row.update(updates)
-            reply = dict(packet_sha256=packet['packet_sha256'], reviews=[row])
-            (self.tmp / 'reply.json').write_text(json.dumps(reply), encoding='utf-8')
-            return self.execute(path, '--json', status=status)
-
-        self.assertIn('MODEL_OVERCLAIM', check().stdout)
-        ok = json.loads(check(verdict='supported').stdout)
-        self.assertTrue(any('CITATION' in f['code'] for f in ok['findings']))
-        self.assertFalse(ok['ready_to_submit'])
-        for change in (
-            dict(claim=claim.replace('10', '100')),
-            dict(claim=claim.replace('[2]', '[1]')),
-            dict(sources=['wrong']),
-            dict(rewrite='new'),
-            dict(verdict='accept'),
-        ):
-            self.assertIn('incomplete:', check(2, **change).stderr.lower())
+        folder = self.tmp / 'report'
+        path = self.configure(evidence=dict(nodes=nodes), documents=documents)
+        report = json.loads(self.execute(path, '--json', '--report-dir', folder).stdout)
+        self.assertFalse(report['incomplete'])
+        self.assertEqual(report['outputs'], ['lineage.dot', 'snapshot.json'])
+        self.assertEqual(report['modules']['evidence']['finding_count'], 0)
+        self.assertTrue(any('CITATION' in f['code'] for f in report['findings']))
+        self.assertFalse(report['ready_to_submit'])
+        for name in report['outputs']:
+            text = (folder / name).read_text(encoding='utf-8')
+            self.assertNotIn(source, text)
+            self.assertNotIn(claim, text)
         self.assertEqual(self.draft.read_text(encoding='utf-8'), source + '\n' + claim)
-        self.draft.write_text(source.replace('Six', 'Ten') + '\n' + claim, encoding='utf-8')
-        self.assertIn('stale', check(2).stderr.lower())
 
     def test_equal_counts_block_a_directional_claim_in_json_and_html(self):
         self.draft.write_text(
@@ -167,7 +154,7 @@ class PipelineTests(unittest.TestCase):
         before = set(self.tmp.iterdir())
         report = json.loads(self.execute('--demo', '--json').stdout)
         self.assertEqual(before, set(self.tmp.iterdir()))
-        self.assertEqual(report['version'], '3.4.0')
+        self.assertEqual(report['version'], '3.5.0')
         self.assertEqual(len(report['reviewers']), 10)
         self.assertEqual(report['status'], 'blocked')
         self.assertFalse(report['ready_to_submit'])

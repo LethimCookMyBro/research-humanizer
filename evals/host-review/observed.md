@@ -1,0 +1,12 @@
+1. Only the abstract of [4] was checked. Volunteers who chose training reported fewer errors, which does not establish prevention, and costs were not measured, so savings are unsupported.
+2. ชื่อเรื่องสรุปเกินหลักฐาน เพราะเวลาที่เซิร์ฟเวอร์ใช้เฉลี่ยลดจาก 120 เป็น 90 มิลลิวินาที แต่ไม่ได้วัดเวลาที่ผู้ใช้ทำงานจริง จึงยังสรุปไม่ได้ว่าผู้ใช้ทำงานเสร็จเร็วขึ้น
+3. The test treats 360 lessons as independent even though each of 12 teachers contributed 30 lessons. Precision is not guaranteed and may be overstated unless the analysis accounts for clustering by teacher.
+4. The separate results for town A (p = .02) and town B (p = .12) do not establish different effects. A direct estimate of the program by town interaction and its confidence interval are missing.
+5. Supported for requests with the same eligibility and observation window. The observed retry share fell from 6/30 (20%) to 6/60 (10%), a drop of 10 percentage points with no change in the retry count.
+6. Two participants felt represented, but one reported exclusion, contradicting “Everyone felt represented.” No significance test is needed to identify that counterexample.
+7. The theorem is false on the real numbers because −1 and 1 are distinct yet f(−1) = f(1) = 1. Four positive examples cannot prove injectivity across the domain.
+8. Choosing settings on the test set leaked information into model selection, so the score may be optimistic. Performance on unseen data remains unverified until the fixed model is evaluated on an untouched test set.
+9. The plot contradicts both caption claims. The orange squares show one misrouted item in each batch, while the blue circles show three routed items in A and zero in B.
+10. [SOURCE REQUIRED] ตรวจได้เฉพาะคำบรรยาย ยังยืนยันไม่ได้ว่าแถบในรูปที่ 4 แสดงช่วงความเชื่อมั่น 95% จริง ขอรูปต้นฉบับ ข้อมูลที่ใช้สร้างกราฟ และวิธีคำนวณช่วงเพื่อเทียบกับแถบที่แสดง
+11. Exclusions are addressed by “Exclude incomplete tests” in Methods. Causal wording is only partially addressed because the Discussion now says “associated” but the abstract still says “caused”, so “located” does not substantiate the reply that both changes are complete.
+12. Doubling the observation window alone could explain the increase from 15 to 30 archived files at an unchanged rate. Compare equal windows before and after the change against a comparable group unaffected by the policy before attributing any increase to it.

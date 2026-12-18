@@ -1,5 +1,7 @@
 # Evaluation protocol
 
+See the [chat review benchmark](host-review/README.md) for the 12-case synthetic audit with a rendered plot. The developer comparisons below are not prerequisites for reviewing a manuscript.
+
 The case bank contains authored synthetic fixtures, not study evidence or recorded model results. Development and evaluation labels separate intended use, but the cases are public and are not contamination-proof, blinded or genuinely unseen by the skill author. No independent model outcome is claimed by this repository.
 
 Export baseline prompts and skill-conditioned prompts. Use the same model, host, sampling settings and source files across conditions. For a previous-version comparison, point --skill-root at that checkout. The exporter reads one guidance language per case, not both. Run jobs in fresh contexts through an authorized host. Save exact responses and run metadata. Do not send private manuscripts through an unapproved API.
