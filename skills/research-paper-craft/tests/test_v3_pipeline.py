@@ -14,12 +14,24 @@ DEMO = ROOT / 'examples/v3'
 
 
 class PipelineTests(unittest.TestCase):
-    def test_model_requires_explicit_cli_and_scoped_source(self):
-        self.execute('--demo', '--auto-review', status=2)
-        self.execute(self.draft, '--evidence-source', self.draft, status=2)
-        self.execute(self.draft, '--local-model', 'qwen3:8b', status=2)
-        self.execute(self.draft, '--auto-review', '--evidence-source', self.draft, status=2)
-        self.execute(self.draft, '--auto-review', '--evidence-source', SCRIPT, status=2)
+    def test_audit_exposes_only_file_and_metadata_options(self):
+        help_text = self.execute('audit', '--help').stdout
+        options = {line.split()[0] for line in help_text.splitlines() if line.strip().startswith('--')}
+        self.assertEqual(options, {'--demo', '--before', '--report-dir', '--json',
+                                   '--fail-on-findings', '--lookup-dois'})
+
+    def test_previous_version_is_not_independent_evidence(self):
+        self.draft.write_text('The sample included 10 sites.', encoding='utf-8')
+        (self.tmp / 'old.md').write_text('A single site.', encoding='utf-8')
+        (self.tmp / 'copy.md').write_text(' A single site.\n', encoding='utf-8')
+        documents = [dict(id='paper', role='paper', path='paper.md', before='old.md'),
+                     dict(id='copy', role='source', path='copy.md')]
+        nodes = [dict(id='obs', kind='observation', document='copy', line=1),
+                 dict(id='claim', kind='claim', document='paper', line=1, depends_on=['obs'])]
+        path = self.configure(documents=documents, evidence=dict(nodes=nodes, model_review=True))
+        report = json.loads(self.execute(path, '--json', status=2).stdout)
+        self.assertTrue(report['incomplete'])
+        self.assertEqual(report['modules']['evidence']['model_review']['unbound'], ['claim'])
 
     def test_model_review_binds_claim_and_source_without_overriding_local_checks(self):
         source = 'Six observations in one sample [1].'
@@ -155,7 +167,7 @@ class PipelineTests(unittest.TestCase):
         before = set(self.tmp.iterdir())
         report = json.loads(self.execute('--demo', '--json').stdout)
         self.assertEqual(before, set(self.tmp.iterdir()))
-        self.assertEqual(report['version'], '3.3.0')
+        self.assertEqual(report['version'], '3.4.0')
         self.assertEqual(len(report['reviewers']), 10)
         self.assertEqual(report['status'], 'blocked')
         self.assertFalse(report['ready_to_submit'])

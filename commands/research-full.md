@@ -4,7 +4,7 @@ description: Draft a full paper with ARS and the Research Humanizer research-wri
 disable-model-invocation: true
 ---
 
-Apply the skill’s automatic evidence review to the designated draft and final candidate. Follow references/v3-model-review.md and use --auto-review. Keep incomplete evidence visible and handle the exchange yourself without asking the researcher to move JSON.
+Review the designated evidence and final candidate yourself in the current session. Follow references/v3-model-review.md. Do not call a second model for evidence review or ask the researcher to move JSON. Use Python for file checks when available. Report unresolved claims separately.
 
 Load `research-humanizer:research-paper-craft` through the host Skill tool first, with the user's request and explicit `full-paper` mode. Read its full-paper, literature and ARS integration modules in one language. Resolve these files from this plugin's installed root, not the user's working directory. If a required file cannot be loaded, report the failure instead of substituting this summary.
 

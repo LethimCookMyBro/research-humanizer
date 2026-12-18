@@ -1,6 +1,6 @@
 {
   "name": "research-humanizer",
-  "version": "3.3.0",
+  "version": "3.4.0",
   "description": "Draft and review research in English or Thai. Trace claims, recompute numbers, inspect figures, and check revisions locally. Optional ARS and Word workflows.",
   "author": {
     "name": "LethimCookMyBro"

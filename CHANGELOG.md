@@ -1,8 +1,13 @@
 # Changelog
 
+## 3.4.0 Preview, 2026-12-18
+
+- The AI in the current session reads claims and evidence directly, even for pasted text without Python. Check argument, novelty, statistics, visuals, wording and reviewer requests against the actual material.
+- Removed the separate inference client, its three CLI options and its report panels. Use plain file checks for reproducible diagnostics. No model setup or JSON exchange is needed. [Migration and release notes](docs/releases/v3.4.0.md).
+
 ## 3.3.0 Preview, 2026-12-17
 
-- Combine Python and a local Ollama model in one skill-led evidence review. Check source excerpts and changed inputs without a reply file. Support designated drafts and existing evidence graphs.
+- Combine Python and a local reviewer in one skill-led evidence review. Check source excerpts and changed inputs without a reply file. Support designated drafts and existing evidence graphs.
 - Preserve deterministic flags, reject self-evidence and partial numeric quotes, and report model coverage, missing evidence and failures separately. [Release notes](docs/releases/v3.3.0.md).
 
 ## 3.2.0 Preview, 2026-12-17

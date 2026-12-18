@@ -98,20 +98,6 @@ def markdown(report):
             '**Next:** ' + _md(item['action']),
             '',
         ]
-    model = report['modules'].get('evidence', {}).get('model_review', {})
-    if model.get('mode') == 'local':
-        lines += [
-            '## Local evidence review',
-            '',
-            f"{_md(model['model'])}: {model['status']} ({len(model['reviews'])}/{model['eligible']})",
-            '',
-        ]
-        for row in model['reviews']:
-            lines.append(
-                f"- {_md(row['location'])}: {row['verdict']} — {_md(row['reason'])} "
-                f"({_md(row['source_location'])}: {_md(row['quote'])})"
-            )
-        lines.append('')
     lines += ['## Challenges for the author', '']
     for lens in report['reviewers']:
         lines.append(f'- **{lens["lens"]}**: {lens["question"]} ' + ', '.join(lens['finding_ids']))
@@ -165,24 +151,6 @@ def _evidence(report):
     modules = report['modules']
     identifier = ('ID', 'รหัส')
     tables = []
-    model = modules.get('evidence', {}).get('model_review', {})
-    if model.get('mode') == 'local':
-        tables.append(
-            _table(
-                ('Local evidence review', 'ผลตรวจหลักฐานจากโมเดลในเครื่อง'),
-                [
-                    ('Location', 'ตำแหน่ง'),
-                    ('Verdict', 'ผลตรวจ'),
-                    ('Reason', 'เหตุผล'),
-                    ('Source', 'ต้นทาง'),
-                    ('Excerpt', 'ข้อความต้นทาง'),
-                ],
-                [
-                    [r[k] for k in ('location', 'verdict', 'reason', 'source_location', 'quote')]
-                    for r in model['reviews']
-                ],
-            )
-        )
     quantities = []
 
     def formatted(row, field):

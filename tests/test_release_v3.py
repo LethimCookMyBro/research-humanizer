@@ -1,12 +1,16 @@
 """v3 package and provenance contracts, not claims about human editing quality."""
 
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
+from unittest.mock import patch
 import hashlib
 import re
 import sys
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'skills/research-paper-craft/scripts'))
+import publication_audit
 from rh3 import benchmark, pipeline
 from rh3.core import load_json
 from rh3.humanize import inspect_style
@@ -22,6 +26,31 @@ class PublicationReleaseTests(unittest.TestCase):
             'publication_audit.py', (ROOT / 'commands/publication-audit.md').read_text(encoding='utf-8')
         )
         self.assertIn('v3-guide.md', (S / 'SKILL.md').read_text(encoding='utf-8'))
+
+    def test_skill_reviews_in_session_without_a_model_runner(self):
+        routes = [S / 'SKILL.md', S / 'references/v3-guide.md', S / 'references/v3-model-review.md',
+                  ROOT / 'commands/publication-audit.md', ROOT / 'commands/research-full.md']
+        for path in routes:
+            with self.subTest(path=path.name):
+                text = path.read_text(encoding='utf-8')
+                self.assertIn('current session', text)
+        core = routes[0].read_text(encoding='utf-8')
+        self.assertIn('without Python', core)
+        self.assertIn('Never call another model', core)
+        for task in ('Trace each question', 'Read the actual plot', 'Split reviewer requests'):
+            self.assertIn(task, core)
+
+    def test_file_checks_stay_offline(self):
+        examples = S / 'examples/v3'
+        for name in ('paper.md', 'project.json'):
+            with (
+                self.subTest(name=name),
+                patch('socket.socket.connect', side_effect=AssertionError('unexpected network')) as connect,
+                redirect_stdout(StringIO()) as out,
+            ):
+                self.assertEqual(publication_audit.main([str(examples / name)]), 0)
+                connect.assert_not_called()
+                self.assertIn('Interpretation requires review', out.getvalue())
 
     def test_all_24_workflows_are_addressable(self):
         guide = (S / 'references/v3-guide.md').read_text(encoding='utf-8')

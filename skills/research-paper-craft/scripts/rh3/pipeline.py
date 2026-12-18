@@ -9,7 +9,6 @@ import audit_figures
 import audit_full_paper
 import lint_manuscript
 from rh3 import (
-    automatic,
     consistency,
     evidence,
     humanize,
@@ -27,7 +26,8 @@ from rh3 import (
 from rh3.core import finding, load_json, obj, relative, rows, sha, string, strings
 from rh3.documents import read_documents
 
-VERSION = '3.3.0'
+VERSION = '3.4.0'
+REVIEW_LIMIT = 'Interpretation requires review of the original sources, figures and context.'
 SECTIONS = {
     'quant',
     'visual',
@@ -166,13 +166,11 @@ def _text(docs, files, locked, collect):
     return incomplete
 
 
-def run(spec, files, *, online=False, auto_model=None, sources=()):
+def run(spec, files, *, online=False):
     project_config(spec)
     scope = spec.get('scope')
     locked = strings(spec.get('locked_terms', []), 'locked_terms')
     configs = {name: files.section(spec[name], name) for name in sorted(SECTIONS & spec.keys())}
-    if sources and (not auto_model or 'evidence' in configs):
-        raise ValueError('use either --auto-review with source excerpts or graph bindings, not both')
     if online and 'literature' not in configs:
         raise ValueError('DOI lookup needs an explicit literature section')
     if 'voice' in configs and 'voice' in configs['voice']:
@@ -214,18 +212,9 @@ def run(spec, files, *, online=False, auto_model=None, sources=()):
         collect('quant', quant.audit(configs['quant'], files))
     if 'visual' in configs:
         collect('visual', visual.audit(configs['visual'], files))
-    packet = None
     if 'evidence' in configs:
-        graph = configs['evidence']
-        if auto_model:
-            graph = dict(graph, model_review=True)
-        audit = evidence.audit(graph, files, docs)
-        if auto_model:
-            packet = audit['renders'].pop('model-review.json')
-            audit['findings'] = [f for f in audit['findings'] if f['code'] != 'MODEL_PENDING']
-        else:
-            incomplete |= audit.get('model_review', {}).get('status') in ('pending', 'partial')
-        collect('evidence', audit)
+        collect('evidence', evidence.audit(configs['evidence'], files, docs))
+        incomplete |= modules['evidence'].get('model_review', {}).get('status') in ('pending', 'partial')
         renders['lineage.dot'] = modules['evidence'].pop('dot')
         renders['snapshot.json'] = modules['evidence']['snapshot']
     if docs:
@@ -252,16 +241,6 @@ def run(spec, files, *, online=False, auto_model=None, sources=()):
     # External metadata is always last, explicit and separate from the text checks.
     if 'literature' in configs:
         collect('literature', literature.audit(configs['literature'], files, online=online))
-    if auto_model:
-        module = modules.setdefault('evidence', dict(finding_count=0))
-        previous = module.get('model_review', {})
-        summary, flags = automatic.audit(
-            auto_model, docs, files, sources, packet, previous.get('unbound', ())
-        )
-        module['model_review'] = {**previous, **summary}
-        module['finding_count'] += len(flags)
-        findings.extend(dict(f, module='evidence') for f in flags)
-        incomplete |= summary['status'] != 'reviewed'
     if len(findings) > 20000:
         raise ValueError('too many findings; split the audit by document or section')
     incomplete |= any(f['code'].endswith('_TRUNCATED') for f in findings)
@@ -279,6 +258,7 @@ def run(spec, files, *, online=False, auto_model=None, sources=()):
         inputs_sha256=dict(sorted(files.hashes.items())),
         outputs=sorted(renders),
         limits=[
+            REVIEW_LIMIT,
             'Flags are candidates, not verification of truth or an acceptance forecast.',
             'Extracted text cannot establish layout, accessibility, figures or anonymization.',
             'Negative findings and material changes require author review.',

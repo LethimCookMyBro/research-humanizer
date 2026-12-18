@@ -4,7 +4,7 @@
 
 เทียบข้อสรุปกับข้อมูลต้นทาง แล้วปรับสำนวนบทความใน Claude Code หรือ Codex
 
-[![Version](https://img.shields.io/badge/version-3.3.0-2563eb?style=flat-square)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-3.4.0-2563eb?style=flat-square)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-0f766e?style=flat-square)](LICENSE)
 [![Languages](https://img.shields.io/badge/guides-English%20%2B%20Thai-475569?style=flat-square)](skills/research-paper-craft/SKILL.md)
 [![Status](https://img.shields.io/badge/status-preview-b45309?style=flat-square)](docs/KNOWN_ISSUES.md)
@@ -13,7 +13,7 @@
 
 [ลองใช้](#quick-start) · [ติดตั้ง](#install) · [เริ่มใช้](#use) · [ขอบเขต](#scope) · [ผลการทดสอบ](#validation)
 
-**[เว็บไซต์โครงการ](https://research-humanizer.vercel.app/th/)** · [Release v3.3.0](https://github.com/LethimCookMyBro/research-humanizer/releases/tag/v3.3.0)
+**[เว็บไซต์โครงการ](https://research-humanizer.vercel.app/th/)** · [Release v3.4.0](https://github.com/LethimCookMyBro/research-humanizer/releases/tag/v3.4.0)
 
 </div>
 
@@ -33,9 +33,9 @@ python -B scripts/publication_audit.py --demo --report-dir ../../review-demo
 
 เปิด `review-demo/index.html` ในโฟลเดอร์หลักของโปรเจกต์ ตัวอย่างนี้ตั้งใจให้มีข้อผิดพลาด หากรันซ้ำให้เปลี่ยนชื่อโฟลเดอร์รายงาน
 
-**v3.3.0 Preview** ให้ Skill ตรวจข้ออ้างด้วย Python และโมเดลในเครื่องในรอบเดียว คุณไม่ต้องรับส่ง JSON เอง [บันทึกรุ่น](docs/releases/v3.3.0.md) · [คู่มือตรวจบทความ](skills/research-paper-craft/references/v3-guide.md)
+**v3.4.0 Preview** · [บันทึกรุ่น](docs/releases/v3.4.0.md) · [คู่มือตรวจบทความ](skills/research-paper-craft/references/v3-guide.md)
 
-[วิธีตรวจหลักฐานอัตโนมัติ](skills/research-paper-craft/references/v3-model-review.md) ใช้ Ollama และ `qwen3:8b` ที่ติดตั้งในเครื่อง หากไม่มีโมเดลหรือหลักฐาน ระบบจะแจ้งว่ายังตรวจไม่ครบ ส่วน Quick Start ด้านบนเป็นเดโมแบบออฟไลน์
+AI ในแชตจะ[อ่านข้ออ้างเทียบกับหลักฐาน](skills/research-paper-craft/references/v3-model-review.md) เอง วางข้อความหรือระบุไฟล์ได้เลย ไม่ต้องใช้โมเดลตัวที่สองหรือส่ง JSON ไปมา Python ช่วยเทียบตัวเลขและอ้างอิงในไฟล์ ส่วนเดโมออฟไลน์ด้านบนทดสอบเฉพาะสคริปต์ ไม่ได้ทดสอบ AI
 
 <a id="install"></a>
 ## ติดตั้ง

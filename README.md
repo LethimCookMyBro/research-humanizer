@@ -4,7 +4,7 @@
 
 Check the numbers behind a paper, then revise it in Claude Code or Codex.
 
-[![Version](https://img.shields.io/badge/version-3.3.0-2563eb?style=flat-square)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-3.4.0-2563eb?style=flat-square)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-0f766e?style=flat-square)](LICENSE)
 [![Languages](https://img.shields.io/badge/guides-English%20%2B%20Thai-475569?style=flat-square)](skills/research-paper-craft/SKILL.md)
 [![Status](https://img.shields.io/badge/status-preview-b45309?style=flat-square)](docs/KNOWN_ISSUES.md)
@@ -13,7 +13,7 @@ Check the numbers behind a paper, then revise it in Claude Code or Codex.
 
 [Quick Start](#quick-start) · [Install](#install) · [Use](#use) · [Scope](#scope) · [Validation](#validation)
 
-**[Project website](https://research-humanizer.vercel.app/)** · [Release v3.3.0](https://github.com/LethimCookMyBro/research-humanizer/releases/tag/v3.3.0)
+**[Project website](https://research-humanizer.vercel.app/)** · [Release v3.4.0](https://github.com/LethimCookMyBro/research-humanizer/releases/tag/v3.4.0)
 
 </div>
 
@@ -33,9 +33,9 @@ python -B scripts/publication_audit.py --demo --report-dir ../../review-demo
 
 Open `review-demo/index.html` at the repository root. The demo contains deliberate errors. Choose a new output directory for each run.
 
-**v3.3.0 Preview** pairs Python checks with a local model. The skill handles evidence review without asking you to copy JSON. [Release notes](docs/releases/v3.3.0.md) · [Audit guide](skills/research-paper-craft/references/v3-guide.md)
+**v3.4.0 Preview** · [Release notes](docs/releases/v3.4.0.md) · [Audit guide](skills/research-paper-craft/references/v3-guide.md)
 
-[Automatic evidence review](skills/research-paper-craft/references/v3-model-review.md) uses a trusted local Ollama service and installed `qwen3:8b`. A missing model or source is reported as incomplete. The Quick Start above is a separate offline demo.
+The AI in your chat [checks claims against evidence](skills/research-paper-craft/references/v3-model-review.md) directly. Paste an excerpt or designate a file. No second model or JSON exchange is needed. Python can check numbers and citations in files. The offline demo above tests the script, not the AI.
 
 <a id="install"></a>
 ## Install

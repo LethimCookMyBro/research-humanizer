@@ -1,10 +1,17 @@
 # Verification record
 
+## v3.4.0 Preview, 18 December 2026
+
+[Current-session review](../skills/research-paper-craft/references/v3-model-review.md) is a skill instruction, not a Python inference step.
+Regression tests check the audit option set, file and project checks with socket connections monitored, and rejection of a previous draft as independent evidence. A clean CLI report cannot establish that a host followed the instructions.
+
+In one synthetic host exercise, the research question concerned learning but the only reported outcome was reading time (8 to 5 minutes). The reviewer requested both exclusions and removal of a causal inference. The AI distinguished the unanswered question, unavailable figure and remaining causal assertion from the completed exclusion edit. This is a spot check, not an accuracy estimate.
+
+The 24 packaged regression pairs and a separate 322-case synthetic grid (150 count comparisons, 72 attachment cases and 100 denominator cases) had no misses or false alarms on these fixtures. Neither evaluates unrestricted prose.
+
 ## v3.3.0 Preview, 17 December 2026
 
-The automatic path ran against local Ollama 0.40.22 and qwen3:8b, not a mocked response. The four synthetic graph claims produced supported, insufficient, contradicted and overclaim in that order. A separate Thai draft changed 7 to 9 and [1] to [2]. The local model flagged a contradiction and the Python revision checks caught both changes. No evidence produced insufficient, and an absent model left Python findings available with incomplete status. The script made no changes to the draft or evidence.
-
-Run the [one-command check](../skills/research-paper-craft/references/v3-model-review.md) with the installed model. CI uses deterministic transport doubles, not downloaded weights or a live service. This does not establish runtime loading in every host or universal reviewer accuracy.
+The retired local reviewer was tested on synthetic claims, missing evidence and a Thai revision with changed numbers and citations. These observations apply only to the [archived version](https://github.com/LethimCookMyBro/research-humanizer/releases/tag/v3.3.0).
 
 ## v3.2.0 Preview, 17 December 2026
 
