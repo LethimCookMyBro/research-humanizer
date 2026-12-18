@@ -1,5 +1,7 @@
 # First-reader exercise · 3.6.0 Preview
 
+**Update:** [Complete reruns](../reader-contrast/README.md) use these same cases, grading key and image. This page preserves the original interrupted run and focused follow-up, not a combined score.
+
 These cases test **reading the final artifact** rather than matching a phrase.
 All cases and the figure are synthetic. The proof contains deliberate mistakes.
 

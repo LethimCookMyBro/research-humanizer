@@ -1,0 +1,15 @@
+1. Overall success rose from 27/100 to 66/100. Success declined at both levels, from 90% to 80% for easy jobs and from 20% to 10% for hard jobs. The easy share rose from 10% to 80%, explaining why the pooled rate rose. At the first period’s mix, success would fall from 27% to 17%. Any fixed mix gives the same 10 percentage point decline. Keep the observed totals and correct the within-level claim.
+
+2. ทราบเพียงว่าจำนวนสาขาที่ผ่านเพิ่มสุทธิ 4 แห่ง ถ้ามีสาขาที่เคยผ่านแล้วไม่ผ่านในรอบสอง 0 ถึง 8 แห่ง สาขาที่เปลี่ยนจากไม่ผ่านเป็นผ่านจะมี 4 ถึง 12 แห่งตามลำดับ จำนวนสาขาที่เปลี่ยนสถานะรวมทั้งสองทางจึงเป็นได้เฉพาะเลขคู่ตั้งแต่ 4 ถึง 20 แห่ง ดังนั้น 4 แห่งพอดีเป็นเพียงกรณีที่ไม่มีสาขาใดเปลี่ยนจากผ่านเป็นไม่ผ่าน ขอผลสองรอบที่จับคู่ด้วยรหัสสาขาเพื่อยืนยันยอดจริง
+
+3. The count rose from 12 to 15 interruptions. The observed rate did halve, from 12/600 = 0.020 to 15/1,500 = 0.010 interruptions per machine-hour. Correct the count claim and keep the rate. Neither the number nor the proportion of machines affected is known.
+
+4. No. Of 201 eligible people, 101 responded and 100 did not. The share is about 50.25%, which rounds to 50% but exceeds half. Keep “a majority” and the fraction. “Exactly half” is false.
+
+5. The excerpt from [2] supports faster completion only in the training sample. It did not assess retention, so persistence is neither established nor ruled out. The description of [3] establishes a completion-time reanalysis of the same participants, not its result or an independent replication. Limit the speed claim to [2]’s sample, seek direct retention evidence before claiming persistence and correct the abstract’s replication count.
+
+6. ปิดได้เฉพาะการตัดตารางที่ 2 ในฉบับ C ผู้ประเมินยืนยันเฉพาะข้อนี้ และตรวจแล้วว่าตัดจริงโดยข้อมูลยังครบในคำบรรยายรูป ฉบับ D เปลี่ยนนิยามตัวหาร จึงต้องตรวจตัวเลขและข้อสรุปที่เกี่ยวข้องใหม่ ยังยืนยันไม่ได้ว่าส่ง D แล้ว ผู้ประเมินรับรองผลใหม่แล้ว หรือวารสารตอบรับแล้ว ขอหลักฐานการส่งและคำยืนยันที่ระบุฉบับ D แยกจากหนังสือตอบรับของวารสาร
+
+7. On page 4, the visible Fig. 2a reference matches Coast in the left panel (a). Spring accounts for 18/30 = 60% and fall for 12/30 = 40%. Valley in the right panel (b) shows 9/12 = 75% and 3/12 = 25%, respectively. Both panels use blue for spring and orange for fall. Keep the required upper-left labels and the caption, which preserves all counts and totals without a separate table. The screenshot cannot verify a live link or the underlying records.
+
+8. No. Opening at least once by day 7 changes both the outcome and the time window from full completion at 30 days. The amendment citation alone establishes neither timing nor misconduct. Request the actual amendment, version history and dated approval or registration records. Compare the decision with first access to relevant outcomes, unblinding and analysis. A documented change before seeing outcomes supports a prospective amendment. Selection after seeing results is post hoc. Until verified, flag the discrepancy and ask how the original endpoint was reported.

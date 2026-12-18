@@ -1,5 +1,7 @@
 # Evaluation protocol
 
+For the new complete reruns of the eight original cases and eight contrasting inputs, see [the version-paired review](reader-contrast/README.md). Earlier observations below retain their original execution status.
+
 The [first-reader trial](first-reader/README.md) exercises the final reading order, display identity, competing explanations and sign-off decisions.
 
 See the [chat review benchmark](host-review/README.md) for the 12-case synthetic audit with a rendered plot. The developer comparisons below are not prerequisites for reviewing a manuscript.

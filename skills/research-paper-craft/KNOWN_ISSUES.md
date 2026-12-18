@@ -1,6 +1,8 @@
-# Known limits in 3.6.0 Preview
+# Known limits in 3.7.0 Preview
 
 ## Publication audit
+
+- The contrast review is a host instruction, not a CLI statistical estimator. Marginal totals alone generally cannot identify individual changes. The simple bounds require a fixed, fully observed cohort. A standardized comparison depends on the selected reference population.
 
 - The first-reader pass requires the current assistant to inspect the supplied evidence. A readable caption does not establish image quality or placement. A transcript is not speaker verification. An implemented request does not establish acceptance.
 - Majority cues use adjacent counts and selected local wording. They do not resolve arbitrary subgroup scope, weights, translations or co-reference. Check the exact counts and proposition in context.

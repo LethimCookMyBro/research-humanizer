@@ -50,6 +50,8 @@ Define every non-obvious symbol, indices and ranges, abbreviation, units, dimens
 
 ## R60 Design one coherent visual language and verify all cross-references
 
+By default put (a), (b) on a separate line directly below each respective panel, outside the artwork and above the shared figure caption. Center each letter on its own panel’s horizontal midpoint, not the midpoint of the row. Check each row separately, even with unequal widths. Keep the label with its panel after export. If a verified venue rule conflicts, flag the difference and follow that rule.
+
 For a designated Word file, [check the saved references](../README.md#word-references) with `--references-only` to isolate callouts from layout warnings. Follow each link to the intended figure or table after moving panels. A visible number can be stale. Inspect its destination, the caption and the exported page separately. Do not renumber from a warning alone.
 
 When a story connects marks in different plots, first confirm they represent the same units and time window. Use R53 to check matches, duplicates and unmatched cases. Do not identify a case by its rank or position in another plot. Before recommending a change, follow those units to the relevant endpoint, including failures and unknown outcomes. An initial action alone says neither what happened later nor whether a proposed intervention works. Record the match in [finding linkage](research-reasoning-records.md#finding-linkage) when using a structured review.

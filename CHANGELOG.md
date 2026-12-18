@@ -1,5 +1,12 @@
 # Changelog
 
+## 3.7.0 Preview, 2026-12-18
+
+- The current assistant separates pooled and within-group results, checks transitions against linked records, distinguishes rates from counts, and tests whether repeated citations are actually independent.
+- Check endpoint changes against dated evidence and limit approvals to the version and decision they cover. Give a finding, clearance or explicit gap for every requested item.
+- Put each panel letter directly below its own image, centered even when widths differ. Check the exported page against the caption and venue rules. [Example](evals/reader-contrast/centered.png).
+- [Fresh runs of the original eight cases plus eight contrast cases](evals/reader-contrast/README.md). No old answers were carried into the new runs. [Release notes](docs/releases/v3.7.0.md).
+
 ## 3.6.0 Preview, 2026-12-18
 
 - Apply the relevant publication craft checks in final reading order. Recheck the opening, terminology, math, display references and visual provenance after changes.

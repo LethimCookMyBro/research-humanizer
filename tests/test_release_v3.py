@@ -57,6 +57,32 @@ class PublicationReleaseTests(unittest.TestCase):
             self.assertEqual(numbers, list(map(str, range(1, 9))))
         self.assertTrue((proof / 'proof.png').read_bytes().startswith(b'\x89PNG\r\n\x1a\n'))
 
+    def test_contrast_review_routes_and_complete_trial_artifacts(self):
+        # Completeness is mechanical. Grade the actual answers against the separate rubrics.
+        core = (S / 'SKILL.md').read_text(encoding='utf-8')
+        self.assertIn('v3-model-review.md#contrast-check', core)
+        guide = (S / 'references/v3-model-review.md').read_text(encoding='utf-8')
+        self.assertIn('Center (a), (b) below their respective panels', core)
+        for lang, rule in [('en', 'horizontal midpoint'), ('th', 'กึ่งกลางแนวนอน')]:
+            self.assertIn(rule, (S / f'references/publication-craft.{lang}.md').read_text(encoding='utf-8'))
+        for heading in ('## Contrast check', '## Completion check'):
+            self.assertIn(heading, guide)
+        for name in ('publication-audit', 'research-full'):
+            self.assertIn('contrast and completion', (ROOT / 'commands' / f'{name}.md').read_text(encoding='utf-8'))
+        trial = ROOT / 'evals/reader-contrast'
+        for suite in ('first-reader', 'reader-contrast'):
+            inputs = ROOT / 'evals' / suite
+            files = [inputs / 'cases.md', inputs / 'rubric.md']
+            files.extend(trial / f'{suite}-{version}.md' for version in ('3.6.0', 'candidate', 'interim', '3.7.0'))
+            for path in files:
+                with self.subTest(path=path.name):
+                    ids = re.findall(r'^(\d+)\. \S', path.read_text(encoding='utf-8'), re.M)
+                    self.assertEqual(ids, list(map(str, range(1, 9))))
+            self.assertTrue((inputs / 'proof.png').read_bytes().startswith(b'\x89PNG\r\n\x1a\n'))
+        self.assertTrue((trial / 'centered.png').read_bytes().startswith(b'\x89PNG\r\n\x1a\n'))
+        self.assertNotEqual((trial / 'proof.png').read_bytes(),
+                            (ROOT / 'evals/first-reader/proof.png').read_bytes())
+
     def test_file_checks_stay_offline(self):
         examples = S / 'examples/v3'
         for name in ('paper.md', 'project.json'):

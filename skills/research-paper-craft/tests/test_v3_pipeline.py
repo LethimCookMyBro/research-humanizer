@@ -154,7 +154,7 @@ class PipelineTests(unittest.TestCase):
         before = set(self.tmp.iterdir())
         report = json.loads(self.execute('--demo', '--json').stdout)
         self.assertEqual(before, set(self.tmp.iterdir()))
-        self.assertEqual(report['version'], '3.6.0')
+        self.assertEqual(report['version'], '3.7.0')
         self.assertEqual(len(report['reviewers']), 10)
         self.assertEqual(report['status'], 'blocked')
         self.assertFalse(report['ready_to_submit'])

@@ -4,7 +4,7 @@
 
 Check the numbers behind a paper, then revise it in Claude Code or Codex.
 
-[![Version](https://img.shields.io/badge/version-3.6.0-2563eb?style=flat-square)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-3.7.0-2563eb?style=flat-square)](CHANGELOG.md)
 [![License](https://img.shields.io/badge/license-MIT-0f766e?style=flat-square)](LICENSE)
 [![Languages](https://img.shields.io/badge/guides-English%20%2B%20Thai-475569?style=flat-square)](skills/research-paper-craft/SKILL.md)
 [![Status](https://img.shields.io/badge/status-preview-b45309?style=flat-square)](docs/KNOWN_ISSUES.md)
@@ -13,7 +13,7 @@ Check the numbers behind a paper, then revise it in Claude Code or Codex.
 
 [Quick Start](#quick-start) · [Install](#install) · [Use](#use) · [Scope](#scope) · [Validation](#validation)
 
-**[Project website](https://research-humanizer.vercel.app/)** · [Release v3.6.0](https://github.com/LethimCookMyBro/research-humanizer/releases/tag/v3.6.0)
+**[Project website](https://research-humanizer.vercel.app/)** · [Release v3.7.0](https://github.com/LethimCookMyBro/research-humanizer/releases/tag/v3.7.0)
 
 </div>
 
@@ -33,13 +33,13 @@ python -B scripts/publication_audit.py --demo --report-dir ../../review-demo
 
 Open `review-demo/index.html` at the repository root. The demo contains deliberate errors. Choose a new output directory for each run.
 
-**v3.6.0 Preview** · [Release notes](docs/releases/v3.6.0.md) · [Audit guide](skills/research-paper-craft/references/v3-guide.md)
+**v3.7.0 Preview** · [Release notes](docs/releases/v3.7.0.md) · [Audit guide](skills/research-paper-craft/references/v3-guide.md)
 
 The AI in your chat [checks claims against evidence](skills/research-paper-craft/references/v3-model-review.md) directly. Paste an excerpt or designate a file. No second model or JSON exchange is needed. Python can check numbers and citations in files. The offline demo above tests the script, not the AI.
 
 Try: “Audit each claim against its source. Check the study design and figures,
 then tell me what the strongest alternative explanation is and which reviewer
-requests remain open.” [First-reader examples](evals/first-reader/README.md) · [Evidence review trial](evals/host-review/README.md)
+requests remain open.” [Paired AI trials](evals/reader-contrast/README.md) · [Evidence review trial](evals/host-review/README.md)
 
 <a id="install"></a>
 ## Install

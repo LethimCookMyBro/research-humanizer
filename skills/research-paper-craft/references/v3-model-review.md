@@ -39,6 +39,64 @@ a file, page or image you could not inspect.
    definition. Check for new omissions, shifted citations and contradictions.
    Do not introduce a fix in audit mode.
 
+## Contrast check
+
+Use only relevant checks. Start from the exact proposition and ask whether the
+same observations would permit a different answer. Distinguish a mathematical
+contradiction from an unidentified quantity. Do not invent an error merely
+because a design is unusual.
+
+- **Compare like with like.** State what the numerator counts and what could
+  enter the denominator. Compare counts, proportions and rates per unit of
+  exposure separately. Calculate from unrounded counts first. Test majority by
+  comparing twice the count with the total, not by reading a rounded label.
+  Distinguish relative percent change from a percentage-point difference.
+- **Composition.** Reconstruct each subgroup and the pooled result separately.
+  If their directions differ, inspect changes in group shares. Report both,
+  not just the dramatic trend. For comparable strata with
+  sufficient data, show a like-for-like comparison: apply the same reference
+  mixture to each period or group. Identify the reference population and
+  distinguish this sensitivity check from the observed aggregate. If every
+  stratum changes in the same direction, explain what follows for any fixed
+  mixture. Never imply that adjustment alone identifies a causal effect.
+- **Repeated units.** A change in the number passing is gains minus losses,
+  not necessarily gains. For the same complete group of N units with A passing
+  before and B after, the possible number newly passing ranges from
+  max(0, B − A) to min(B, N − A). Explain why: at least the net increase must
+  be new; no more can enter than previously failed or now pass. Require linked
+  records for exact transitions unless the bounds agree. Do not use these bounds
+  for different cohorts, changing eligibility or missing follow-up.
+- **Replication.** Trace the sample or source behind each citation. Multiple
+  reports, translations, preprints and follow-up analyses can share one evidence
+  base. Credit the new analysis without counting reused units as independent
+  replication. If overlap is unknown, leave independence unresolved.
+- **Outcome changes.** Compare the planned population, endpoint, instrument,
+  time horizon and analysis with the reported ones. For a change, inspect the
+  dated protocol, amendment and data access or unblinding timeline. Distinguish
+  prespecified, amended, exploratory and unknown. A mismatch warrants a question,
+  not an allegation. An unobserved outcome is not a negative result.
+- **Countercheck before revising.** Could rounding, the target quantity, a
+  legitimate exception or a venue instruction make the original correct?
+  If so, state the supporting evidence and retain it. For inconsistent sources
+  name the deciding record, not a guessed replacement. Treat a screenshot as
+  evidence of visible content, not working hyperlinks or other pages.
+
+## Completion check
+
+Before delivery, match each requested item to the current evidence and the
+correct artifact version. Cover every ID once, including genuine clearances.
+Do not transfer approval of one change to a revised analysis or another decision
+owner. Preserve earlier decisions within their scope. If a dependency changed,
+reopen only the affected claims and name the next check. For multi-item work,
+do not present a partial answer or a mixture of runs as a completed review.
+Separate unchecked, insufficient, contradicted, overclaim and supported claims.
+Give the strongest supported reading before any proposed fix.
+
+**ตรวจกลับก่อนเสนอแก้** เทียบจำนวน สัดส่วน และอัตราต่อเวลาทีละข้อ ตรวจค่าจริงก่อนปัดเศษ
+แยกผลรวมออกจากรายกลุ่ม อย่าอนุมานการเปลี่ยนสถานะรายคนจากยอดรวมสองรอบ
+ตรวจว่าหลายบทความใช้ข้อมูลซ้ำหรือไม่ หากผลลัพธ์เปลี่ยนจากแผนให้ขอลำดับเวลา
+ก่อนตัดสิน ตรวจทุกข้อที่ขอ ระบุข้อที่ถูกอยู่แล้ว และไม่ขยายการรับรองไปยังงานคนละรุ่น
+
 ## First-reader check
 
 Apply the relevant R57–R61 guidance in the requested language. Walk the **final
@@ -73,11 +131,17 @@ internal unless a report is requested. A language-only edit stays local.
    dependencies. Never discard an essential proof or an unfavorable outcome.
 4. **Displays.** Inspect each final page at reading size. Prefer important figures
    near first mention at a column or page top, spanning columns only if allowed
-   and useful. Default to centered bare (a), (b) below panels, (1), (2) by
-   components, and a single numbered caption below the figure that explains each
-   key once. Use the venue's conventions when they differ. Keep labels off evidence.
-   First state which key, position and content the reader sees now. Follow
-   the text reference to its actual destination. Only then propose the corrected
+   and useful. Center each bare letter (a), (b) directly underneath its
+   own panel, outside the image. Align with that panel's horizontal midpoint,
+   not the page or combined figure. Leave space below axes and legends and
+   above the shared caption. Place (1), (2) by components. Explain each key
+   once in the single numbered caption below the figure. Use the venue's conventions when they differ. Keep labels off evidence.
+   For each panel report the current page position (row and column or
+   left/right), the visible key, where the key sits relative to that panel
+   and what the panel shows. A corner describes a label, not the position of
+   the panel in the figure. Compare this map with the caption and each printed
+   callout. If the layout cannot be read, say so. Inspect link destinations
+   separately when an interactive document is available. Only then propose the corrected
    mapping. Never report a proposed label as though it were already visible.
    Recheck caption attachment, page breaks, numbering, cross-references, legend,
    colors, markers and legibility across **all** displays after export.

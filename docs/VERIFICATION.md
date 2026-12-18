@@ -1,5 +1,11 @@
 # Verification record
 
+## v3.7.0 Preview, 18 December 2026
+
+The [paired trial record](../evals/reader-contrast/README.md) distinguishes the previous interrupted exercise from new, complete runs. The direct review is performed by the current assistant. A structural test checks that trial answers cover the eight case IDs in order and the illustrated inputs differ. It does not score scientific correctness or stand in for a live host test.
+
+Separately, the review's binary transition bounds were checked by enumerating all feasible integer overlaps for each of 23,820 combinations of complete cohort size (1 through 40), previous passes and later passes. Both limits agreed with enumeration. This assumes identical units and complete observation. It is not a new CLI estimator.
+
 ## v3.6.0 Preview, 18 December 2026
 
 The [first-reader trial](../evals/first-reader/README.md) includes a rendered synthetic proof, separate criteria, the observed response and limitations. CLI tests exercise explicit majority cues, adverse clauses, negations, denominators and rounding. They do not certify the assistant's interpretation, caption placement or speaker attribution. Software publication does not close any underlying research project.
